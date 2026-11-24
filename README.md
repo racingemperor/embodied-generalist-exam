@@ -1,6 +1,6 @@
 # Embodied Generalist Exam — research website
 
-Live: https://racingemperor.github.io/ai4robot-website/
+Live: https://racingemperor.github.io/embodied-generalist-exam/
 
 An English static website for 23 embodied tasks (T01–T23), aligned with the EGE manuscript supplied on November 1, 2026. T18 is unfamiliar robot adaptation and T23 is training trajectory collection; this supersedes the older research-repository catalog for those entries. No framework, package installation or build step is required.
 
