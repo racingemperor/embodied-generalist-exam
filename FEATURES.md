@@ -28,7 +28,7 @@ Each aggregate has model_id, task_id, trials (positive integer), successes (0 to
 
 Each episode has a unique id, model_id, task_id, status (success/failure/incomplete), positive duration_s, nonnegative integer seed/layout and 1–2000 ordered events. The task/model aggregate must exist; selected episode counts and outcomes cannot contradict it. Displayed recordings may be a subset of trials, so their success fraction is not the model’s benchmark score.
 
-Optional episode video is an object with src and optional poster. URLs must use HTTP(S) or be relative media paths; script/data/protocol-relative URLs are rejected. For example:
+Optional episode video is an object with src and optional poster. URLs must use HTTP(S) or be relative media paths; script/data/protocol-relative URLs are rejected. Published recordings use revision-pinned HTTPS resolve URLs from the racingemperor/embodied-generalist-exam-videos Hugging Face dataset. Posters remain local; video binaries are excluded from the website repository. The report schema also supports relative media URLs, for example:
 
     "video": {"src": "media/T06/model-a/episode-01.mp4", "poster": "media/T06/model-a/poster.jpg"}
 

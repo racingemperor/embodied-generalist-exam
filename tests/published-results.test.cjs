@@ -54,7 +54,11 @@ test('all twelve recordings have valid media, complete histories and original mo
  assert.equal(R.official.episodes.reduce((sum,e)=>sum+e.events.length,0),3001);
  for(const e of R.official.episodes){
   assert.ok(fs.existsSync(path.join(__dirname,'..',e.video.poster)));
-  assert.ok(fs.existsSync(path.join(__dirname,'..',e.video.src)));
+  const video=new URL(e.video.src);
+  assert.equal(video.origin,'https://huggingface.co');
+  assert.match(video.pathname,/^\/datasets\/racingemperor\/embodied-generalist-exam-videos\/resolve\/[a-f0-9]{40}\/gpt6\//);
+  assert.ok(video.pathname.endsWith(`/gpt6/${e.task_id.toLowerCase()}/video.mp4`));
+  assert.equal(fs.existsSync(path.join(__dirname,'..',`media/gpt6/${e.task_id.toLowerCase()}/video.mp4`)),false,'video binaries belong on Hugging Face');
   assert.equal(e.events.at(-1).type,'Judgment');assert.equal(e.events.at(-1).time_s,e.duration_s);
   assert.equal(e.events.at(-1).input,undefined,'post-episode judging is never supplied to the model');
   assert.notEqual(E.atTime(e,e.duration_s).input?.type,'Judgment');
