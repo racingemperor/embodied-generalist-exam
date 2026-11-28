@@ -12,6 +12,22 @@ for(const file of ['tasks','results','leaderboard']){
 const Results=context.Results;
 const render=options=>context.window.Leaderboard.render({report:Results.official,rows:[],tasks:context.TASKS,source:'official',href:(page,params)=>`${page}.html?${new URLSearchParams(params)}`,...options});
 
+test('galaxy ranks complete scores, shares ties and leaves partial or missing models unranked',()=>{
+ const rows=[{id:'partial',complete:false,score:.99},{id:'b',complete:true,score:.5},{id:'missing',complete:false,score:null},{id:'a',complete:true,score:.8},{id:'tie',complete:true,score:.5},{id:'zero',complete:true,score:0}];
+ const ranked=context.window.Leaderboard.rankModels(rows);
+ assert.deepEqual(Array.from(ranked,m=>[m.id,m.rank]),[['a',1],['b',2],['tie',2],['zero',4],['partial',null],['missing',null]]);
+ assert.equal(rows[0].id,'partial');assert.equal(rows[0].rank,undefined);
+});
+
+test('adopted galaxy replaces category curves while preserving task scores and model details',()=>{
+ const tasks=[context.TASKS[0]],report={models:[{id:'a',name:'Model A',agent:'Harness',version:'v1'}],results:[{model_id:'a',task_id:'T01',trials:1,score_sum:.6}],episodes:[]};
+ const view=render({report,rows:Results.summarize(report,['T01']),tasks,visualization:'galaxy'});
+ assert.equal(view.rankedModels[0].rank,1);assert.equal(view.rankedModels[0].score,.6);
+ assert.doesNotMatch(view.html,/model-capabilities|category-chart|data-chart-model/);
+ assert.match(view.html,/task-comparison-table/);assert.match(view.html,/60.0/);
+ assert.match(view.detailHTML,/data-board-task-replay="T01"/);
+});
+
 test('the eight requested model/harness pairs are selectable without becoming measured or exported results',()=>{
  const view=render({});
  for(const [model,harness]of [['GPT-6-Astra','Codex'],['Claude Opus 5.5','Claude Code'],['Gemini 4','Argon'],['Grok 4.7','Grok Build'],['DeepSeek V4.1 Flash','DSH'],['GLM-5.3-Flash','ZCode'],['Kimi K3.1 Pro','Kimi Code'],['MiniMax-M3.1-Flash','MiniMax Code']]){

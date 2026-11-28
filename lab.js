@@ -5,7 +5,7 @@ window.Lab=(()=>{
  const source=Results.sourceFor(query.get('data'));
  let message='';
  let selectedModel=(query.get('model')||'').slice(0,160),taskCategory=query.get('taskCategory')||'all',expandedTask=(query.get('replayTask')||'');
- let tableSort=query.get('tableSort')||'overall',tableDirection=query.get('tableOrder')==='asc'?1:-1,view;
+ let tableSort=query.get('tableSort')||'overall',tableDirection=query.get('tableOrder')==='asc'?1:-1,view,galaxy;
  const scope=TaskFilters.normalize(Object.fromEntries(query)),hiddenModels=new Set();
  if(!['overall',...TASKS.map(t=>t.id)].includes(tableSort))tableSort='overall';
  const report=()=>Results[source];
@@ -19,7 +19,7 @@ window.Lab=(()=>{
  function filters(){return TaskFilters.render({id:'leaderboard',values:scope,count:tasks().length});}
  function tools(){return `<div class="lab-source"><details class="leaderboard-data-tools"><summary>Data &amp; exports</summary><div class="lab-actions"><button class="lab-button" data-lab-action="share">Copy view link</button><button class="lab-button" data-lab-action="csv">Export CSV</button><button class="lab-button" data-lab-action="json">Download report</button><button class="lab-button" data-lab-action="template">Report template</button></div></details></div>`;}
  function board(){
-  view=Leaderboard.render({report:report(),rows:Results.summarize(report(),tasks().map(t=>t.id)),tasks:tasks(),source,selectedModel,taskCategory,hiddenModels:[...hiddenModels],tableSort,tableDirection,href:Site.href});
+  view=Leaderboard.render({report:report(),rows:Results.summarize(report(),tasks().map(t=>t.id)),tasks:tasks(),source,selectedModel,taskCategory,hiddenModels:[...hiddenModels],tableSort,tableDirection,href:Site.href,visualization:'galaxy'});
   selectedModel=view.selectedModel;taskCategory=view.taskCategory;
   return view.html;
  }
@@ -27,6 +27,8 @@ window.Lab=(()=>{
   const scroll=q('.task-comparison-scroll')?.scrollLeft||0;
   q('#leaderboard-tools').innerHTML=tools();q('#lab-filters').innerHTML=filters();q('#lab-panel').innerHTML=board();q('#lab-message').textContent=message;
   if(q('.task-comparison-scroll'))q('.task-comparison-scroll').scrollLeft=scroll;
+  galaxy?.destroy();
+  galaxy=StellarLeaderboard.mount(q('#stellar-leaderboard'),{embedded:true,models:view.rankedModels.filter(m=>m.rank!=null).map(m=>({...m,logo:Results.logoPath(m),brand:Results.roster.find(r=>r.id===m.id)?.brand})),selectedModel,onSelect:(_id,target)=>openModel(target)});
   if(dialog.open)renderDetails();
   syncURL();
  }
@@ -52,7 +54,7 @@ window.Lab=(()=>{
   const id=target.dataset.boardModel;
   expandedTask=target.dataset.focusTask||(id===selectedModel?expandedTask:'');
   if(target.dataset.focusTask)taskCategory='all';selectedModel=id;board();
-  if(!view.detailHTML)return;renderDetails();modelWindow.open(target);
+  if(!view.detailHTML)return;galaxy?.selectModel(id);renderDetails();modelWindow.open(target);
   const url=new URL(location.href);url.searchParams.set('detail','1');history.replaceState({},'',url);syncURL();
   if(target.dataset.focusTask){const row=q(`[data-model-task="${CSS.escape(target.dataset.focusTask)}"]`,dialog);row?.scrollIntoView({block:'start',behavior:'instant'});}
  }
@@ -61,7 +63,7 @@ window.Lab=(()=>{
  }
  async function share(){try{await navigator.clipboard.writeText(location.href);message='View link copied.';}catch{message='Copy the current address from your browser to share this view.';}q('#lab-message').textContent=message;}
  function render(){
-  q('#page-content').innerHTML=Site.news('leaderboard-news')+'<section class="research page-workspace" id="research"><div id="leaderboard-tools"></div><p id="lab-message" role="status"></p><div id="lab-filters"></div><div id="lab-panel"></div></section>';
+  q('#page-content').innerHTML=Site.news('leaderboard-news')+'<section id="stellar-leaderboard" class="stellar-leaderboard" aria-label="Overall model rankings"></section><section class="research page-workspace" id="research"><div id="leaderboard-tools"></div><p id="lab-message" role="status"></p><div id="lab-filters"></div><div id="lab-panel"></div></section>';
   draw();const root=q('#research');
   root.addEventListener('click',e=>{
    const model=e.target.closest('[data-board-model]');if(model){openModel(model);return;}
@@ -83,7 +85,7 @@ window.Lab=(()=>{
   });
   if(query.get('detail')==='1'){const target=q(`[data-board-model="${CSS.escape(selectedModel)}"]`);if(target)openModel(target);}
  }
- dialog.addEventListener('change',e=>{if(e.target.id==='leaderboard-model-select')selectedModel=e.target.value;else if(e.target.id==='leaderboard-task-category')taskCategory=e.target.value;else return;const id=e.target.id;board();renderDetails();syncURL();q('#'+id)?.focus({preventScroll:true});});
+ dialog.addEventListener('change',e=>{if(e.target.id==='leaderboard-model-select')selectedModel=e.target.value;else if(e.target.id==='leaderboard-task-category')taskCategory=e.target.value;else return;const id=e.target.id;board();galaxy?.selectModel(selectedModel);renderDetails();syncURL();q('#'+id)?.focus({preventScroll:true});});
  dialog.addEventListener('click',e=>{const row=e.target.closest('[data-model-task]');if(row){toggleTask(row.dataset.modelTask);return;}if(e.target.closest('a[href]'))modelWindow.close(true);});
  return {render};
 })();

@@ -1,30 +1,35 @@
-/* Four Overall leaderboard layout studies, switchable via ?variant=solar|andromeda|voyage|vault.
-   Positions are a preview arrangement, not measured rankings. Official report data stays untouched. */
-(()=>{
+/* Shared galaxy rendering for the measured leaderboard and independent visual studies. */
+window.StellarLeaderboard=(()=>{
+ function mount(root,options={}){
+ const embedded=Boolean(options.embedded),events=new AbortController();
  const variants=[
   {id:'solar',name:'Solar System',title:'A center of gravity.',text:'One leading star. Seven worlds in its orbit.',direction:'Stronger models move toward the center.',description:'The leading model becomes the sun. The others orbit it in ranked rings. A strong identity for the model in first place.'},
   {id:'andromeda',name:'Andromeda',title:'Intelligence at the core.',text:'One leading model at the heart of the galaxy.',direction:'Closer to the galactic core means stronger.',description:'A tilted galaxy with luminous spiral arms. The leading model occupies the core; the others spread outward with decreasing performance.'},
   {id:'voyage',name:'Deep Space',title:'How far can intelligence go?',text:'A shared starting point. Different frontiers.',direction:'Longer journeys mean stronger performance.',description:'Eight comet trails depart from one origin. The farthest model leads. The clearest overall comparison at a glance.'},
   {id:'vault',name:'Celestial Vault',title:'The next frontier is overhead.',text:'An ascending constellation across an open sky.',direction:'Higher in the sky means stronger performance.',description:'Models form an ascending constellation above a planetary horizon. The leader sits highest in the celestial vault.'}
  ];
- const models=Results.roster;
+ const models=options.models||Results.roster;
+ const logoFor=m=>m.brand==='grok'?'assets/model-logos/grok-transparent.png':m.logo;
+ if(!models.length){root.innerHTML='<h2>Overall leaderboard</h2><p>No scores for the selected tasks.</p>';return {destroy(){},selectModel(){}};}
  const colors=['#ffcf8b','#a8cfff','#c6b6ff','#7dd7df','#8daeff','#f6b4c0','#9ee0c8','#e6c895'];
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const params=new URLSearchParams(location.search);
- let variant=variants.find(v=>v.id===params.get('variant'))||variants[1];
- let order=[...models],selected=models[0].id,playing=!reduced.matches,elapsed=0,orbitTime=0,last=0,raf=0,width=0,height=0,dpr=1,hold=false;
+ let variant=embedded?variants[1]:variants.find(v=>v.id===params.get('variant'))||variants[1];
+ let order=[...models],selected=models.some(m=>m.id===options.selectedModel)?options.selectedModel:models[0].id,playing=!reduced.matches,elapsed=0,orbitTime=0,last=0,raf=0,width=0,height=0,dpr=1,hold=false;
  let pointer={x:0,y:0},pan={x:0,y:0},background,starButtons=[];
  const sceneTitle=()=>`${variants.indexOf(variant)+1} / ${String(variants.length).padStart(2,'0')} · ${variant.name}`;
  const icons={play:'<path d="m6 3 13 8-13 8z"/>',pause:'<path d="M5 3h4v16H5zM13 3h4v16h-4z"/>',cycle:'<path d="M4 9a7 7 0 0 1 12-4l2 2M18 3v4h-4M18 13A7 7 0 0 1 6 17l-2-2M4 19v-4h4"/>'};
  const urlFor=id=>{const url=new URL(location.href);url.searchParams.set('variant',id);return url.pathname+url.search;};
- document.querySelector('#page-content').innerHTML=`
+ root.innerHTML=`
   <div class="study-heading"><div><span class="study-label">LEADERBOARD / VISUAL STUDIES</span><h1>A universe of embodied intelligence.</h1><p>Four views of an Overall leaderboard. Select a star to explore its model.</p></div><a href="leaderboard.html">View measured results <span aria-hidden="true">↗</span></a></div>
   <section class="stellar-scene" aria-labelledby="scene-title"><canvas aria-hidden="true"></canvas><div class="scene-caption"><span class="study-label" id="scene-label"></span><h2 id="scene-title"></h2><p id="scene-description"></p></div><div class="scene-badge">EMBODIED GENERALIST EXAM<strong>OVERALL · CONCEPT PREVIEW</strong></div><div class="star-nodes" aria-label="Models in preview display order"></div><span class="scene-orientation">23 TASKS / 6 CATEGORIES / 8 MODELS</span><div class="scene-bottom"><span class="direction-key"><i aria-hidden="true"></i><span id="direction-text"></span></span><div class="scene-actions"><button type="button" data-action="cycle" aria-label="Cycle the preview leader" title="Cycle the preview leader"><svg viewBox="0 0 22 22" aria-hidden="true">${icons.cycle}</svg></button><button type="button" data-action="motion"></button></div></div></section>
   <section class="preview-detail" aria-label="Selected model's measured evaluation coverage" aria-live="polite"></section>
-  <div class="study-models" aria-label="Select a model">${models.map(m=>`<button type="button" data-select-model="${m.id}"><img src="${m.logo}" alt="" width="20" height="20">${m.name}</button>`).join('')}</div>
+  <div class="study-models" aria-label="Select a model">${models.map(m=>`<button type="button" data-select-model="${m.id}"><img src="${logoFor(m)}" alt="" width="20" height="20">${m.name}</button>`).join('')}</div>
   <div class="concept-guide" aria-label="Compare the four visual concepts">${variants.map((v,i)=>`<a href="${urlFor(v.id)}" data-variant="${v.id}"><small>0${i+1} / OVERALL</small><h3>${v.name}</h3><p>${v.description}</p></a>`).join('')}</div>
   <div class="prototype-switcher" role="group" aria-label="Switch visual concept"><button type="button" data-switch="-1" aria-label="Previous concept">‹</button><div><strong id="switcher-title"></strong><span>DESIGN EXPLORATION · ← / →</span></div><button type="button" data-switch="1" aria-label="Next concept">›</button><nav class="prototype-dots" aria-label="Visual concepts">${variants.map((v,i)=>`<a href="${urlFor(v.id)}" data-variant="${v.id}" aria-label="${v.name}">0${i+1}</a>`).join('')}</nav></div>`;
- const scene=document.querySelector('.stellar-scene'),canvas=scene.querySelector('canvas'),ctx=canvas.getContext('2d'),nodes=scene.querySelector('.star-nodes');
+ if(embedded){const heading=root.querySelector('.study-heading h1');const h2=document.createElement('h2');h2.textContent=heading.textContent;heading.replaceWith(h2);}
+ const scene=root.querySelector('.stellar-scene'),canvas=scene.querySelector('canvas'),ctx=canvas.getContext('2d'),nodes=scene.querySelector('.star-nodes');
+ if(embedded)nodes.setAttribute('aria-label','Models ordered by score');
  const mobile=()=>width<650;
  const isAndromeda=()=>variant.id==='andromeda';
  function random(seed){let value=seed;return ()=>{value=(Math.imul(value,1664525)+1013904223)>>>0;return value/4294967296;};}
@@ -200,29 +205,30 @@
   ({solar:paintSolar,andromeda:paintGalaxy,voyage:paintVoyage,vault:paintVault})[variant.id](c,rand);
   const vignette=c.createRadialGradient(width*.5,height*.5,width*.12,width*.5,height*.5,width*.7);vignette.addColorStop(0,'#02071100');vignette.addColorStop(1,'#02071166');c.fillStyle=vignette;c.fillRect(0,0,width,height);
  }
+ const rankFor=(m,i)=>embedded?m.rank:i+1;
  function renderNodes(){
-  nodes.innerHTML=order.map((m,i)=>`<button type="button" class="model-star${i===0?' is-leader':''}" data-star="${m.id}" aria-label="${m.name}, preview position ${i+1}" aria-pressed="${m.id===selected}" style="--star-size:${mobile()?(i===0?48:34):(i===0?65:43)}px;--star-glow:${colors[i]}70"><span class="star-emblem"><img src="${m.logo}" alt="" width="32" height="32"><span class="star-number" aria-hidden="true">${String(i+1).padStart(2,'0')}</span></span><span class="star-name">${m.name}<small>${i===0?'LEADING POSITION':m.agent}</small></span></button>`).join('');
+  nodes.innerHTML=order.map((m,i)=>`<button type="button" class="model-star${i===0?' is-leader':''}" data-star="${m.id}"${embedded?` data-board-model="${m.id}" aria-haspopup="dialog"`:""} aria-label="${m.name}, ${embedded?`rank ${m.rank}, score ${(m.score*100).toFixed(1)}. Open model results`:`preview position ${i+1}`}" aria-pressed="${m.id===selected}" style="--star-size:${mobile()?(i===0?48:34):(i===0?65:43)}px;--star-glow:${colors[i]}70"><span class="star-emblem"><img src="${logoFor(m)}" alt="" width="32" height="32"><span class="star-number" aria-hidden="true">${String(rankFor(m,i)).padStart(2,'0')}</span></span><span class="star-name">${m.name}<small>${embedded?`${(m.score*100).toFixed(1)} points`:i===0?'LEADING POSITION':m.agent}</small></span></button>`).join('');
   starButtons=[...nodes.querySelectorAll('[data-star]')];
  }
  function detail(){
   const model=models.find(m=>m.id===selected),rows=Results.official.results.filter(r=>r.model_id===selected),covered=new Set(rows.map(r=>r.task_id));
-  document.querySelector('.preview-detail').innerHTML=`<div class="selected-identity"><img src="${model.logo}" alt="" width="32" height="32"><div><span class="study-label">SELECTED MODEL</span><h3>${model.name}</h3><p>${model.agent} · Preview position ${String(order.findIndex(m=>m.id===selected)+1).padStart(2,'0')}</p></div></div><div class="preview-coverage"><div class="coverage-heading"><span>Measured task coverage</span><strong>${covered.size} / 23 tasks</strong></div><div class="coverage-grid" role="img" aria-label="${covered.size} of 23 tasks evaluated">${TASKS.map(t=>`<span class="${covered.has(t.id)?'is-evaluated':''}" title="${t.id}: ${covered.has(t.id)?'evaluated':'no measurement'}"></span>`).join('')}</div></div><a class="detail-link" href="leaderboard.html?model=${model.id}&detail=1">Explore measured results <span aria-hidden="true">↗</span></a>`;
-  if(!covered.size){const link=document.querySelector('.preview-detail .detail-link');link.removeAttribute('href');link.setAttribute('aria-disabled','true');}
-  document.querySelectorAll('[data-select-model],[data-star]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.selectModel||b.dataset.star)===selected)));
-  if(isAndromeda())document.querySelector('.preview-detail').innerHTML=`<div class="selected-identity"><img src="${model.logo}" alt="" width="32" height="32"><h3>${model.name}</h3></div>${covered.size?`<a class="detail-link" href="leaderboard.html?model=${model.id}&detail=1">View model results <span aria-hidden="true">↗</span></a>`:''}`;
+  root.querySelector('.preview-detail').innerHTML=`<div class="selected-identity"><img src="${logoFor(model)}" alt="" width="32" height="32"><div><span class="study-label">SELECTED MODEL</span><h3>${model.name}</h3><p>${model.agent} · Preview position ${String(order.findIndex(m=>m.id===selected)+1).padStart(2,'0')}</p></div></div><div class="preview-coverage"><div class="coverage-heading"><span>Measured task coverage</span><strong>${covered.size} / 23 tasks</strong></div><div class="coverage-grid" role="img" aria-label="${covered.size} of 23 tasks evaluated">${TASKS.map(t=>`<span class="${covered.has(t.id)?'is-evaluated':''}" title="${t.id}: ${covered.has(t.id)?'evaluated':'no measurement'}"></span>`).join('')}</div></div><a class="detail-link" href="leaderboard.html?model=${model.id}&detail=1">Explore measured results <span aria-hidden="true">↗</span></a>`;
+  if(!covered.size){const link=root.querySelector('.preview-detail .detail-link');link.removeAttribute('href');link.setAttribute('aria-disabled','true');}
+  root.querySelectorAll('[data-select-model],[data-star]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.selectModel||b.dataset.star)===selected)));
+  if(isAndromeda())root.querySelector('.preview-detail').innerHTML=`<div class="selected-identity"><img src="${logoFor(model)}" alt="" width="32" height="32"><h3>${model.name}</h3>${embedded?`<span class="galaxy-selected-score">${(model.score*100).toFixed(1)} points</span>`:''}</div>${embedded?`<button type="button" class="detail-link" data-galaxy-details="${model.id}" data-board-model="${model.id}">View model results <span aria-hidden="true">↗</span></button>`:covered.size?`<a class="detail-link" href="leaderboard.html?model=${model.id}&detail=1">View model results <span aria-hidden="true">↗</span></a>`:''}`;
  }
- function select(id){selected=id;detail();draw();}
+ function select(id,target){selected=id;detail();draw();if(target)options.onSelect?.(id,target);}
  function motionButton(){
-  const button=document.querySelector('[data-action=motion]'),label=playing?'Pause motion':'Play motion';
+  const button=root.querySelector('[data-action=motion]'),label=playing?'Pause motion':'Play motion';
   button.innerHTML=`<svg viewBox="0 0 22 22" aria-hidden="true">${icons[playing?'pause':'play']}</svg>`;button.setAttribute('aria-label',label);button.title=label;button.setAttribute('aria-pressed',String(playing));
  }
  function updateVariant(id,writeURL=true){
   variant=variants.find(v=>v.id===id)||variants[1];elapsed=0;orbitTime=0;pan={x:0,y:0};pointer={x:0,y:0};
-  if(writeURL){history.pushState({},'',urlFor(variant.id));}
-  document.querySelector('#scene-label').textContent=sceneTitle();document.querySelector('#scene-title').textContent=variant.title;document.querySelector('#scene-description').textContent=variant.text;document.querySelector('#direction-text').textContent=variant.direction;document.querySelector('#switcher-title').textContent=`0${variants.indexOf(variant)+1} · ${variant.name}`;
-  document.querySelectorAll('[data-variant]').forEach(a=>a.setAttribute('aria-current',String(a.dataset.variant===variant.id)));
-  scene.dataset.variant=variant.id;document.body.dataset.stellarVariant=variant.id;
-  document.querySelector('.study-heading h1').textContent=isAndromeda()?'Overall leaderboard':'A universe of embodied intelligence.';
+  if(writeURL&&!embedded){history.pushState({},'',urlFor(variant.id));}
+  root.querySelector('#scene-label').textContent=sceneTitle();root.querySelector('#scene-title').textContent=variant.title;root.querySelector('#scene-description').textContent=variant.text;root.querySelector('#direction-text').textContent=variant.direction;root.querySelector('#switcher-title').textContent=`0${variants.indexOf(variant)+1} · ${variant.name}`;
+  root.querySelectorAll('[data-variant]').forEach(a=>a.setAttribute('aria-current',String(a.dataset.variant===variant.id)));
+  scene.dataset.variant=variant.id;root.dataset.stellarVariant=variant.id;if(!embedded)document.body.dataset.stellarVariant=variant.id;
+  root.querySelector('.study-heading h1,.study-heading h2').textContent=isAndromeda()?'Overall leaderboard':'A universe of embodied intelligence.';
   scene.setAttribute('aria-label',isAndromeda()?'Overall model galaxy. The leading model is at the core; models closer to the core have stronger performance.':variant.title);
   scene.removeAttribute('aria-labelledby');renderNodes();buildBackground();detail();draw();
   if(writeURL&&!reduced.matches)scene.animate([{opacity:.55},{opacity:1}],{duration:450,easing:'ease-out'});
@@ -270,30 +276,37 @@
   if(playing&&!document.hidden&&!reduced.matches){elapsed+=delta;if(!hold)orbitTime+=delta;draw();}
   raf=requestAnimationFrame(frame);
  }
- scene.addEventListener('pointermove',event=>{if(mobile()||reduced.matches)return;const rect=scene.getBoundingClientRect();pointer={x:(event.clientX-rect.left-width/2)/width*12,y:(event.clientY-rect.top-height/2)/height*8};});
- scene.addEventListener('pointerleave',()=>{pointer={x:0,y:0};hold=false;});
- nodes.addEventListener('pointerover',event=>{if(event.target.closest('[data-star]'))hold=true;});
- nodes.addEventListener('pointerout',event=>{if(!event.relatedTarget?.closest?.('[data-star]'))hold=false;});
- nodes.addEventListener('focusin',()=>{hold=true;});nodes.addEventListener('focusout',()=>{hold=false;});
- document.addEventListener('click',event=>{
-  const star=event.target.closest('[data-star],[data-select-model]');if(star){select(star.dataset.star||star.dataset.selectModel);return;}
+ scene.addEventListener('pointermove',event=>{if(mobile()||reduced.matches)return;const rect=scene.getBoundingClientRect();pointer={x:(event.clientX-rect.left-width/2)/width*12,y:(event.clientY-rect.top-height/2)/height*8};},{signal:events.signal});
+ scene.addEventListener('pointerleave',()=>{pointer={x:0,y:0};hold=false;},{signal:events.signal});
+ nodes.addEventListener('pointerover',event=>{if(event.target.closest('[data-star]'))hold=true;},{signal:events.signal});
+ nodes.addEventListener('pointerout',event=>{if(!event.relatedTarget?.closest?.('[data-star]'))hold=false;},{signal:events.signal});
+ nodes.addEventListener('focusin',()=>{hold=true;},{signal:events.signal});nodes.addEventListener('focusout',()=>{hold=false;},{signal:events.signal});
+ root.addEventListener('click',event=>{
+  const star=event.target.closest('[data-star],[data-select-model]');if(star){select(star.dataset.star||star.dataset.selectModel,star);return;}
+  const details=event.target.closest('[data-galaxy-details]');if(details){options.onSelect?.(details.dataset.galaxyDetails,details);return;}
   const choice=event.target.closest('a[data-variant]');if(choice&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey){event.preventDefault();updateVariant(choice.dataset.variant);return;}
   const button=event.target.closest('button');if(!button)return;
   if(button.dataset.switch){const index=variants.indexOf(variant);updateVariant(variants[(index+Number(button.dataset.switch)+variants.length)%variants.length].id);}
   if(button.dataset.action==='motion'){playing=!playing;motionButton();if(!playing)draw();}
   if(button.dataset.action==='cycle'){order.push(order.shift());selected=order[0].id;orbitTime=0;renderNodes();buildBackground();detail();draw();}
- });
- document.addEventListener('keydown',event=>{
-  if(isAndromeda())return;
+ },{signal:events.signal});
+ root.addEventListener('keydown',event=>{
+  if(embedded||isAndromeda())return;
   if(event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.target.closest('input,textarea,select,[contenteditable=true],[role=slider]'))return;
   if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
    event.preventDefault();const index=variants.indexOf(variant),direction=event.key==='ArrowRight'?1:-1;
    updateVariant(variants[(index+direction+variants.length)%variants.length].id);
   }
- });
- window.addEventListener('popstate',()=>updateVariant(new URLSearchParams(location.search).get('variant'),false));
- reduced.addEventListener('change',()=>{playing=!reduced.matches;motionButton();draw();});
- window.addEventListener('pagehide',()=>cancelAnimationFrame(raf));
- new ResizeObserver(resize).observe(scene);
+ },{signal:events.signal});
+ if(!embedded)window.addEventListener('popstate',()=>updateVariant(new URLSearchParams(location.search).get('variant'),false),{signal:events.signal});
+ reduced.addEventListener('change',()=>{playing=!reduced.matches;motionButton();draw();},{signal:events.signal});
+ const observer=new ResizeObserver(resize);observer.observe(scene);
+ const destroy=()=>{cancelAnimationFrame(raf);observer.disconnect();events.abort();};
+ window.addEventListener('pagehide',()=>cancelAnimationFrame(raf),{signal:events.signal});
+ window.addEventListener('pageshow',event=>{if(event.persisted)raf=requestAnimationFrame(frame);},{signal:events.signal});
  resize();updateVariant(variant.id,false);motionButton();raf=requestAnimationFrame(frame);
+ return {destroy,selectModel(id){if(models.some(m=>m.id===id))select(id);}};
+ }
+ return {mount};
 })();
+if(document.body.classList.contains('stellar-study'))StellarLeaderboard.mount(document.querySelector('#page-content'));

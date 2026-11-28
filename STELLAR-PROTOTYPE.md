@@ -1,6 +1,6 @@
 # Stellar leaderboard studies
 
-Four Overall leaderboard studies. The production leaderboard remains at `leaderboard.html`; this preview has no primary navigation entry.
+The production leaderboard at `leaderboard.html` adopts the Andromeda galaxy. Four independent visual studies remain available through this preview, without a separate navigation entry.
 
 Run `python -m http.server 4177 --bind 127.0.0.1` from this directory, then open `http://127.0.0.1:4177/leaderboard-prototype.html`.
 
@@ -13,11 +13,11 @@ Run `python -m http.server 4177 --bind 127.0.0.1` from this directory, then open
 
 The selected Andromeda direction restores the original colorful galaxy from `5dfe3df`: dark star field, blue-violet spiral arms, pink emission clouds and a warm core. The leading model sits at the actual galactic core. The other seven models occupy the surrounding spiral arms, ordered by increasing on-screen distance from the core. Desktop and mobile use separate layouts, and model positions remain fixed during animation. The surrounding website still follows its light/dark theme. The compact Overall heading and selected-model details remain; scene controls, explanatory captions and the variant switcher stay hidden. Select a model logo to update its identity and, where available, open its existing measured results. Other studies retain their comparison controls at their variant URLs.
 
-Scene positions illustrate the proposed ordering, independent of measured results: no Overall scores or new model rankings are calculated. Model details use the existing published results. All drawing uses local Canvas and the existing official model logos, with no image API or external graphics dependency. Reduced-motion preferences disable automatic animation.
+Independent study positions illustrate the proposed ordering. The production galaxy uses current measured scores and the same ranks as the task table: highest score at the core, decreasing scores outward; tied scores share a rank. Scope filters update both the galaxy and task table. Selecting a production model opens its existing results and recordings. Model details use the existing published results. All drawing uses local Canvas and the existing official model logos, with no image API or external graphics dependency. Reduced-motion preferences disable automatic animation.
 
 Cloud textures, the dense star field, dust lanes and distant galaxies are cached; expensive generation runs only when the viewport or variant changes. The structural reference is [NASA's Messier 31 imagery](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/). This is an artistic procedural rendering with no NASA images embedded.
 
-This remains an independent preview. The production leaderboard has not been replaced.
+The renderer is shared by the production page and independent previews. Each mount owns and disposes its animation and event listeners. Logo containers are transparent, without added white discs; original brand shapes are retained. The xAI mark has a transparent-background derivative for star scenes.
 
 ## Solar perspective
 

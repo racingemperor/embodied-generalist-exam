@@ -12,3 +12,5 @@ Official site icons retrieved on 2026-10-27 for model identification. Brand mark
 | glm | [glm.png](glm.png) | https://bigmodel.cn/static/images/favicon.png |
 | kimi | [kimi.png](kimi.png) | https://www.kimi.com/favicon-light.ico |
 | minimax | [minimax.png](minimax.png) | https://www.minimax.io/favicon.ico |
+
+For galaxy scenes, `grok-transparent.png` removes only the opaque white background from `grok.png`; the original xAI mark and its edge coverage are preserved. The source favicon remains unchanged for other surfaces. Galaxy logos use their original brand shapes on transparent containers, without added white discs.
