@@ -17,7 +17,7 @@ Independent study positions illustrate the proposed ordering. The production gal
 
 Cloud textures, the dense star field, dust lanes and distant galaxies are cached; expensive generation runs only when the viewport or variant changes. The structural reference is [NASA's Messier 31 imagery](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/). This is an artistic procedural rendering with no NASA images embedded.
 
-The renderer is shared by the production page and independent previews. Each mount owns and disposes its animation and event listeners. Logo containers are transparent, without added white discs; original brand shapes are retained. The xAI mark has a transparent-background derivative for star scenes.
+The renderer is shared by the production page and independent previews. Each mount owns and disposes its animation and event listeners. Gold, silver and bronze light halos distinguish ranks one, two and three in Andromeda; these follow actual ranks when the scope changes, including ties. Logo containers are transparent, without added white discs; original brand shapes are retained. The xAI mark has a transparent-background derivative for star scenes.
 
 ## Solar perspective
 

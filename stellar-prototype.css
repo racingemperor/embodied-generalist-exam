@@ -31,6 +31,10 @@
 .model-star:focus-visible .star-name{text-decoration:underline;text-underline-offset:4px}
 .model-star.is-leader .star-emblem{filter:drop-shadow(0 0 14px #ffcb7470)}
 .model-star.is-leader .star-number{color:#302011;background:#f4d39b;border-color:#ffe8bd}
+.model-star[data-medal=silver] .star-number{color:#263443;background:#dce6ef;border-color:#f4f8ff}
+.model-star[data-medal=bronze] .star-number{color:#3b2114;background:#dba16e;border-color:#f0c69e}
+.model-star[data-medal=silver] .star-name{color:#edf4fc}
+.model-star[data-medal=bronze] .star-name{color:#f2ceab}
 .model-star.is-leader .star-name{color:#ffe9c1}
 .star-nodes:has(.model-star:hover) .model-star:not(:hover){opacity:.65}
 .scene-bottom{position:absolute;bottom:23px;left:30px;right:26px;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:16px}

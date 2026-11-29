@@ -12,6 +12,7 @@ window.StellarLeaderboard=(()=>{
  const logoFor=m=>m.brand==='grok'?'assets/model-logos/grok-transparent.png':m.logo;
  if(!models.length){root.innerHTML='<h2>Overall leaderboard</h2><p>No scores for the selected tasks.</p>';return {destroy(){},selectModel(){}};}
  const colors=['#ffcf8b','#a8cfff','#c6b6ff','#7dd7df','#8daeff','#f6b4c0','#9ee0c8','#e6c895'];
+ const medals={1:{name:'gold',color:'#ffcf8b'},2:{name:'silver',color:'#e3edf8',outer:'174,197,222',inner:'242,248,255'},3:{name:'bronze',color:'#e5a374',outer:'199,119,66',inner:'255,195,143'}};
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const params=new URLSearchParams(location.search);
  let variant=embedded?variants[1]:variants.find(v=>v.id===params.get('variant'))||variants[1];
@@ -130,7 +131,15 @@ window.StellarLeaderboard=(()=>{
    const a=rand()*Math.PI*2,r=Math.abs(gaussian(rand))*.13,p=galaxyPoint(r,a,gaussian(rand)*3);
    c.fillStyle=`rgba(255,225,169,${.05+rand()*.24})`;c.fillRect(p.x,p.y,1.2,1.2);
   }
-  bloom(c,core.x,core.y,mobile()?90:140,'255,191,119',.7);bloom(c,core.x,core.y,25,'255,239,195',.85);c.restore();
+  bloom(c,core.x,core.y,mobile()?90:140,'255,191,119',.7);bloom(c,core.x,core.y,25,'255,239,195',.85);
+  const points=positions();
+  order.forEach((model,index)=>{
+   const rank=rankFor(model,index),medal=medals[rank];if(rank!==2&&rank!==3)return;
+   const point=points[index],radius=mobile()?(rank===2?62:56):(rank===2?100:88);
+   bloom(c,point.x,point.y,radius,medal.outer,.62);
+   bloom(c,point.x,point.y,radius*.36,medal.inner,.82);
+  });
+  c.restore();
  }
  function positions(){
   if(isAndromeda()){
@@ -207,7 +216,7 @@ window.StellarLeaderboard=(()=>{
  }
  const rankFor=(m,i)=>embedded?m.rank:i+1;
  function renderNodes(){
-  nodes.innerHTML=order.map((m,i)=>`<button type="button" class="model-star${i===0?' is-leader':''}" data-star="${m.id}"${embedded?` data-board-model="${m.id}" aria-haspopup="dialog"`:""} aria-label="${m.name}, ${embedded?`rank ${m.rank}, score ${(m.score*100).toFixed(1)}. Open model results`:`preview position ${i+1}`}" aria-pressed="${m.id===selected}" style="--star-size:${mobile()?(i===0?48:34):(i===0?65:43)}px;--star-glow:${colors[i]}70"><span class="star-emblem"><img src="${logoFor(m)}" alt="" width="32" height="32"><span class="star-number" aria-hidden="true">${String(rankFor(m,i)).padStart(2,'0')}</span></span><span class="star-name">${m.name}<small>${embedded?`${(m.score*100).toFixed(1)} points`:i===0?'LEADING POSITION':m.agent}</small></span></button>`).join('');
+  nodes.innerHTML=order.map((m,i)=>{const medal=isAndromeda()?medals[rankFor(m,i)]:null;return `<button type="button" class="model-star${i===0?' is-leader':''}" data-star="${m.id}"${medal?` data-medal="${medal.name}"`:''}${embedded?` data-board-model="${m.id}" aria-haspopup="dialog"`:""} aria-label="${m.name}, ${embedded?`rank ${m.rank}, score ${(m.score*100).toFixed(1)}. Open model results`:`preview position ${i+1}`}" aria-pressed="${m.id===selected}" style="--star-size:${mobile()?(i===0?48:34):(i===0?65:43)}px;--star-glow:${medal?.color||colors[i]}70"><span class="star-emblem"><img src="${logoFor(m)}" alt="" width="32" height="32"><span class="star-number" aria-hidden="true">${String(rankFor(m,i)).padStart(2,'0')}</span></span><span class="star-name">${m.name}<small>${embedded?`${(m.score*100).toFixed(1)} points`:i===0?'LEADING POSITION':m.agent}</small></span></button>`;}).join('');
   starButtons=[...nodes.querySelectorAll('[data-star]')];
  }
  function detail(){
