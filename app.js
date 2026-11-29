@@ -9,7 +9,7 @@ const HOME_WALL_COLUMNS=[
  ['T03','T09','T15','T22'],
  ['T04','T10','T16','T23'],
  ['T05','T11','T17'],
- ['T06','T12','T18','T19']
+ ['T06','T12','T19']
 ];
 function homeWallTile(id,copy) {
  const t=task(id),clip=TASK_VIDEOS[id];
@@ -50,7 +50,7 @@ function filteredTasks() {
 function collection() {
  const ts=filteredTasks();
  $('#task-scope-count').textContent=`${ts.length} / ${TASKS.length} tasks`;
- $('#task-collection').innerHTML=ts.length?TaskFilters.suites(ts).map(suite=>`<section class="task-suite" data-suite="${suite.id}" aria-labelledby="suite-${suite.id}-title"><header class="task-suite-header"><div class="task-suite-heading"><h2 id="suite-${suite.id}-title">${esc(suite.name)}</h2><span class="task-suite-count">${suite.tasks.length===suite.count?suite.count:`${suite.tasks.length} / ${suite.count}`} ${suite.count===1?'task':'tasks'}</span></div><p>${esc(suite.description)}</p></header><div class="task-card-grid">${suite.tasks.map(taskCard).join('')}</div></section>`).join(''):'<div class="task-gallery-empty"><h2>No matching tasks.</h2><p>Try a task ID, a paper category or a robot such as “Go2”.</p><button class="button" data-action="reset-search">Clear filters</button></div>';
+ $('#task-collection').innerHTML=ts.length?TaskFilters.suites(ts).map(suite=>`<section class="task-suite" data-suite="${suite.id}" aria-labelledby="suite-${suite.id}-title"><header class="task-suite-header"><div class="task-suite-heading"><h2 id="suite-${suite.id}-title">${esc(suite.name)}</h2><span class="task-suite-count">${suite.tasks.length===suite.count?suite.count:`${suite.tasks.length} / ${suite.count}`} ${suite.count===1?'task':'tasks'}</span></div></header><div class="task-card-grid">${suite.tasks.map(taskCard).join('')}</div></section>`).join(''):'<div class="task-gallery-empty"><h2>No matching tasks.</h2><p>Try a task ID, a paper category or a robot such as “Go2”.</p><button class="button" data-action="reset-search">Clear filters</button></div>';
  if(ts.length&&!ts.some(t=>t.id===state.selected))state.selected=ts[0].id;
 }
 function taskDemonstration(t) {

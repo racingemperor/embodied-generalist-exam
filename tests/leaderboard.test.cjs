@@ -36,8 +36,8 @@ test('the eight requested model/harness pairs are selectable without becoming me
  assert.equal((view.html.match(/data-chart-model=/g)||[]).length,8);
  assert(!view.html.includes('class="model-curve"'));
  assert.deepEqual([...view.html.matchAll(/<td class="rank-column">([^<]+)/g)].map(m=>m[1]),Array(8).fill('—'));
- assert.equal((view.detailHTML.match(/data-model-task=/g)||[]).length,23);
- assert(view.detailHTML.includes('data-model-task="T18"'));assert(view.detailHTML.includes('data-model-task="T23"'));
+ assert.equal((view.detailHTML.match(/data-model-task=/g)||[]).length,22);
+ assert(!view.detailHTML.includes('data-model-task="T18"'));assert(view.detailHTML.includes('data-model-task="T23"'));
  assert.equal(Results.official.models.length,0);assert.equal(Results.official.results.length,0);
  assert(!view.detailHTML.includes('class="model-episode-link"'));
 });
@@ -90,7 +90,7 @@ test('chart categories average their tasks and Overall weights every task equall
  {model_id:'one',task_id:'T21',trials:10,successes:10,score_sum:10,duration_sum_s:10}],episodes:[]};
  const options={report,rows:Results.summarize(report,tasks.map(t=>t.id)),tasks,source:'official'};
  const view=render(options);
- assert.match(view.html,/Robotic manipulation: 50.0/);assert.match(view.html,/Navigation: 100.0/);assert.match(view.html,/Overall: 66.7/);
+ assert.match(view.html,/Robotic manipulation and control: 50.0/);assert.match(view.html,/Navigation and spatial exploration: 100.0/);assert.match(view.html,/Overall: 66.7/);
  assert.match(view.html,/Score \/ 100/);assert.doesNotMatch(view.html,/\d\.\d%/);
  for(const id of ['T01','T02','T21'])assert(view.html.includes('data-table-sort="'+id+'"'));
  assert(!render({...options,hiddenModels:['one']}).html.includes('class="model-curve"'));

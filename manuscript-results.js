@@ -1,5 +1,6 @@
 /* Scores transcribed from the supplied manuscript figures/results.png, panels (a)-(x).
- * Column order follows its model legend. Overall is reported independently of task means.
+ * Column order follows its model legend. Original rows are retained for traceability.
+ * The current catalog excludes T18; its Overall is the mean of the remaining task scores.
  * Trial count follows sections/experiment.tex; outcomes and timings are not supplied. */
 window.MANUSCRIPT_RESULTS=(()=>{
  const identities=[["gpt6-astra", "GPT-6-Astra", "Codex"], ["opus5-5", "Claude Opus 5.5", "Claude Code"], ["gemini-4", "Gemini 4", "Argon"], ["grok-4-7", "Grok 4.7", "Grok Build"], ["deepseek-v4-1-flash", "DeepSeek V4.1 Flash", "DSH"], ["glm-5-3-flash", "GLM-5.3-Flash", "ZCode"], ["kimi-k3-1-pro", "Kimi K3.1 Pro", "Kimi Code"], ["minimax-m3-1-flash", "MiniMax-M3.1-Flash", "MiniMax Code"]];
@@ -28,10 +29,8 @@ window.MANUSCRIPT_RESULTS=(()=>{
   [69, 56, 47, 44, 36, 37, 43, 27], // T22
   [57, 39, 49, 22, 53, 33, 48, 25] // T23
  ];
- const overall=[67.0, 56.6, 50.6, 47.1, 44.2, 37.7, 39.1, 33.0];
  const models=identities.map(([id,name,agent])=>({id,name,version:name,agent}));
- return {schema_version:1,benchmark_version:'ege-2026-11-01',protocol:'EGE / Isaac Sim 5.1 + Isaac Lab / 3 trials per model-task',environment:'simulation',models,
-  results:scores.flatMap((row,index)=>row.map((score,model)=>({model_id:models[model].id,task_id:'T'+String(index+1).padStart(2,'0'),trials:3,score_sum:score/100*3}))),
-  overall_scores:Object.fromEntries(models.map((model,index)=>[model.id,overall[index]/100]))
+ return {schema_version:1,benchmark_version:'ege-2026-11-29',protocol:'EGE / Isaac Sim 5.1 + Isaac Lab / 3 trials per model-task',environment:'simulation',models,
+  results:scores.flatMap((row,index)=>row.map((score,model)=>({model_id:models[model].id,task_id:'T'+String(index+1).padStart(2,'0'),trials:3,score_sum:score/100*3}))).filter(row=>TASKS.some(task=>task.id===row.task_id))
  };
 })();

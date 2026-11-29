@@ -29,13 +29,15 @@ test('original GPT-6 trial aggregates remain intact alongside the manuscript rep
  assert.equal(R.defaultSource(),'official');assert.equal(R.sourceFor('demo'),'official');
 });
 
-test('the manuscript supplies 23 scores for every model and preserves its reported Overall values',()=>{
+test('the active report excludes T18 and averages the remaining 22 task scores',()=>{
  const rows=R.summarize(R.official,context.TASKS.map(t=>t.id));
- assert.equal(R.official.results.length,184);
- const expected=[67,56.6,50.6,47.1,44.2,37.7,39.1,33];
+ assert.equal(R.official.results.length,176);
+ const expected=[1473/22,1330/22,1152/22,1039/22,1028/22,920/22,819/22,769/22];
+ assert.equal(R.official.overall_scores,undefined);
+ assert.ok(R.official.results.every(r=>r.task_id!=='T18'));
  rows.forEach((m,i)=>{
   assert.ok(Math.abs(m.score*100-expected[i])<1e-10);
-  assert.equal(m.coverage,23);assert.equal(m.complete,true);assert.equal(m.trials,69);
+  assert.equal(m.coverage,22);assert.equal(m.complete,true);assert.equal(m.trials,66);
   assert.equal(m.duration,null);assert.equal(m.successes,null);
  });
  const scores=id=>R.summarize(R.official,[id]).map(m=>Math.round(m.score*100));

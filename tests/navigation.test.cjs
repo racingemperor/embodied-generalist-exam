@@ -16,6 +16,8 @@ function site(page='home',search=''){
  const context={window:{Theme:{mount(){}},addEventListener(){}},document:{body:{dataset:{page}},querySelector:element,querySelectorAll(){return[];},addEventListener(){}},location,URL,URLSearchParams};
  context.history={replaceState(_a,_b,url){context.location=new URL(url,context.location.href);}};
  vm.createContext(context);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../tasks.js'),'utf8'),context);
+ context.TASKS=context.window.TASKS;context.CATEGORIES=context.window.CATEGORIES;
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../site.js'),'utf8'),context);
  return {Site:context.window.Site,shell:element('#app').innerHTML,location:context.location,redirected};
 }

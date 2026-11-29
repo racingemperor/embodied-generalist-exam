@@ -80,7 +80,7 @@ test('choosing a category and model updates the in-place result and scoped deep 
  const chosen=categoryButtons.find(button=>button.dataset.homeCategory==='scene-generation');
  elements['#home-category-picker'].fire('click',clickTarget('[data-home-category]',chosen));
  assert.equal(chosen.getAttribute('aria-pressed'),'true');
- assert.match(elements['#home-category-detail'].innerHTML,/Scene generation/);
+ assert.match(elements['#home-category-detail'].innerHTML,/Simulation scene generation/);
  assert.match(elements['#home-category-detail'].innerHTML,/category=scene-generation/);
 
  elements['#home-result-source'].value='demo';

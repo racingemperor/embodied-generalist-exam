@@ -11,16 +11,16 @@ vm.runInContext(fs.readFileSync(path.join(__dirname,'../evidence.js'),'utf8'),co
 const R=context.window.Results;
 const clone=value=>JSON.parse(JSON.stringify(value));
 
-test('official data has no fabricated model scores; examples cover all 23 tasks',()=>{
+test('official data has no fabricated model scores; examples cover all 22 tasks',()=>{
   assert.equal(R.official.results.length,0);assert.equal(R.official.models.length,0);
-  const d=R.validate(R.demo);assert.equal(d.models.length,8);assert.equal(d.results.length,184);assert.equal(d.episodes.length,184);
+  const d=R.validate(R.demo);assert.equal(d.models.length,8);assert.equal(d.results.length,176);assert.equal(d.episodes.length,176);
   assert.deepEqual(Array.from(d.models,m=>m.id),Array.from(R.roster,m=>m.id));
 });
 test('scores average trials within a task and then weight each task equally across categories',()=>{
   const result=(task,trials,successes,progress)=>({model_id:'a',task_id:task,trials,successes,score_sum:progress,duration_sum_s:trials*15});
-  const data={models:[{id:'a'}],results:[result('T01',2,1,1.5),result('T02',8,2,4),result('T21',10,10,10),result('T16',5,0,1),result('T13',5,0,1),result('T14',5,5,5),result('T15',5,0,2),result('T23',2,1,1.5),result('T12',2,0,1),result('T18',2,2,2)]};
-  const row=R.summarize(data,['T01','T02','T21','T16','T13','T14','T15','T23','T12','T18'])[0];
-  assert.ok(Math.abs(row.score-.63)<1e-12);
+  const data={models:[{id:'a'}],results:[result('T01',2,1,1.5),result('T02',8,2,4),result('T21',10,10,10),result('T16',5,0,1),result('T13',5,0,1),result('T14',5,5,5),result('T15',5,0,2),result('T23',2,1,1.5),result('T12',2,0,1)]};
+  const row=R.summarize(data,['T01','T02','T21','T16','T13','T14','T15','T23','T12'])[0];
+  assert.ok(Math.abs(row.score-(5.3/9))<1e-12);
   assert.equal(row.duration,15);assert.equal(row.complete,true);
   const partial=R.summarize(data,['T01','T02','T03'])[0];assert.equal(partial.complete,false);assert.equal(partial.coverage,2);assert.equal(partial.score,.625);
   const missing=R.summarize(data,['T01','T17'])[0];assert.equal(missing.score,.75);assert.equal(missing.complete,false);
@@ -45,23 +45,23 @@ test('legacy normalized score aggregates remain readable and exports use the can
   assert.equal(R.taskScore(row),R.taskScore(clean));
   for(const value of [-1,21,NaN]){const bad=clone(R.demo);bad.results[0].score_sum=value;assert.throws(()=>R.validate(bad));}
 });
-test('catalog follows all six manuscript categories and restores T18 and trajectory collection',()=>{
-  const ts=context.TASKS;assert.equal(ts.length,23);
-  assert.deepEqual(Array.from(ts,t=>t.id),Array.from({length:23},(_,i)=>'T'+String(i+1).padStart(2,'0')));
+test('catalog follows the confirmed six suites and excludes T18',()=>{
+  const ts=context.TASKS;assert.equal(ts.length,22);
+  assert.deepEqual(Array.from(ts,t=>t.id),Array.from({length:23},(_,i)=>'T'+String(i+1).padStart(2,'0')).filter(id=>id!=='T18'));
   assert.deepEqual(Array.from(context.window.CATEGORIES,c=>[c.id,c.name,c.count]),[
-    ['manipulation','Robotic manipulation',13],['navigation','Navigation',2],
-    ['scene-generation','Scene generation and interaction reconstruction',3],
-    ['policy-development','Policy development and training',2],
-    ['training-data','Training data collection',1],['in-context-learning','In-context learning',2]
+    ['manipulation','Robotic manipulation and control',13],['navigation','Navigation and spatial exploration',2],
+    ['in-context-learning','In-context learning',1],
+    ['scene-generation','Simulation scene generation and interaction reconstruction',2],
+    ['policy-development','Policy development, training and data collection',3],
+    ['physical-constraints','Physical constraint understanding',1]
   ]);
-  assert.deepEqual(Array.from(context.window.CATEGORIES,c=>ts.filter(t=>t.category===c.id).length),[13,2,3,2,1,2]);
-  assert.equal(ts.find(t=>t.id==='T13').category,'scene-generation');
+  assert.deepEqual(Array.from(context.window.CATEGORIES,c=>ts.filter(t=>t.category===c.id).length),[13,2,1,2,3,1]);
+  assert.equal(ts.find(t=>t.id==='T13').category,'physical-constraints');
   assert.equal(ts.find(t=>t.id==='T14').category,'scene-generation');
   assert.equal(ts.find(t=>t.id==='T15').category,'scene-generation');
   assert.equal(ts.find(t=>t.id==='T12').category,'in-context-learning');
-  assert.equal(ts.find(t=>t.id==='T18').category,'in-context-learning');
-  assert.equal(ts.find(t=>t.id==='T18').name,'Unfamiliar robot adaptation');
-  assert.equal(ts.find(t=>t.id==='T23').category,'training-data');
+  assert.equal(ts.find(t=>t.id==='T18'),undefined);
+  assert.equal(ts.find(t=>t.id==='T23').category,'policy-development');
   assert.equal(ts.find(t=>t.id==='T23').name,'Training trajectory collection');
   assert.equal(ts.find(t=>t.id==='T23').track,'D');
   assert.equal(ts.find(t=>t.id==='T17').category,'policy-development');
