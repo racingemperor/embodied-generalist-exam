@@ -116,3 +116,24 @@ test('model logos replace graph markers and table monograms for all eight models
  assert(view.detailHTML.includes(Results.logoPath(Results.roster[0])));
  for(const chip of view.html.matchAll(/<label class="chart-model-chip"[\s\S]*?<\/label>/g))assert.doesNotMatch(chip[0],/data-board-model|<button|<a /);
 });
+
+
+test('side rankings preserve scope scores, ties, missing values and model identity',()=>{
+ const tasks=[context.TASKS[0]],models=[
+  {id:'lower',name:'Lower',version:'v1',agent:'H'},
+  {id:'gpt6-astra',name:'GPT-6-Astra',version:'v1',agent:'H'},
+  {id:'tie',name:'Tied model',version:'v1',agent:'H'},
+  {id:'missing',name:'<Missing>',version:'v1',agent:'H'}
+ ];
+ const report={models,results:[{model_id:'lower',task_id:'T01',trials:1,score_sum:0},{model_id:'gpt6-astra',task_id:'T01',trials:1,score_sum:.6},{model_id:'tie',task_id:'T01',trials:1,score_sum:.6}],episodes:[]};
+ const view=render({report,rows:Results.summarize(report,['T01']),tasks,selectedModel:'tie',visualization:'galaxy',tableSort:'T01',tableDirection:1});
+ const list=view.rankingsHTML;
+ assert.deepEqual([...list.matchAll(/data-board-model="([^"]+)"/g)].map(m=>m[1]),['gpt6-astra','tie','lower','missing']);
+ assert.deepEqual([...list.matchAll(/galaxy-ranking-number" aria-hidden="true">([^<]+)/g)].map(m=>m[1]),['1','1','3','—']);
+ assert.deepEqual([...list.matchAll(/galaxy-ranking-score">([^<]+)/g)].map(m=>m[1]),['60.0','60.0','0.0','—']);
+ assert.match(list,/data-board-model="tie" aria-haspopup="dialog" aria-pressed="true"/);
+ assert.match(list,/assets\/model-logos\/openai.svg/);
+ assert.match(list,/&lt;Missing&gt;/);assert.doesNotMatch(list,/<Missing>/);
+ assert.match(render({}).rankingsHTML,/grok-transparent\.png/);
+ assert.doesNotMatch(render({}).rankingsHTML,/logos\/grok\.png/);
+});

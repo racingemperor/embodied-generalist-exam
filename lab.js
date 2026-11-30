@@ -26,11 +26,15 @@ window.Lab=(()=>{
  function draw(){
   const scroll=q('.task-comparison-scroll')?.scrollLeft||0;
   q('#leaderboard-tools').innerHTML=tools();q('#lab-filters').innerHTML=filters();q('#lab-panel').innerHTML=board();q('#lab-message').textContent=message;
+  q('#galaxy-rankings').innerHTML=view.rankingsHTML;
   if(q('.task-comparison-scroll'))q('.task-comparison-scroll').scrollLeft=scroll;
   galaxy?.destroy();
   galaxy=StellarLeaderboard.mount(q('#stellar-leaderboard'),{embedded:true,models:view.rankedModels.filter(m=>m.rank!=null).map(m=>({...m,logo:Results.logoPath(m),brand:Results.roster.find(r=>r.id===m.id)?.brand})),selectedModel,onSelect:(_id,target)=>openModel(target)});
   if(dialog.open)renderDetails();
   syncURL();
+ }
+ function syncRankingSelection(){
+  q('#galaxy-rankings').querySelectorAll('[data-board-model]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.boardModel===selectedModel)));
  }
  function renderDetails(){
   TaskReplay.unmount();q('#model-focus-content').innerHTML=view.detailHTML;
@@ -54,7 +58,7 @@ window.Lab=(()=>{
   const id=target.dataset.boardModel;
   expandedTask=target.dataset.focusTask||(id===selectedModel?expandedTask:'');
   if(target.dataset.focusTask)taskCategory='all';selectedModel=id;board();
-  if(!view.detailHTML)return;galaxy?.selectModel(id);renderDetails();modelWindow.open(target);
+  if(!view.detailHTML)return;galaxy?.selectModel(id);syncRankingSelection();renderDetails();modelWindow.open(target);
   const url=new URL(location.href);url.searchParams.set('detail','1');history.replaceState({},'',url);syncURL();
   if(target.dataset.focusTask){const row=q(`[data-model-task="${CSS.escape(target.dataset.focusTask)}"]`,dialog);row?.scrollIntoView({block:'start',behavior:'instant'});}
  }
@@ -63,8 +67,9 @@ window.Lab=(()=>{
  }
  async function share(){try{await navigator.clipboard.writeText(location.href);message='View link copied.';}catch{message='Copy the current address from your browser to share this view.';}q('#lab-message').textContent=message;}
  function render(){
-  q('#page-content').innerHTML=Site.news('leaderboard-news')+'<section id="stellar-leaderboard" class="stellar-leaderboard" aria-label="Overall model rankings"></section><section class="research page-workspace" id="research"><div id="leaderboard-tools"></div><p id="lab-message" role="status"></p><div id="lab-filters"></div><div id="lab-panel"></div></section>';
+  q('#page-content').innerHTML=Site.news('leaderboard-news')+'<section class="galaxy-overview" aria-labelledby="galaxy-overview-title"><h2 id="galaxy-overview-title">Overall leaderboard</h2><div class="galaxy-overview-grid"><div id="stellar-leaderboard" class="stellar-leaderboard" aria-label="Overall model galaxy"></div><aside id="galaxy-rankings" class="galaxy-rankings" aria-labelledby="galaxy-rankings-title"></aside></div></section><section class="research page-workspace" id="research"><div id="leaderboard-tools"></div><p id="lab-message" role="status"></p><div id="lab-filters"></div><div id="lab-panel"></div></section>';
   draw();const root=q('#research');
+  q('#galaxy-rankings').addEventListener('click',event=>{const model=event.target.closest('[data-board-model]');if(model)openModel(model);});
   root.addEventListener('click',e=>{
    const model=e.target.closest('[data-board-model]');if(model){openModel(model);return;}
    const b=e.target.closest('button');if(!b)return;
@@ -85,7 +90,7 @@ window.Lab=(()=>{
   });
   if(query.get('detail')==='1'){const target=q(`[data-board-model="${CSS.escape(selectedModel)}"]`);if(target)openModel(target);}
  }
- dialog.addEventListener('change',e=>{if(e.target.id==='leaderboard-model-select')selectedModel=e.target.value;else if(e.target.id==='leaderboard-task-category')taskCategory=e.target.value;else return;const id=e.target.id;board();galaxy?.selectModel(selectedModel);renderDetails();syncURL();q('#'+id)?.focus({preventScroll:true});});
+ dialog.addEventListener('change',e=>{if(e.target.id==='leaderboard-model-select')selectedModel=e.target.value;else if(e.target.id==='leaderboard-task-category')taskCategory=e.target.value;else return;const id=e.target.id;board();galaxy?.selectModel(selectedModel);syncRankingSelection();renderDetails();syncURL();q('#'+id)?.focus({preventScroll:true});});
  dialog.addEventListener('click',e=>{const row=e.target.closest('[data-model-task]');if(row){toggleTask(row.dataset.modelTask);return;}if(e.target.closest('a[href]'))modelWindow.close(true);});
  return {render};
 })();
