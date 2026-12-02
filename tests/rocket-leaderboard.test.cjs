@@ -95,12 +95,19 @@ test('bounded camera clears the planet at every drag extreme and on a narrow vie
  }
 });
 
-test('score distance stays linear while separated launch lanes curve inward and remain outbound',()=>{
+test('the midpoint and Neptune calibrate every curved flight lane on the same orbital scale',()=>{
+ const h=harness({reduced:true}),scale=h.context.FlightScale,radius=p=>Math.hypot(p.x+25,p.y+12,p.z-10);
+ const earth=radius(scale.orbitPoint(0,1)),neptune=radius(scale.orbitPoint(1,1));
+ for(const lane of [-.78,0,.78])for(const score of [0,.2,.5,.8,1]){
+  assert(Math.abs((radius(scale.point(score,lane))-earth)/(neptune-earth)-score)<1e-10,'rocket must use the same Earth–Neptune scale as the reference orbits');
+ }
+ assert(Math.abs((radius(scale.orbitPoint(.5,1))-earth)/(neptune-earth)-.5)<1e-10);h.component.destroy();
+});
+
+test('separated launch lanes curve inward and remain outbound',()=>{
  const h=harness({reduced:true}),scale=h.context.FlightScale;
- const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
  for(const lane of [-.78,0,.78]){
-  const start=scale.point(0,lane),end=scale.point(1,lane),half=scale.point(.5,lane);
-  assert(Math.abs(distance(start,half)/distance(start,end)-.5)<1e-10);
+  const start=scale.point(0,lane);
   let last=start;
   for(let t=.05;t<=.75;t+=.05){const point=scale.point(t,lane);assert(point.x>last.x&&point.y>last.y,'measured flights share an outward heading');last=point;}
  }

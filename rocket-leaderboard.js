@@ -1,6 +1,6 @@
 /* Original, bounded Three.js flight scene. Scores never depend on camera position. */
 window.FlightScale=(()=>{
- const origin={x:-19,y:-7,z:12},earthAU=1,neptuneAU=30.07;
+ const earthAU=1,neptuneAU=30.07,tilt=.87,depth=Math.sqrt(1-tilt*tilt);
  const progress=value=>Math.max(0,Math.min(1,value));
  const scoreAtOrbit=au=>(au-earthAU)/(neptuneAU-earthAU);
  const milestones=Object.freeze([
@@ -11,16 +11,15 @@ window.FlightScale=(()=>{
   {name:'Uranus',au:19.191,color:'#9ddcde',radius:1.05,angle:78},
   {name:'Neptune',au:30.07,color:'#5285ed',radius:1.3,angle:48}
  ].map(p=>Object.freeze({...p,score:scoreAtOrbit(p.au)*100})));
- // Separate launch sites follow the rim. Quadratic directions converge toward a
- // shared outbound corridor; normalizing preserves linear distance on each lane.
+ // Launch sites follow Earth's orbital arc. Changing their angle bends each lane
+ // inward, while one shared radial increment calibrates every score and marker.
  function point(score,lane=0,out={}){
-  const t=progress(score),x=26+lane*23+(48-lane*23)*t,y=70-lane*15-(38-lane*15)*t,z=-16;
-  const distance=70*t/Math.hypot(x,y,z);
-  out.x=origin.x+lane*4+x*distance;out.y=origin.y-lane*5+y*distance;out.z=origin.z+lane*3+z*distance;return out;
+  const t=progress(score),x=26+lane*23+(48-lane*23)*t,y=70-lane*15-(38-lane*15)*t;
+  return orbitPoint(t,Math.atan2(y,x),out);
  }
  function orbitPoint(score,angle,out={}){
-  const radius=8+65*progress(score);
-  out.x=-25+Math.cos(angle)*radius;out.y=-12+Math.sin(angle)*radius*.87;out.z=10-Math.sin(angle)*radius*.35;return out;
+  const radius=8+70*progress(score);
+  out.x=-25+Math.cos(angle)*radius;out.y=-12+Math.sin(angle)*radius*tilt;out.z=10-Math.sin(angle)*radius*depth;return out;
  }
  return {milestones,progress,point,orbitPoint,scoreAtOrbit};
 })();
@@ -35,7 +34,7 @@ window.RocketLeaderboard=(()=>{
   const economical=compact||(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
   let destroyed=false,raf=0,inView=false,visible=!document.hidden,paused=false,contextLost=false,selected=selectedModel,hovered='';
   let width=1,height=1,time=0,last=0,intro=0,activeUntil=0,rect;
-  root.innerHTML=`<div class="flight-scene" role="group" aria-label="Interactive 3D model flights. Earth is zero, Neptune is 100. Higher scores fly farther from Earth. Move the pointer or drag to change the view; select a model to inspect its results." tabindex="0"><canvas class="flight-canvas" aria-hidden="true"></canvas><div class="flight-labels">${models.map((m,i)=>`<button type="button" class="rocket-pin" data-flight-model="${h(m.id)}" data-board-model="${h(m.id)}" aria-haspopup="dialog" aria-pressed="${m.id===selected}" aria-label="${h(m.name)}, rank ${m.rank}, score ${(m.score*100).toFixed(1)}. Open model results" style="--flight-color:${m.color||colors[i%colors.length]}"><span class="rocket-pin-mark"><img src="${h(logoFor(m))}" alt="" width="20" height="20"><b>${(m.score*100).toFixed(1)}</b></span><span class="rocket-pin-name">${h(m.name)}</span></button>`).join('')}</div><div class="flight-planet-labels" aria-hidden="true">${[...FlightScale.milestones,{name:'Moon'},{name:'Halfway'}].map(p=>`<span data-flight-planet="${p.name}"><strong>${p.name==='Halfway'?'50 points':p.name}</strong>${p.name==='Moon'?'<b>Earth orbit</b>':p.score!=null?`<b>${p.score===0?'0':p.score.toFixed(1)}</b>`:''}</span>`).join('')}</div><div class="flight-scene-caption" aria-hidden="true"><strong>Beyond Earth.</strong></div><div class="flight-scale-key"><span>EARTH <b>0</b></span><span>NEPTUNE <b>100</b></span></div><span class="sr-only">Flight distance is linear from Earth at zero to Neptune at 100. Planet distances use relative heliocentric orbits; their sizes are enlarged. The Moon has a separate Earth orbit.</span></div>`;
+  root.innerHTML=`<div class="flight-scene" role="group" aria-label="Interactive 3D model flights. Earth is zero, Neptune is 100. Higher scores fly farther from Earth. Move the pointer or drag to change the view; select a model to inspect its results." tabindex="0"><canvas class="flight-canvas" aria-hidden="true"></canvas><div class="flight-labels">${models.map((m,i)=>`<button type="button" class="rocket-pin" data-flight-model="${h(m.id)}" data-board-model="${h(m.id)}" aria-haspopup="dialog" aria-pressed="${m.id===selected}" aria-label="${h(m.name)}, rank ${m.rank}, score ${(m.score*100).toFixed(1)}. Open model results" style="--flight-color:${m.color||colors[i%colors.length]}"><span class="rocket-pin-mark"><img src="${h(logoFor(m))}" alt="" width="20" height="20"><b>${(m.score*100).toFixed(1)}</b></span><span class="rocket-pin-name">${h(m.name)}</span></button>`).join('')}</div><div class="flight-planet-labels" aria-hidden="true">${[...FlightScale.milestones,{name:'Moon'},{name:'Halfway'}].map(p=>`<span data-flight-planet="${p.name}"><strong>${p.name==='Halfway'?'50 points':p.name}</strong>${p.name==='Moon'?'<b>Earth orbit</b>':p.score!=null?`<b>${p.score===0?'0':p.score.toFixed(1)}</b>`:''}</span>`).join('')}</div><div class="flight-scene-caption" aria-hidden="true"><strong>Beyond Earth.</strong></div><div class="flight-scale-key"><span>EARTH <b>0</b></span><span>NEPTUNE <b>100</b></span></div><span class="sr-only">Outward orbital distance is linear from Earth's orbit at zero to Neptune's orbit at 100. Planet distances use relative heliocentric orbits; their sizes are enlarged. The Moon has a separate Earth orbit.</span></div>`;
   const host=root.querySelector('.flight-scene'),canvas=root.querySelector('canvas'),buttons=[...root.querySelectorAll('[data-flight-model]')];
   const planetLabels=[...root.querySelectorAll('[data-flight-planet]')];
   function syncLabels(){buttons.forEach(b=>{b.classList.toggle('is-hovered',b.dataset.flightModel===hovered);b.setAttribute('aria-pressed',String(b.dataset.flightModel===selected));});}
@@ -110,14 +109,27 @@ window.RocketLeaderboard=(()=>{
   // A curved, stylized living planet in the lower-left. Repeated vegetation is instanced.
   const earthCenter=new T.Vector3(-34,-29,1),earthRadius=31,up=new T.Vector3(0,1,0),dummy=new T.Object3D();
   const groundGeo=new T.SphereGeometry(earthRadius,80,56),gp=groundGeo.attributes.position,groundColors=[];
-  const groundLow=new T.Color('#244a38'),groundHigh=new T.Color('#7d9860');
+  const groundLow=new T.Color('#295e45'),groundHigh=new T.Color('#72baa1'),seaDeep=new T.Color('#10486e'),seaShallow=new T.Color('#269eab'),sand=new T.Color('#b6b78a');
+  const latitude=n=>Math.asin(n.y),longitude=n=>Math.atan2(n.x,n.z);
+  const coast=u=>.51+.12*Math.sin(u*3+.5)+.055*Math.cos(u*7);
+  const riverU=v=>.58+.12*Math.sin(v*8);
+  function landAt(n){return latitude(n)-coast(longitude(n));}
+  function surfaceRadius(n){return earthRadius+(landAt(n)>0?Math.sin(n.x*earthRadius*.23)*Math.cos(n.z*earthRadius*.17)*Math.sin(n.y*earthRadius*.13)*.42:-.12);}
   for(let i=0;i<gp.count;i++){
-   const x=gp.getX(i),y=gp.getY(i),z=gp.getZ(i),bump=Math.sin(x*.23)*Math.cos(z*.17)*Math.sin(y*.13)*.58;
-   const scale=(earthRadius+bump)/earthRadius;gp.setXYZ(i,x*scale,y*scale,z*scale);
-   const c=groundLow.clone().lerp(groundHigh,.25+random()*.4);groundColors.push(c.r,c.g,c.b);
+   const x=gp.getX(i),y=gp.getY(i),z=gp.getZ(i),normal=new T.Vector3(x,y,z).normalize(),land=landAt(normal),u=longitude(normal),v=latitude(normal);
+   const scale=surfaceRadius(normal)/earthRadius;gp.setXYZ(i,x*scale,y*scale,z*scale);
+   const c=land<0?seaDeep.clone().lerp(seaShallow,Math.max(0,1+land*4)):land<.045?sand.clone():groundLow.clone().lerp(groundHigh,.35+.25*Math.sin(u*5+v*8)+random()*.12);
+   groundColors.push(c.r,c.g,c.b);
   }
   groundGeo.setAttribute('color',new T.Float32BufferAttribute(groundColors,3));groundGeo.computeVertexNormals();
-  const ground=mesh(groundGeo,material('#ffffff',{vertexColors:true}));ground.position.copy(earthCenter);ground.userData.solidRadius=earthRadius+.7;
+  // Land and water share one sphere and two contiguous material groups.
+  const landIndices=[],seaIndices=[],index=groundGeo.index.array;
+  for(let i=0;i<index.length;i+=3){
+   const normal=new T.Vector3();for(let j=0;j<3;j++)normal.add(new T.Vector3().fromBufferAttribute(gp,index[i+j]));normal.normalize();
+   (landAt(normal)>=0?landIndices:seaIndices).push(index[i],index[i+1],index[i+2]);
+  }
+  groundGeo.setIndex([...landIndices,...seaIndices]);groundGeo.clearGroups();groundGeo.addGroup(0,landIndices.length,0);groundGeo.addGroup(landIndices.length,seaIndices.length,1);
+  const ground=mesh(groundGeo,[material('#ffffff',{vertexColors:true,roughness:.94}),material('#ffffff',{vertexColors:true,roughness:.25,metalness:.28})]);ground.position.copy(earthCenter);ground.userData.solidRadius=earthRadius+9;
   // Fresnel atmosphere is a single shell, with no bloom buffers or shadow maps.
   const atmosphere=mesh(new T.SphereGeometry(earthRadius+1.1,64,40),own(new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,
    vertexShader:'varying vec3 n; varying vec3 v; void main(){vec4 p=modelViewMatrix*vec4(position,1.0);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',
@@ -126,26 +138,65 @@ window.RocketLeaderboard=(()=>{
   function instanced(geometry,mat,count){const m=new T.InstancedMesh(own(geometry),mat,count);instances.push(m);world.add(m);return m;}
   const treeCount=economical?170:320,pines=Math.floor(treeCount*.75),rounded=treeCount-pines;
   const trunks=instanced(new T.CylinderGeometry(.12,.22,1,8),material('#574132'),treeCount);
-  const pine=instanced(new T.ConeGeometry(1,1,12),material('#315e45'),pines*3);
-  const canopy=instanced(new T.SphereGeometry(1,10,7),material('#4c7750'),rounded*2);
+  const pine=instanced(new T.ConeGeometry(1,1,12),material('#ffffff'),pines*3);
+  const canopy=instanced(new T.SphereGeometry(1,10,7),material('#ffffff'),rounded*2);
+  const leafPalette=['#28553f','#37765b','#42764b','#62834a'].map(c=>new T.Color(c));
   function place(batch,index,normal,offset,sx,sy,sz,twist=0){
-   dummy.position.copy(normal).multiplyScalar(earthRadius+offset).add(earthCenter);dummy.quaternion.setFromUnitVectors(up,normal);dummy.rotateY(twist);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();batch.setMatrixAt(index,dummy.matrix);
+   dummy.position.copy(normal).multiplyScalar(surfaceRadius(normal)+offset).add(earthCenter);dummy.quaternion.setFromUnitVectors(up,normal);dummy.rotateY(twist);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();batch.setMatrixAt(index,dummy.matrix);
   }
   for(let i=0;i<treeCount;i++){
-   const normal=new T.Vector3((random()-.5)*1.45,.36+random()*.8,.25+random()*.8).normalize(),size=.4+random()*.68,twist=random()*Math.PI*2;
+   let normal,u,v;
+   do{normal=new T.Vector3((random()-.5)*1.45,.36+random()*.8,.25+random()*.8).normalize();u=longitude(normal);v=latitude(normal);}while(landAt(normal)<.08||(u>-.34&&u<.46&&v>.92)||Math.abs(u-riverU(v))<.085);
+   const size=.4+random()*.68,twist=random()*Math.PI*2;
    place(trunks,i,normal,size*1.3,size,size*2.6,size,twist);
-   if(i<pines){for(let j=0;j<3;j++)place(pine,i*3+j,normal,size*(2+j*.78),size*(1.15-j*.22),size*(2.1-j*.22),size*(1.15-j*.22),twist);}
-   else for(let j=0;j<2;j++)place(canopy,(i-pines)*2+j,normal,size*(2.7+j*.9),size*(1.15-j*.2),size*(1.5-j*.2),size*(1.1-j*.15),twist);
+   if(i<pines){for(let j=0;j<3;j++){place(pine,i*3+j,normal,size*(2+j*.78),size*(1.15-j*.22),size*(2.1-j*.22),size*(1.15-j*.22),twist);pine.setColorAt(i*3+j,leafPalette[i%4]);}}
+   else for(let j=0;j<2;j++){place(canopy,(i-pines)*2+j,normal,size*(2.7+j*.9),size*(1.15-j*.2),size*(1.5-j*.2),size*(1.1-j*.15),twist);canopy.setColorAt((i-pines)*2+j,leafPalette[i%4]);}
   }
   const grassShape=new T.Shape();grassShape.moveTo(-.05,0);grassShape.quadraticCurveTo(.08,.5,.16,.8);grassShape.lineTo(.03,0);
-  const grassCount=economical?1400:3200,grass=instanced(new T.ShapeGeometry(grassShape),material('#90a764',{side:T.DoubleSide}),grassCount);
+  const grassCount=economical?1400:3200,grass=instanced(new T.ShapeGeometry(grassShape),material('#68af96',{side:T.DoubleSide}),grassCount);
   for(let i=0;i<grassCount;i++){
-   const normal=new T.Vector3((random()-.5)*1.5,.28+random(),.3+random()).normalize(),size=.35+random()*.75;place(grass,i,normal,.12,size,size,size,random()*Math.PI*2);
+   let normal;do{normal=new T.Vector3((random()-.5)*1.5,.28+random(),.3+random()).normalize();}while(landAt(normal)<.04||Math.abs(longitude(normal)-riverU(latitude(normal)))<.065);
+   const size=.35+random()*.75;place(grass,i,normal,.12,size,size,size,random()*Math.PI*2);
   }
-  const cloudMap=cloudTexture(),cloudMaterial=own(new T.SpriteMaterial({map:cloudMap,color:'#d8efff',transparent:true,opacity:.45,depthWrite:false})),clouds=[];
-  for(let i=0;i<14;i++){
-   const angle=.25+i/13*Math.PI*.85,cloud=new T.Sprite(cloudMaterial);cloud.position.set(earthCenter.x+Math.cos(angle)*31.8,earthCenter.y+Math.sin(angle)*31.8+(random()-.5)*2,17+random()*8);cloud.scale.set(6+random()*7,4+random()*3,1);world.add(cloud);clouds.push(cloud);
+  const sphereNormal=(u,v)=>new T.Vector3(Math.sin(u)*Math.cos(v),Math.sin(v),Math.cos(u)*Math.cos(v));
+  // One ridgeline with rocky lower slopes and white snow, drawn as an instance batch.
+  const mountainGeo=new T.ConeGeometry(1,1,12,7),mp=mountainGeo.attributes.position,mountainColors=[];
+  for(let i=0;i<mp.count;i++){
+   const y=mp.getY(i),jitter=1+Math.sin(mp.getX(i)*11+mp.getZ(i)*7+y*17)*.14;mp.setX(i,mp.getX(i)*jitter);mp.setZ(i,mp.getZ(i)*jitter);
+   const snowLine=.11+.055*Math.sin(mp.getX(i)*8+mp.getZ(i)*5),c=new T.Color(y>snowLine?'#f0f6f5':y>-.15?'#7b8b8c':'#53695b');mountainColors.push(c.r,c.g,c.b);
   }
+  mountainGeo.setAttribute('color',new T.Float32BufferAttribute(mountainColors,3));mountainGeo.computeVertexNormals();
+  const mountains=instanced(mountainGeo,material('#ffffff',{vertexColors:true,roughness:1}),11);
+  for(let i=0;i<11;i++){
+   const u=-.48+i*.088,v=1.03+Math.sin(i*.8)*.12,normal=sphereNormal(u,v),height=3.3+random()*3.8,size=1.35+random()*1.35;
+   place(mountains,i,normal,height*.42,size,height,size*.8,random()*Math.PI);
+  }
+  // A branching river follows the actual curved surface down to the coast.
+  const riverMat=material('#62d2db',{roughness:.25,metalness:.2,emissive:'#1a596b',emissiveIntensity:.23}),bankMat=material('#a8bc9b');
+  for(let branch=0;branch<2;branch++){
+   const path=[];
+   for(let i=0;i<=64;i++){
+    const t=i/64,v=branch?1.04-t*.3:1.22-t*.83,u=riverU(v)+(branch?-.34*(1-t):0),normal=sphereNormal(u,v);
+    path.push(normal.multiplyScalar(surfaceRadius(normal)+.2).add(earthCenter));
+   }
+   const curve=new T.CatmullRomCurve3(path),waterPath=path.map(point=>point.clone().sub(earthCenter).normalize().multiplyScalar(.24).add(point));
+   mesh(new T.TubeGeometry(curve,64,branch?.19:.34,4,false),bankMat);mesh(new T.TubeGeometry(new T.CatmullRomCurve3(waterPath),64,branch?.13:.25,5,false),riverMat);
+  }
+  const wavePoints=[];
+  for(let i=0;i<45;i++){
+   const u=-.1+random()*1.5,v=.08+random()*.35,normal=sphereNormal(u,v);if(landAt(normal)>-.06)continue;
+   for(let j=0;j<4;j++){for(const a of [j,j+1]){const n=sphereNormal(u+a*.008,v+.003*Math.sin(a));wavePoints.push(...n.multiplyScalar(earthRadius-.08).add(earthCenter).toArray());}}
+  }
+  const wavesGeo=own(new T.BufferGeometry());wavesGeo.setAttribute('position',new T.Float32BufferAttribute(wavePoints,3));world.add(new T.LineSegments(wavesGeo,own(new T.LineBasicMaterial({color:'#b9f3ff',transparent:true,opacity:.23}))));
+  // Lit white puffs give clouds volume without any offscreen post-processing buffers.
+  const cloudPuffs=instanced(new T.SphereGeometry(1,12,8),material('#f4f8ff',{transparent:true,opacity:.78,roughness:1,depthWrite:false}),42);
+  const cloudCenters=[[-.55,.74],[.13,.8],[.73,.43],[-.1,1.23],[.95,.8],[.55,.18]];
+  for(let i=0;i<42;i++){
+   const [u,v]=cloudCenters[Math.floor(i/7)],normal=sphereNormal(u+(random()-.5)*.22,v+(random()-.5)*.07),size=.8+random()*1.2;
+   place(cloudPuffs,i,normal,2.2+random()*.8,size*1.5,size*.55,size,random()*Math.PI);
+  }
+  const cloudMap=cloudTexture(),cloudMaterial=own(new T.SpriteMaterial({map:cloudMap,color:'#ffffff',transparent:true,opacity:.52,depthWrite:false}));
+  for(let i=0;i<6;i++){const [u,v]=cloudCenters[i],normal=sphereNormal(u,v),cloud=new T.Sprite(cloudMaterial);cloud.position.copy(normal.multiplyScalar(earthRadius+2.8).add(earthCenter));cloud.scale.set(9,4,1);world.add(cloud);}
   // Relative solar orbits remain separate from the Moon's Earth-centered orbit.
   const planetLabel=name=>planetLabels.find(p=>p.dataset.flightPlanet===name);
   function addOrbit(score,color,opacity=.14,dashed=false){
