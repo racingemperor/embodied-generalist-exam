@@ -1,0 +1,34 @@
+/* Earth-facing 3D flight scene, independent of the surrounding light/dark palette. */
+.flight-scene{height:700px;position:relative;overflow:hidden;border-radius:24px;background:#02040a;isolation:isolate;color:#eaf3ff;touch-action:pan-y;cursor:grab;outline-offset:4px}
+.flight-canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.flight-scene.is-dragging,.flight-scene.is-dragging .flight-canvas{cursor:grabbing}
+.flight-labels,.flight-planet-labels{position:absolute;inset:0;pointer-events:none;z-index:3}
+.rocket-pin{position:absolute;left:0;top:0;transform:translate(-50%,0);max-width:122px;min-width:54px;min-height:44px;padding:3px 5px;border:1px solid transparent;border-radius:9px;background:transparent;color:#f0f5ff;font:inherit;text-align:center;pointer-events:auto;cursor:pointer;transition:background .18s,border-color .18s,opacity .18s;z-index:2}
+.rocket-pin-mark{background:#071223d9;padding:5px 6px;border:1px solid #b6d7ff2b;border-radius:7px;display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.2}
+.rocket-pin-mark img{width:18px;height:18px;object-fit:contain;background:transparent}
+.rocket-pin-mark img[src$="grok-transparent.png"]{filter:invert(1)}
+.rocket-pin-mark b{font-size:13px;font-variant-numeric:tabular-nums;font-weight:700}
+.rocket-pin-name{display:none;max-width:108px;margin-top:4px;font-size:10px;line-height:1.3;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rocket-pin:hover,.rocket-pin.is-hovered,.rocket-pin:focus-visible{border-color:var(--flight-color);background:#0c2039ed;z-index:5}
+.rocket-pin:focus-visible{outline:2px solid #deedff;outline-offset:3px}
+.rocket-pin.is-selected .rocket-pin-mark{border-color:color-mix(in srgb,var(--flight-color) 70%,transparent)}
+.rocket-pin:hover .rocket-pin-name,.rocket-pin.is-hovered .rocket-pin-name,.rocket-pin:focus-visible .rocket-pin-name{display:block}
+.has-hover .rocket-pin:not(.is-hovered):not(:focus-visible){opacity:.5}
+.flight-planet-labels>span{position:absolute;left:0;top:0;transform:translate(20px,-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;text-shadow:0 2px 7px #000;font-size:11px;letter-spacing:.015em;color:#aebfd7}
+.flight-planet-labels strong{font-weight:500;color:#dceaff}
+.flight-planet-labels b{font-weight:500;font-size:10px;font-variant-numeric:tabular-nums;color:#96b8e5}
+.flight-planet-labels [data-flight-planet=Neptune]{color:#9fc4ff}
+.flight-planet-labels [data-flight-planet=Earth]{transform:translate(-10px,26px)}
+.flight-scene-caption{position:absolute;left:28px;top:27px;z-index:2;pointer-events:none}
+.flight-scene-caption>span{display:block;font-size:9px;letter-spacing:.23em;color:#8eaccb;font-weight:700}
+.flight-scene-caption>strong{display:block;font-size:27px;line-height:1.2;letter-spacing:-.035em;font-weight:500;color:#e4edfa;margin-top:8px}
+.flight-scale-key{position:absolute;left:26px;right:26px;bottom:22px;z-index:2;display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:600;letter-spacing:.14em;color:#a3b8d4;pointer-events:none}
+.flight-scale-key b{font-size:12px;margin-left:8px;color:#e7f2ff;font-variant-numeric:tabular-nums;letter-spacing:0}
+.galaxy-ranking-row.is-hovered{background:color-mix(in srgb,var(--model-color) 13%,var(--paper));border-color:color-mix(in srgb,var(--model-color) 35%,var(--line))}
+.flight-fallback{background:radial-gradient(ellipse at 5% 125%,#418ac5 0%,#173757 30%,#02040a 45%)}
+.flight-fallback .flight-canvas{display:none}
+[data-page=leaderboard] #main{width:min(1440px,calc(100% - 2*var(--gutter)))}
+.galaxy-overview-grid{grid-template-columns:minmax(0,1fr) 320px}
+@media(max-width:1100px){.galaxy-overview-grid{grid-template-columns:minmax(0,1fr)}.flight-scene{height:700px}}
+@media(max-width:650px){.flight-scene{height:600px;border-radius:18px}.flight-scene-caption{left:20px;top:22px}.flight-scene-caption>strong{font-size:23px}.flight-scale-key{left:18px;right:18px}.rocket-pin{padding:4px;max-width:95px;min-width:48px;transform:translate(-50%,0)}.rocket-pin-name{max-width:84px;font-size:9px}.rocket-pin-mark b{font-size:12px}.rocket-pin-mark img{width:16px;height:16px}.flight-planet-labels>span{font-size:10px;gap:5px;transform:translate(12px,-50%)}.flight-planet-labels b{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.rocket-pin{transition:none}}

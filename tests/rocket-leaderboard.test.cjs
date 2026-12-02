@@ -1,0 +1,133 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const Three=require('../assets/vendor/three-0.160.1.min.js');
+
+// Run the real mount, input handlers and frame loop with actual Three.js geometry.
+// Only browser surfaces and the GPU renderer are replaced for deterministic checks.
+function harness({width=850,reduced=false,webgl=true}={}){
+ const frames=new Map(),renderers=[],intersections=[],listeners=new Map();let next=0,now=0,draws=0;
+ class Surface{
+  constructor(data={}){this.dataset=data;this.style={setProperty(){}};this.classList={add(){},remove(){},toggle(){}};this.handlers=new Map();}
+  addEventListener(type,fn){this.handlers.set(type,fn);}
+  setAttribute(){} setPointerCapture(){} releasePointerCapture(){} hasPointerCapture(){return true;}
+  querySelector(){return this;}
+  getBoundingClientRect(){return {left:0,top:0,width,height:700};}
+  fire(type,event={}){this.handlers.get(type)?.({target:this,preventDefault(){},pointerType:'mouse',pointerId:1,button:0,...event});}
+ }
+ const host=new Surface(),canvas=new Surface(),buttons=[new Surface({flightModel:'a'})];
+ const labels=['Earth','Mars','Jupiter','Saturn','Uranus','Neptune','Moon','Sun','Venus','Mercury','Halfway'].map(name=>new Surface({flightPlanet:name}));
+ const root={innerHTML:'',querySelector:s=>s==='canvas'?canvas:host,querySelectorAll:s=>s==='[data-flight-model]'?buttons:labels};
+ const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key]:()=>{}});
+ const document={hidden:false,createElement:()=>({getContext:()=>ctx}),addEventListener:(name,fn)=>listeners.set(name,fn)};
+ class Renderer{
+  constructor(){if(!webgl)throw Error('WebGL unavailable');this.info={render:{calls:0,triangles:0},memory:{geometries:0,textures:0}};renderers.push(this);}
+  setPixelRatio(r){this.ratio=r;} setSize(w,h){this.width=w;this.height=h;} setClearColor(){}
+  render(scene,camera){draws++;this.scene=scene;this.camera=camera;scene.updateMatrixWorld(true);}
+  dispose(){this.disposed=true;} forceContextLoss(){this.contextLost=true;}
+ }
+ const context={window:{addEventListener:(name,fn)=>listeners.set(name,fn)},document,THREE:{...Three,WebGLRenderer:Renderer},devicePixelRatio:3,navigator:{hardwareConcurrency:8,deviceMemory:8},matchMedia:query=>({matches:query.includes('reduced-motion')?reduced:width<=650,addEventListener(){}}),AbortController,
+  ResizeObserver:class{constructor(fn){this.fn=fn;}observe(){}disconnect(){this.disconnected=true;}},
+  IntersectionObserver:class{constructor(fn){this.fn=fn;intersections.push(this);}observe(){}disconnect(){this.disconnected=true;}},
+  performance:{now:()=>now},requestAnimationFrame:fn=>{frames.set(++next,fn);return next;},cancelAnimationFrame:id=>frames.delete(id)};
+ context.window.THREE=context.THREE;
+ vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(__dirname,'../rocket-leaderboard.js'),'utf8'),context);context.FlightScale=context.window.FlightScale;
+ const component=context.window.RocketLeaderboard.mount(root,{models:[{id:'a',name:'Model A',rank:1,score:.67,logo:'a.svg'}]});
+ function tick(count=1){for(let i=0;i<count;i++){now+=1000/60;const work=[...frames.values()];frames.clear();work.forEach(fn=>fn(now));}}
+ function visible(value){intersections[0]?.fn([{isIntersecting:value}]);}
+ return {host,canvas,component,renderers,frames,context,tick,visible,draws:()=>draws,tabHidden(value){document.hidden=value;listeners.get('visibilitychange')?.();}};
+}
+
+test('upward drag keeps the camera and its near plane outside the ground',()=>{
+ const h=harness();h.visible(true);h.tick(120);
+ h.canvas.fire('pointerdown',{clientX:740,clientY:650});
+ h.host.fire('pointermove',{target:h.canvas,clientX:740,clientY:50});h.tick(120);
+ const {camera,scene}=h.renderers[0],ray=new Three.Raycaster(camera.position,new Three.Vector3(0,-1,0));
+ let solid;scene.traverse(o=>{if(o.userData.solidRadius)solid=o;});
+ if(solid){
+  assert(camera.position.distanceTo(solid.position)>solid.userData.solidRadius+camera.near*2,'camera and near clipping plane must remain outside the planet');
+  h.component.destroy();return;
+ }
+ const terrain=[];scene.traverse(o=>{if(o.isMesh&&o.geometry?.attributes.position.count>10000)terrain.push(o);});
+ const above=ray.intersectObjects(terrain,false);
+ assert(above.length,'camera must remain above visible terrain after the full upward drag');
+ assert(above[0].distance>camera.near*2,'near clipping plane must clear the ground');
+ h.component.destroy();
+});
+
+test('scene stops drawing offscreen or hidden, resumes, and releases GPU resources on destroy',()=>{
+ const h=harness();h.visible(true);h.tick(120);assert(h.draws()>5);
+ h.visible(false);const offscreen=h.draws();h.tick(60);assert.equal(h.draws(),offscreen);
+ h.visible(true);h.tick(10);assert(h.draws()>offscreen);
+ h.tabHidden(true);const hidden=h.draws();h.tick(60);assert.equal(h.draws(),hidden);
+ h.tabHidden(false);h.tick(10);assert(h.draws()>hidden);
+ const renderer=h.renderers[0],disposed=new Set(),instanced=[];
+ renderer.scene.traverse(o=>{
+  if(o.isInstancedMesh){instanced.push(o);o.addEventListener('dispose',()=>disposed.add(o));}
+  if(o.geometry)o.geometry.addEventListener('dispose',()=>disposed.add(o.geometry));
+ });
+ h.component.destroy();h.tick(10);assert.equal(h.frames.size,0);assert(renderer.disposed);
+ assert(instanced.length>0);assert(instanced.every(o=>disposed.has(o)),'instance buffers must be disposed along with shared geometry');
+});
+
+test('reduced motion renders a settled frame without a perpetual loop',()=>{
+ const h=harness({reduced:true});h.visible(true);h.tick(10);const settled=h.draws();h.tick(120);assert.equal(h.draws(),settled);h.component.destroy();
+});
+
+test('WebGL fallback supports all planet labels and model selection',()=>{
+ const h=harness({webgl:false});assert.equal(h.host.dataset.render,'fallback');h.component.selectModel('a');h.component.destroy();
+});
+
+test('bounded camera clears the planet at every drag extreme and on a narrow viewport',()=>{
+ for(const width of [360,850]){
+  const h=harness({width});h.visible(true);h.tick(120);
+  for(const [x,y]of [[-10000,-10000],[10000,10000],[-10000,10000],[10000,-10000]]){
+   h.canvas.fire('pointerdown',{clientX:width/2,clientY:350});h.host.fire('pointermove',{target:h.canvas,clientX:x,clientY:y});h.tick(100);h.canvas.fire('pointerup',{clientX:x,clientY:y});
+   const {scene,camera}=h.renderers[0];let solid;scene.traverse(o=>{if(o.userData.solidRadius)solid=o;});
+   for(const nx of [-1,1])for(const ny of [-1,1]){
+    const nearCorner=new Three.Vector3(nx,ny,-1).unproject(camera);
+    assert(nearCorner.distanceTo(solid.position)>solid.userData.solidRadius,'entire near plane must remain outside land');
+   }
+  }
+  h.component.destroy();
+ }
+});
+
+test('score distance stays linear while separated launch lanes curve inward and remain outbound',()=>{
+ const h=harness({reduced:true}),scale=h.context.FlightScale;
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+ for(const lane of [-.78,0,.78]){
+  const start=scale.point(0,lane),end=scale.point(1,lane),half=scale.point(.5,lane);
+  assert(Math.abs(distance(start,half)/distance(start,end)-.5)<1e-10);
+  let last=start;
+  for(let t=.05;t<=.75;t+=.05){const point=scale.point(t,lane);assert(point.x>last.x&&point.y>last.y,'measured flights share an outward heading');last=point;}
+ }
+ const spread=t=>{const a=scale.point(t,-.78),b=scale.point(t,.78),aa=scale.point(0,-.78),bb=scale.point(0,.78);return Math.abs(Math.atan2(a.y-aa.y,a.x-aa.x)-Math.atan2(b.y-bb.y,b.x-bb.x));};
+ assert(spread(.8)<spread(.2),'direction differences must converge as flights advance');
+ h.component.destroy();
+});
+
+test('idle frame rate and drawing buffer have explicit budgets; model details pause the scene',()=>{
+ for(const width of [360,850,3840]){
+  const h=harness({width});h.visible(true);h.tick(180);const renderer=h.renderers[0],before=h.draws();h.tick(60);
+  assert(h.draws()-before<=31,'idle scene is limited to 30 renders per second');
+  assert(renderer.width*renderer.height*renderer.ratio**2<=1300001,'drawing buffer stays within pixel budget');
+  h.component.setPaused(true);const paused=h.draws();h.tick(60);assert.equal(h.draws(),paused);
+  h.component.setPaused(false);h.tick(10);assert(h.draws()>paused);h.component.destroy();assert(renderer.contextLost);
+ }
+});
+
+test('filtering updates trajectories without creating another renderer or retaining replaced geometry',()=>{
+ const h=harness();h.visible(true);h.tick(120);const renderer=h.renderers[0],geometries=()=>{const all=new Set();renderer.scene.traverse(o=>{if(o.geometry)all.add(o.geometry);});return all;};
+ const initial=geometries();let disposed=0;
+ for(const g of initial)g.addEventListener('dispose',()=>disposed++);
+ for(let i=0;i<12;i++){
+  assert(h.component.updateModels([{id:'a',name:'Model A',rank:1,score:.3+i*.03,logo:'a.svg'}]));h.tick(2);
+  assert.equal(h.renderers.length,1);assert.equal(geometries().size,initial.size);
+ }
+ assert.equal(disposed,2,'the replaced trail and glow buffers are released');
+ assert.equal(h.component.updateModels([{id:'different'}]),false);
+ h.component.destroy();assert(renderer.disposed);
+});

@@ -10,7 +10,7 @@ window.Lab=(()=>{
  if(!['overall',...TASKS.map(t=>t.id)].includes(tableSort))tableSort='overall';
  const report=()=>Results[source];
  const tasks=()=>TASKS.filter(t=>TaskFilters.matches(t,scope));
- const dialog=q('#model-focus'),modelWindow=Motion.taskWindow(dialog,()=>{TaskReplay.unmount();expandedTask='';const url=new URL(location.href);url.searchParams.delete('replayTask');url.searchParams.delete('detail');history.replaceState({},'',url);},{title:'#model-breakdown-title',preview:false});
+ const dialog=q('#model-focus'),modelWindow=Motion.taskWindow(dialog,()=>{TaskReplay.unmount();galaxy?.setPaused(false);expandedTask='';const url=new URL(location.href);url.searchParams.delete('replayTask');url.searchParams.delete('detail');history.replaceState({},'',url);},{title:'#model-breakdown-title',preview:false});
  function syncURL(){
   const url=new URL(location.href);for(const key of ['section','sort','order','models','task','episodeTask','episodeModel','episode','modelQuery','group'])url.searchParams.delete(key);
   for(const [key,value]of Object.entries({...scope,data:source,model:selectedModel,taskCategory,replayTask:expandedTask,tableSort,tableOrder:tableDirection===1?'asc':'desc'}))value&&value!=='all'?url.searchParams.set(key,value):url.searchParams.delete(key);
@@ -28,8 +28,11 @@ window.Lab=(()=>{
   q('#leaderboard-tools').innerHTML=tools();q('#lab-filters').innerHTML=filters();q('#lab-panel').innerHTML=board();q('#lab-message').textContent=message;
   q('#galaxy-rankings').innerHTML=view.rankingsHTML;
   if(q('.task-comparison-scroll'))q('.task-comparison-scroll').scrollLeft=scroll;
-  galaxy?.destroy();
-  galaxy=StellarLeaderboard.mount(q('#stellar-leaderboard'),{embedded:true,models:view.rankedModels.filter(m=>m.rank!=null).map(m=>({...m,logo:Results.logoPath(m),brand:Results.roster.find(r=>r.id===m.id)?.brand})),selectedModel,onSelect:(_id,target)=>openModel(target)});
+  const flightModels=view.rankedModels.filter(m=>m.rank!=null).map(m=>({...m,logo:Results.logoPath(m),brand:Results.roster.find(r=>r.id===m.id)?.brand}));
+  if(!galaxy?.updateModels?.(flightModels)){
+   galaxy?.destroy();
+   galaxy=RocketLeaderboard.mount(q('#stellar-leaderboard'),{models:flightModels,selectedModel,onSelect:(_id,target)=>openModel(target),onHover:id=>q('#galaxy-rankings').querySelectorAll('[data-board-model]').forEach(b=>b.classList.toggle('is-hovered',b.dataset.boardModel===id))});
+  }else galaxy.selectModel(selectedModel);
   if(dialog.open)renderDetails();
   syncURL();
  }
@@ -58,7 +61,7 @@ window.Lab=(()=>{
   const id=target.dataset.boardModel;
   expandedTask=target.dataset.focusTask||(id===selectedModel?expandedTask:'');
   if(target.dataset.focusTask)taskCategory='all';selectedModel=id;board();
-  if(!view.detailHTML)return;galaxy?.selectModel(id);syncRankingSelection();renderDetails();modelWindow.open(target);
+  if(!view.detailHTML)return;galaxy?.selectModel(id);galaxy?.setPaused(true);syncRankingSelection();renderDetails();modelWindow.open(target);
   const url=new URL(location.href);url.searchParams.set('detail','1');history.replaceState({},'',url);syncURL();
   if(target.dataset.focusTask){const row=q(`[data-model-task="${CSS.escape(target.dataset.focusTask)}"]`,dialog);row?.scrollIntoView({block:'start',behavior:'instant'});}
  }
@@ -67,9 +70,13 @@ window.Lab=(()=>{
  }
  async function share(){try{await navigator.clipboard.writeText(location.href);message='View link copied.';}catch{message='Copy the current address from your browser to share this view.';}q('#lab-message').textContent=message;}
  function render(){
-  q('#page-content').innerHTML=Site.news('leaderboard-news')+'<section class="galaxy-overview" aria-labelledby="galaxy-overview-title"><h2 id="galaxy-overview-title">Overall leaderboard</h2><div class="galaxy-overview-grid"><div id="stellar-leaderboard" class="stellar-leaderboard" aria-label="Overall model galaxy"></div><aside id="galaxy-rankings" class="galaxy-rankings" aria-labelledby="galaxy-rankings-title"></aside></div></section><section class="research page-workspace" id="research"><div id="leaderboard-tools"></div><p id="lab-message" role="status"></p><div id="lab-filters"></div><div id="lab-panel"></div></section>';
+  q('#page-content').innerHTML=Site.news('leaderboard-news')+'<section class="galaxy-overview" aria-labelledby="galaxy-overview-title"><h2 id="galaxy-overview-title">Overall leaderboard</h2><div class="galaxy-overview-grid"><div id="stellar-leaderboard" class="stellar-leaderboard" aria-label="Model flights from Earth to Neptune"></div><aside id="galaxy-rankings" class="galaxy-rankings" aria-labelledby="galaxy-rankings-title"></aside></div></section><section class="research page-workspace" id="research"><div id="leaderboard-tools"></div><p id="lab-message" role="status"></p><div id="lab-filters"></div><div id="lab-panel"></div></section>';
   draw();const root=q('#research');
   q('#galaxy-rankings').addEventListener('click',event=>{const model=event.target.closest('[data-board-model]');if(model)openModel(model);});
+  q('#galaxy-rankings').addEventListener('pointerover',event=>{const model=event.target.closest('[data-board-model]');if(model)galaxy?.hoverModel(model.dataset.boardModel);});
+  q('#galaxy-rankings').addEventListener('pointerleave',()=>galaxy?.hoverModel());
+  q('#galaxy-rankings').addEventListener('focusin',event=>{const model=event.target.closest('[data-board-model]');if(model)galaxy?.hoverModel(model.dataset.boardModel);});
+  q('#galaxy-rankings').addEventListener('focusout',event=>{if(!event.currentTarget.contains(event.relatedTarget))galaxy?.hoverModel();});
   root.addEventListener('click',e=>{
    const model=e.target.closest('[data-board-model]');if(model){openModel(model);return;}
    const b=e.target.closest('button');if(!b)return;
