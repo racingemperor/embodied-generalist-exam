@@ -42,7 +42,7 @@ test('new public report stays empty even through old demo links and has a releas
  assert.match(c.Results.official.protocol,/equal-category-weight/);
  for(const query of [null,'demo','official','local'])assert.equal(c.Results.sourceFor(query),'official');
  assert.equal(c.Results.official.results.length,0);assert.equal(c.Results.official.episodes.length,0);
- assert.equal(c.Results.demo.results.length,0);assert.equal(c.Results.demo.episodes.length,0);
+ assert.equal(c.Results.demo,undefined);
  const home=c.HomeOverview.board(c.Results.official);
  assert.equal((home.match(/home-rank-number">—/g)||[]).length,8);
  assert.equal((home.match(/data-overall-model=/g)||[]).length,8);

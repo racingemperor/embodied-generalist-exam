@@ -1,7 +1,7 @@
-/* Public reporting contract. Demo values are synthetic and never model claims. */
+/* Validated task scores and recordings for the active benchmark. */
 window.Results = (() => {
-  const version = window.CATALOG?.version||'preview-v1';
-  const official = {schema_version:1,benchmark_version:version,protocol:window.CATALOG?'ege-2026-12-03 / simulation / main-layouts / equal-category-weight':'preview-v1 / simulation / fixed-interface',environment:'simulation',models:[],results:[],episodes:[]};
+  const version = window.CATALOG.version;
+  const official = {schema_version:1,benchmark_version:version,protocol:'ege-2026-12-03 / simulation / main-layouts / equal-category-weight',environment:'simulation',models:[],results:[],episodes:[]};
   const roster = Object.freeze([
     ['gpt6-astra','GPT-6-Astra','Codex','openai','svg'],
     ['opus5-5','Claude Opus 5.5','Claude Code','claude','svg'],
@@ -23,19 +23,8 @@ window.Results = (() => {
     const src=logoPath(model);
     return src?`<span class="model-logo" aria-hidden="true"><img src="${src}" alt="" width="28" height="28"></span>`:'';
   }
-  const defaultSource=()=>window.CATALOG||official.models.length?'official':'demo';
-  const sourceFor=value=>window.CATALOG||official.results.length?'official':['official','demo'].includes(value)?value:defaultSource();
-  const demoModels = roster.map(({id,name,agent,version})=>({id,name,agent,version}));
-  const demo = {...official,models:demoModels,results:[],episodes:[]};
-  if(!window.CATALOG)demoModels.forEach((m,mi)=>TASKS.forEach((t,ti)=>{
-    const trials=20,successes=Math.max(0,18-mi-((ti*3+mi*2)%7));
-    const progress = successes+(trials-successes)*(0.2+((ti+mi)%5)*0.1);
-    const duration = 35+ti*7+mi*11;
-    demo.results.push({model_id:m.id,task_id:t.id,trials,successes,score_sum:Number(progress.toFixed(3)),duration_sum_s:duration*trials});
-    const success=successes>=trials/2;
-    const texts=[`Initial state and goal: ${t.goal}`,`Allowed observation: cameras and measured body state.`,`Key action: ${t.beats[1]}.`,`${success?'Success':'Failure'} criterion: ${t.proof}`];
-    demo.episodes.push({id:`${m.id}-${t.id.toLowerCase()}`,model_id:m.id,task_id:t.id,status:success?'success':'failure',duration_s:duration,seed:0,layout:0,events:texts.map((text,i)=>({time_s:Math.round(duration*i/3),type:['Goal','Observation','Action','Judgment'][i],text,input:i===0?t.goal:'Camera observation and permitted measured state.',output:text,...(i===2?{code:{filename:'policy.py',content:'# policy.py\n# Control program'}}:{})}))});
-  }));
+  const defaultSource=()=>'official';
+  const sourceFor=()=>'official';
   function validate(raw){
     const fail=m=>{throw new Error(m);};
     if(!raw||typeof raw!=='object'||Array.isArray(raw))fail('The report must be a JSON object.');
@@ -132,17 +121,14 @@ window.Results = (() => {
       const rows=data.results.filter(r=>r.model_id===model.id&&taskIds.includes(r.task_id));
       const trials=rows.reduce((n,r)=>n+r.trials,0),successes=rows.length&&rows.every(r=>r.successes!==undefined)?rows.reduce((n,r)=>n+r.successes,0):null;
       const coverage=rows.length,complete=taskIds.length>0&&coverage===taskIds.length;
-      // Preserve the manuscript's explicitly reported Overall only for the full catalog.
-      const reported=complete&&taskIds.length===TASKS.length?data.overall_scores?.[model.id]:undefined;
-      const currentScope=Boolean(window.CATALOG);
-      const categoryValues=currentScope?[...new Set(taskIds.map(id=>TASKS.find(t=>t.id===id).category))].map(id=>mean(rows.filter(r=>TASKS.find(t=>t.id===r.task_id).category===id).map(taskScore))):[];
-      const score=currentScope?(complete?mean(categoryValues):null):reported??mean(rows.map(taskScore));
+      const categoryValues=[...new Set(taskIds.map(id=>TASKS.find(t=>t.id===id).category))].map(id=>mean(rows.filter(r=>TASKS.find(t=>t.id===r.task_id).category===id).map(taskScore)));
+      const score=complete?mean(categoryValues):null;
       const duration=trials&&rows.every(r=>r.duration_sum_s!==undefined)?rows.reduce((n,r)=>n+r.duration_sum_s,0)/trials:null;
       return {...model,trials,successes,score,coverage,complete,duration};
     });
   }
   function csv(rows){return '\uFEFF'+rows.map(row=>row.map(v=>{let value=String(v??'');if(typeof v==='string'&&/^[=+\-@\t\r]/.test(value))value="'"+value;return '"'+value.replaceAll('"','""')+'"';}).join(',')).join('\r\n');}
-  const published=window.MANUSCRIPT_RESULTS?{...window.MANUSCRIPT_RESULTS,episodes:window.PUBLISHED_RESULTS?.episodes||[]}:window.PUBLISHED_RESULTS;
+  const published=window.PUBLISHED_RESULTS;
   if(published)Object.assign(official,validate(published));
-  return {version,official,demo,validate,taskScore,summarize,csv,roster,logo,logoPath,defaultSource,sourceFor};
+  return {version,official,validate,taskScore,summarize,csv,roster,logo,logoPath,defaultSource,sourceFor};
 })();

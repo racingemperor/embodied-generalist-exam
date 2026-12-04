@@ -11,7 +11,6 @@ window.TaskReplay=(()=>{
  const taskKey=()=>`${source}:${activeTask.id}`;
  const modelKey=()=>`${taskKey()}:${activeModel}`;
  function episodes(){
-  if(source==='official'&&!report().episodes.length){if(window.CATALOG)return [];const e=Evidence.preview(activeTask);return [{...e,id:`${e.id}-${activeModel}`,model_id:activeModel}];}
   return report().episodes.filter(e=>e.task_id===activeTask.id&&e.model_id===activeModel);
  }
  const episode=()=>episodes().find(e=>e.id===activeEpisode)||null;

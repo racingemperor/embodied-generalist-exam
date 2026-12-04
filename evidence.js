@@ -1,4 +1,4 @@
-/* Media positions and a separate layout preview; never evaluation results. */
+/* Media placeholders and timestamped recording inspection. */
 window.Evidence = (() => {
  const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function slot(kind,title,note,extra='') {
@@ -19,17 +19,5 @@ window.Evidence = (() => {
   });
   return channels;
  }
- function preview(task) {
-  const steps=[
-   [0,'Task input','Instruction and initial context','The exact task instruction, robot manual and allowed context will appear here.'],
-   [8,'Observation','First observation','The model receives its camera observations and permitted state.'],
-   [22,'Code revision 01','First code submission','The first response and submitted file are reserved here.'],
-   [38,'Execution feedback','First execution result','Tool output, errors and execution feedback belong at this time.'],
-   [58,'Code revision 02','Revised code submission','A later response and a new file snapshot belong at this time.'],
-   [74,'Verification','Verification output','The model checks the result; the video and outputs share this time.'],
-   [90,'Final artifact','Final evidence','Final state, judge report and submitted artifact will be attached here.']
-  ];
-  return {id:`layout-${task.id.toLowerCase()}`,task_id:task.id,model_id:'model-slot-01',status:'pending',duration_s:90,preview:true,events:steps.map(([time_s,type,title,text],index)=>({time_s,type,text:`${title}. ${text}`,input:`[INPUT PLACEHOLDER · STEP ${index+1}]\n${index===0?task.goal:'Exact observations, messages and tool feedback supplied at this step.'}`,output:`[MODEL OUTPUT PLACEHOLDER · STEP ${index+1}]\nThe model's recorded response at ${time_s}s will appear here. This preview contains no model response.`,...(index===2||index===4?{code:{filename:task.track==='A'?'policy.py':task.track==='B'?'train.py':task.track==='D'?'collect_trajectories.py':'build_scene.py',content:`# CODE PLACEHOLDER · REVISION ${index===2?'01':'02'}\n# Full file snapshot submitted at ${time_s}s.\n# This is a reserved display area, not generated robot code.`}}:{})}))};
- }
- return {slot,atTime,timeline,preview,playbackIcon};
+ return {slot,atTime,timeline,playbackIcon};
 })();

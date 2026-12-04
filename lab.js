@@ -6,7 +6,7 @@ window.Lab=(()=>{
  let message='';
  let selectedModel=(query.get('model')||'').slice(0,160),taskCategory=query.get('taskCategory')||'all',expandedTask=(query.get('replayTask')||'');
  let tableSort=query.get('tableSort')||'overall',tableDirection=query.get('tableOrder')==='asc'?1:-1,view,galaxy;
- const scope=TaskFilters.normalize(Object.fromEntries(query)),hiddenModels=new Set();
+ const scope=TaskFilters.normalize(Object.fromEntries(query));
  if(!['overall',...TASKS.map(t=>t.id)].includes(tableSort))tableSort='overall';
  const report=()=>Results[source];
  const tasks=()=>TASKS.filter(t=>TaskFilters.matches(t,scope));
@@ -19,7 +19,7 @@ window.Lab=(()=>{
  function filters(){return TaskFilters.render({id:'leaderboard',values:scope,count:tasks().length});}
  function tools(){return `<div class="lab-source"><details class="leaderboard-data-tools"><summary>Data &amp; exports</summary><div class="lab-actions"><button class="lab-button" data-lab-action="share">Copy view link</button><button class="lab-button" data-lab-action="csv">Export CSV</button><button class="lab-button" data-lab-action="json">Download report</button><button class="lab-button" data-lab-action="template">Report template</button></div></details></div>`;}
  function board(){
-  view=Leaderboard.render({report:report(),rows:Results.summarize(report(),tasks().map(t=>t.id)),tasks:tasks(),source,selectedModel,taskCategory,hiddenModels:[...hiddenModels],tableSort,tableDirection,href:Site.href,visualization:'galaxy'});
+  view=Leaderboard.render({report:report(),rows:Results.summarize(report(),tasks().map(t=>t.id)),tasks:tasks(),source,selectedModel,taskCategory,tableSort,tableDirection,href:Site.href});
   selectedModel=view.selectedModel;taskCategory=view.taskCategory;
   return view.html;
  }
@@ -80,7 +80,6 @@ window.Lab=(()=>{
   root.addEventListener('click',e=>{
    const model=e.target.closest('[data-board-model]');if(model){openModel(model);return;}
    const b=e.target.closest('button');if(!b)return;
-   if(b.dataset.chartSelect){hiddenModels.clear();if(b.dataset.chartSelect==='none')root.querySelectorAll('[data-chart-model]').forEach(el=>hiddenModels.add(el.dataset.chartModel));draw();q(`[data-chart-select="${b.dataset.chartSelect}"]`)?.focus({preventScroll:true});return;}
    if(b.dataset.tableSort){tableDirection=tableSort===b.dataset.tableSort?-tableDirection:-1;tableSort=b.dataset.tableSort;draw();q(`[data-table-sort="${tableSort}"]`)?.focus({preventScroll:true});return;}
    const action=b.dataset.labAction;
    if(b.hasAttribute('data-scope-reset')){Object.assign(scope,TaskFilters.normalize({}));draw();q('[data-scope-reset]')?.focus({preventScroll:true});}
@@ -89,10 +88,8 @@ window.Lab=(()=>{
    if(action==='template')download('ai4robot-report-template.json',JSON.stringify({...Results.official,models:[{id:'your-model',name:'Your model',version:'Exact version',agent:'Exact harness'}],results:[],episodes:[],overall_scores:{}},null,2));
    if(action==='csv')download(`ai4robot-${source}-results.csv`,Results.csv([['source','protocol','model','coverage','average_score_0_100','mean_simulation_s'],...Results.summarize(report(),tasks().map(t=>t.id)).map(m=>['Model results',report().protocol,m.name,m.coverage,m.score==null?null:m.score*100,m.duration])]),'text/csv;charset=utf-8');
   });
-  root.addEventListener('keydown',e=>{const model=e.target.closest('.model-curve,.curve-label');if(model&&['Enter',' '].includes(e.key)){e.preventDefault();openModel(model);}});
   root.addEventListener('change',e=>{
    const el=e.target;
-   if(el.dataset.chartModel){el.checked?hiddenModels.delete(el.dataset.chartModel):hiddenModels.add(el.dataset.chartModel);const id=el.dataset.chartModel;draw();q(`[data-chart-model="${CSS.escape(id)}"]`)?.focus({preventScroll:true});}
    if(el.dataset.scopeFilter){scope[el.dataset.scopeFilter]=el.value;const key=el.dataset.scopeFilter;draw();q(`[data-scope-filter="${key}"]`)?.focus({preventScroll:true});}
   });
   if(query.get('detail')==='1'){const target=q(`[data-board-model="${CSS.escape(selectedModel)}"]`);if(target)openModel(target);}

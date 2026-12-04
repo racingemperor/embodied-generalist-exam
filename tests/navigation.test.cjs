@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 
-function site(page='home',search='',catalog='legacy-tasks'){
+function site(page='home',search='',catalog='tasks'){
  const elements=new Map();
  const element=selector=>{
   if(!elements.has(selector))elements.set(selector,{innerHTML:'',open:false,addEventListener(){},setAttribute(){},classList:{remove(){},toggle(){}}});
@@ -59,7 +59,7 @@ test('new catalog preserves semantic legacy links without assigning old recordin
 test('episode links open the matching task and model directly without a secondary view',()=>{
  const {Site}=site('tasks','?data=demo&category=manipulation');
  const url=new URL(Site.href('episodes',{episodeTask:'T06',episodeModel:'model-a'}),'https://example.test/');
- assert.equal(url.pathname,'/tasks.html');assert.equal(url.searchParams.get('task'),'T06');
+ assert.equal(url.pathname,'/tasks.html');assert.equal(url.searchParams.get('task'),'A06');
  assert.equal(url.searchParams.get('section'),null);assert.equal(url.searchParams.get('episodeTask'),null);
  assert.equal(url.searchParams.get('data'),'demo');assert.equal(url.searchParams.get('episodeModel'),'model-a');
  assert.equal(url.searchParams.get('category'),null,'a recording link must not exclude its target task');
@@ -85,7 +85,7 @@ test('legacy replay URLs preserve the episode identity so its task can be resolv
  assert.equal(location.searchParams.get('task'),null);
  assert.equal(location.searchParams.get('section'),null);
  const explicit=site('tasks','?section=episodes&episodeTask=T23').location;
- assert.equal(explicit.searchParams.get('task'),'T23');
+ assert.equal(explicit.searchParams.get('task'),null);
  assert.equal(explicit.searchParams.get('episodeTask'),null);
- assert.equal(site('tasks','?section=episodes').location.searchParams.get('task'),'T06');
+ assert.equal(site('tasks','?section=episodes').location.searchParams.get('task'),'A06');
 });
