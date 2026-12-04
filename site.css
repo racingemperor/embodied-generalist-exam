@@ -538,3 +538,12 @@ html.task-modal-open{overflow:hidden}
 /* Official brand marks share a light plate so their original colors survive both themes. */
 .model-logo{display:inline-grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:8px;background:#fff;border:1px solid #e8e8e8;vertical-align:middle;overflow:hidden}
 .model-logo img{display:block;width:24px;height:24px;object-fit:contain}
+
+/* Release catalog: suite identity, ranges and evidence remain in the page flow. */
+.task-suite-letter{display:inline-grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;background:var(--ink);color:var(--paper);font-size:21px;font-weight:700}
+.task-suite-heading{flex-wrap:wrap;gap:12px 16px}
+.task-suite-heading h2{flex:1;min-width:220px}
+.task-suite-count{white-space:nowrap;font-variant-numeric:tabular-nums}
+.task-specification-link{padding-top:16px;margin-bottom:20px}
+.task-facts{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:700px){.task-suite-heading h2{min-width:180px}.task-suite-count{margin-left:58px}.task-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}

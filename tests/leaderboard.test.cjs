@@ -5,7 +5,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const context={window:{}};vm.createContext(context);
 for(const file of ['tasks','results','leaderboard']){
- vm.runInContext(fs.readFileSync(path.join(__dirname,`../${file}.js`),'utf8'),context);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,`../${file==='tasks'?'legacy-tasks':file}.js`),'utf8'),context);
  if(file==='tasks'){context.TASKS=context.window.TASKS;context.CATEGORIES=context.window.CATEGORIES;}
  if(file==='results')context.Results=context.window.Results;
 }

@@ -1,5 +1,5 @@
 /* Concept diagrams shared by task and episode pages. */
-function drawing(id='T11', compact=false){
+function drawing(id=TASKS[0].id, compact=false){
  const t=task(id); const c=group(t.group).color;
  const art=t.group==='navigate'?`<path d="M90 220V70h160v65h130V75h150v165H350v-55H200v55Z"/><path class="art-path" d="M110 202h70v-80h115v40h100v40h100" stroke="${c}"/><circle cx="110" cy="202" r="6" fill="${c}"/><circle cx="495" cy="202" r="9"/>`
  :t.group==='construct'?`<path d="M160 215V100l145-58 145 58v115l-145 60Z M160 100l145 60 145-60 M305 160v115 M230 130v115 M380 130v115 M160 158l145 60 145-60"/><path class="art-path" d="M230 130v115l75 30" stroke="${c}"/><path d="m465 102 55-22v115l-55 22Z"/>`
@@ -42,5 +42,49 @@ function thumbnail(t,instance=t.id) {
   T22:`<path d="M64 59h116v57h40V59h116v137H220v-44h-40v44H64Z"/><path d="m90 169 47-32 102-1 62-37" stroke-dasharray="5 5"/><text x="88" y="91">START</text><text x="246" y="181">GOAL</text><circle cx="301" cy="99" r="12"/>`,
   T23:`${arm}<path d="M219 52h128v123H219zM234 76h27m-27 24h52m-52 24h40m-40 24h89M166 173h35m-9-7 9 7-9 7"/>${[0,1,2].map(i=>`<rect x="${286+i*7}" y="${78+i*7}" width="31" height="39" rx="3"/>`).join('')}<path d="M231 190h105" stroke-dasharray="4 5"/>`
  };
- return `<svg class="task-thumbnail" viewBox="0 0 400 240" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><pattern id="grid-${instance}" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0v24" stroke="currentColor" stroke-opacity=".07" stroke-width="1"/></pattern></defs><path fill="url(#grid-${instance})" stroke="none" d="M0 0h400v240H0z"/><g>${floor}${scenes[t.id]}</g><path d="M20 28h8m-4-4v8m348 180h8m-4-4v8" stroke-opacity=".45"/></svg>`;
+ const original={...Object.fromEntries(Array.from({length:11},(_,i)=>['A'+String(i+1).padStart(2,'0'),'T'+String(i+1).padStart(2,'0')])),'A12':'T19','A13':'T20','E01':'T21','E02':'T22',room:'T14',interaction:'T15',quadruped:'T16',D05:'T17'};
+ const shape=(x,y,n=0)=>n%3===0?`<circle cx="${x}" cy="${y}" r="13"/>`:n%3===1?`<rect x="${x-13}" y="${y-13}" width="26" height="26" rx="3"/>`:`<path d="m${x} ${y-15} 15 27h-30Z"/>`;
+ const tray='<rect x="222" y="91" width="124" height="91" rx="9"/><path d="M263 91v91m42-91v91M222 136h124"/>';
+ const learning={
+  B01:`${arm}${[0,1,2].map((n)=>shape(228+n*47,150,n)).join('')}<path d="M191 93h155m-155 12h74" stroke-dasharray="4 5"/>`,
+  B02:`${arm}${[0,1,2,3,4].map(n=>`<ellipse cx="${195+n*30}" cy="${170-n*5}" rx="${9+n*2}" ry="${15+n*6}"/>`).join('')}`,
+  B03:`${arm}${[0,1,2].map(n=>`<rect x="${196+n*49}" y="132" width="40" height="52" rx="4"/>${shape(216+n*49,155,n)}`).join('')}`,
+  B04:`${arm}${tray}<path d="m184 123 26 0m-8-7 8 7-8 7"/>${[0,1,2,3].map(n=>shape(243+n%2*65,115+Math.floor(n/2)*45,n)).join('')}`,
+  B05:`${arm}<path d="M205 75h120v107H205zM205 122h120m-104 9 104 0 24 48H213zM244 156h39"/>${shape(267,149,0)}`,
+  B06:`${arm}${tray}${[0,1,2,3,4].map(n=>`<circle cx="${242+n%3*41}" cy="${112+Math.floor(n/3)*46}" r="9"/>`).join('')}<path d="m186 86 23 14-22 13"/>`,
+  B07:`${arm}${Array.from({length:8},(_,i)=>`<rect x="${190+i*19}" y="${145-i*5}" width="16" height="46" rx="3"/>`).join('')}<path d="m200 68 64 58" stroke-width="5"/><ellipse cx="197" cy="66" rx="14" ry="9"/>`,
+  B08:`${arm}<path d="m194 96 65 34-32 58m83-106-30 52 54 42"/><circle cx="211" cy="109" r="10"/><path d="m255 145 22 17-11 20-23-17Z" stroke-dasharray="4 4"/>`,
+  B09:`${arm}<path d="m191 173 62-77 82 77-80 17Zm62-77 2 94M244 143q14-11 31 0"/>`,
+  B10:`${arm}${[0,1,2].map(n=>`<rect x="${190+n*47}" y="100" width="35" height="49" rx="4"/>${shape(207+n*47,123,n)}`).join('')}<path d="M244 170h94v20h-94"/>`
+ };
+ const physics={
+  C01:'<circle cx="255" cy="68" r="23"/><path d="M232 68v86m46-86v65M233 68a22 22 0 0 1 44 0"/><circle cx="232" cy="169" r="15"/><circle cx="278" cy="145" r="12"/>',
+  C02:'<path d="M246 49v93m-67 3h45m-10-6 10 6-10 6"/><circle cx="246" cy="159" r="17"/><circle cx="170" cy="145" r="8"/>',
+  C03:'<rect x="200" y="62" width="103" height="24" rx="3"/><circle cx="220" cy="94" r="8"/><circle cx="282" cy="94" r="8"/><path d="M251 86v61m-70 2h46"/><circle cx="251" cy="163" r="16"/>',
+  C04:'<path d="M253 45v105" stroke-width="6"/><circle cx="253" cy="168" r="18"/><circle cx="174" cy="154" r="9"/><path d="m188 154 42 0" stroke-dasharray="4 4"/>',
+  C05:'<path d="M177 171h74v-31h-30l-44-44Zm90 0h69v-56h-13v40h-56M247 162l7-10 8 20 8-20 8 10"/><circle cx="190" cy="184" r="9"/><circle cx="236" cy="184" r="9"/><circle cx="284" cy="184" r="9"/><circle cx="325" cy="184" r="9"/><circle cx="256" cy="112" r="13"/>',
+  C06:'<path d="M179 175h153v-20H179Zm15-46 117-43m-70 26v28m-63 2 15-9m93-30 8 24 9-27"/><circle cx="241" cy="145" r="13"/><circle cx="265" cy="106" r="12"/>',
+  C07:'<path d="m246 40-7 13 14 12-14 12 7 11m-20 28v53m58-53v41"/><circle cx="254" cy="105" r="27"/><circle cx="254" cy="105" r="14"/><rect x="211" y="166" width="29" height="27"/><rect x="271" y="154" width="28" height="32"/>',
+  C08:'<path d="m185 181 126-97v97Zm126-48 12 8-9 10 11 8"/><circle cx="252" cy="113" r="22"/><circle cx="209" cy="195" r="8"/><circle cx="293" cy="195" r="8"/>',
+  C09:'<path d="M185 174h143v-15H185Zm8-56q65 83 126 0m-116 18 105 0m-91 15 79 0m-87-29 17 40m23-32 1 43m27-44-11 37"/><circle cx="264" cy="89" r="15"/>',
+  C10:'<path d="M182 91v94h151V91M257 111v74m-68-42q22-10 42 0t21 0m11 10q19-9 35 0t28 0M226 115h45m-36 0v-30"/><rect x="212" y="130" width="24" height="14" rx="3"/>'
+ };
+ const softArt={A14:`${hand}<path d="M238 121h70v68h-70Zm70 7q35 0 30 30h-30"/><path d="m249 96 42-9 10 29-45 11Z" stroke-dasharray="4 3"/>`,A15:`${hand}<path d="m206 145 99-43 43 47-99 42Zm0 0 44 16 55-59m-55 59-1 30"/>`,A16:`${hand}<path d="m222 134 54-22 67 25v55l-62 19-59-22Zm0 0 59 22 62-19m-62 19v55M237 112q39-28 79 0l-14 28-55-1Z"/>`};
+ const extra={...learning,...Object.fromEntries(Object.entries(physics).map(([id,art])=>[id,art])),...softArt,
+  A03:`${arm}<path d="M343 183v-26l-36-40-35 18-17-25"/><path d="M160 163h115l25 33H140Z M173 172h13m7 0h13m7 0h13m7 0h13m-81 12h16m6 0h13m7 0h13m7 0h20"/><rect x="178" y="64" width="110" height="58" rx="4"/><text x="193" y="99" stroke="none" fill="currentColor" font-size="12">Shift + A</text>`,
+  A05:`${scenes.T05}<ellipse cx="328" cy="174" rx="36" ry="17"/>${[0,1,2].map(n=>`<circle cx="${311+n*17}" cy="172" r="5"/>`).join('')}`,
+  D06:`${hand}<circle cx="260" cy="124" r="23"/><circle cx="305" cy="152" r="23"/><path d="M242 88q96-21 94 65" stroke-dasharray="4 4"/>`,
+  D07:`${hand}<path d="m228 108 48-23 45 26v52l-45 23-48-25Zm0 0 48 25 45-22m-45 22v53"/>`,
+  D08:`${hand}<circle cx="280" cy="91" r="20"/><path d="M219 169q34-140 102-11" stroke-dasharray="5 5"/>`,
+  D09:`${hand}<circle cx="275" cy="87" r="21"/><path d="m257 127 0 46m-8-34 8-12 8 12" stroke-dasharray="5 5"/>`,
+  D10:`${hand}<path d="m219 131 75-32 51 24-76 38Z"/><circle cx="282" cy="119" r="16"/>`,
+  F01:`${arm}<path d="m222 142 30-17 32 19-32 18Zm0 0v36l30 17 32-19v-32"/>`,
+  F02:`${arm}${[0,1,2].map(i=>`<rect x="${231+i*9}" y="${161-i*29}" width="45" height="29"/>`).join('')}`,
+  F03:`${arm}<path d="M215 170h122v22H215z"/>${[0,1,2].map(i=>`<path d="M${238+i*36} 167v-56" stroke-width="9"/><ellipse cx="${238+i*36}" cy="174" rx="10" ry="4"/>`).join('')}`,
+  F04:`${arm}<rect x="228" y="126" width="104" height="65" rx="12"/><path d="M244 130v-24q0-30 28-24 26-6 26 24v24m20 16h26v27"/>`,
+  F05:`${arm}${[0,1,2].map(i=>`<path d="m${220+i*42} 143 14-8 14 8v17l-14 8-14-8Zm14 0v42m-7-10h14m-14-7h14"/>`).join('')}`
+ };
+ const art=extra[t.art]||scenes[original[t.art]||t.id]||scenes.T06;
+ const reference=t.reference?`<text x="24" y="222" stroke="none" fill="currentColor" font-size="12" font-family="sans-serif">${esc(t.reference)}</text>`:'';
+ return `<svg class="task-thumbnail" viewBox="0 0 400 240" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><pattern id="grid-${instance}" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0v24" stroke="currentColor" stroke-opacity=".07" stroke-width="1"/></pattern></defs><path fill="url(#grid-${instance})" stroke="none" d="M0 0h400v240H0z"/><g>${floor}${art}${reference}</g><path d="M20 28h8m-4-4v8m348 180h8m-4-4v8" stroke-opacity=".45"/></svg>`;
 }

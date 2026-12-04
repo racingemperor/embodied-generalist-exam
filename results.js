@@ -1,7 +1,7 @@
 /* Public reporting contract. Demo values are synthetic and never model claims. */
 window.Results = (() => {
-  const version = 'preview-v1';
-  const official = {schema_version:1,benchmark_version:version,protocol:'preview-v1 / simulation / fixed-interface',environment:'simulation',models:[],results:[],episodes:[]};
+  const version = window.CATALOG?.version||'preview-v1';
+  const official = {schema_version:1,benchmark_version:version,protocol:window.CATALOG?'ege-2026-12-03 / simulation / main-layouts / equal-category-weight':'preview-v1 / simulation / fixed-interface',environment:'simulation',models:[],results:[],episodes:[]};
   const roster = Object.freeze([
     ['gpt6-astra','GPT-6-Astra','Codex','openai','svg'],
     ['opus5-5','Claude Opus 5.5','Claude Code','claude','svg'],
@@ -23,11 +23,11 @@ window.Results = (() => {
     const src=logoPath(model);
     return src?`<span class="model-logo" aria-hidden="true"><img src="${src}" alt="" width="28" height="28"></span>`:'';
   }
-  const defaultSource=()=>official.models.length?'official':'demo';
-  const sourceFor=value=>official.results.length?'official':['official','demo'].includes(value)?value:defaultSource();
+  const defaultSource=()=>window.CATALOG||official.models.length?'official':'demo';
+  const sourceFor=value=>window.CATALOG||official.results.length?'official':['official','demo'].includes(value)?value:defaultSource();
   const demoModels = roster.map(({id,name,agent,version})=>({id,name,agent,version}));
   const demo = {...official,models:demoModels,results:[],episodes:[]};
-  demoModels.forEach((m,mi)=>TASKS.forEach((t,ti)=>{
+  if(!window.CATALOG)demoModels.forEach((m,mi)=>TASKS.forEach((t,ti)=>{
     const trials=20,successes=Math.max(0,18-mi-((ti*3+mi*2)%7));
     const progress = successes+(trials-successes)*(0.2+((ti+mi)%5)*0.1);
     const duration = 35+ti*7+mi*11;
@@ -134,7 +134,9 @@ window.Results = (() => {
       const coverage=rows.length,complete=taskIds.length>0&&coverage===taskIds.length;
       // Preserve the manuscript's explicitly reported Overall only for the full catalog.
       const reported=complete&&taskIds.length===TASKS.length?data.overall_scores?.[model.id]:undefined;
-      const score=reported??mean(rows.map(taskScore));
+      const currentScope=Boolean(window.CATALOG);
+      const categoryValues=currentScope?[...new Set(taskIds.map(id=>TASKS.find(t=>t.id===id).category))].map(id=>mean(rows.filter(r=>TASKS.find(t=>t.id===r.task_id).category===id).map(taskScore))):[];
+      const score=currentScope?(complete?mean(categoryValues):null):reported??mean(rows.map(taskScore));
       const duration=trials&&rows.every(r=>r.duration_sum_s!==undefined)?rows.reduce((n,r)=>n+r.duration_sum_s,0)/trials:null;
       return {...model,trials,successes,score,coverage,complete,duration};
     });

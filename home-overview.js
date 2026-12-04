@@ -1,5 +1,6 @@
 /* Home's research introduction and compact Overall board share the full report contract. */
 window.HomeOverview = (() => {
+ const catalog={tasks:TASKS,categories:CATEGORIES};
  const h=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function introduction(){return `<section id="overview" class="home-paper-info" aria-labelledby="home-paper-title">
   <h2 id="home-paper-title">Embodied Generalist Exam</h2>
@@ -11,15 +12,15 @@ window.HomeOverview = (() => {
  </section>
  <section id="home-news" class="home-news section" aria-labelledby="home-news-title"><h2 id="home-news-title">News</h2>
   <div class="home-news-list" role="region" aria-label="Project updates" tabindex="0"><ul>
-   <li><time datetime="2026-11-01">Nov 1 <span>2026</span></time><p>The leaderboard now includes scores for <strong>eight models across all ${TASKS.length} tasks</strong>. Browse each model’s results and the updated task descriptions.</p></li>
-   <li><time datetime="2026-10-28">Oct 28 <span>2026</span></time><p>The task collection contains <strong>${TASKS.length} tasks in ${CATEGORIES.length} suites</strong>, including training data collection and in-context learning. Explore the <a href="${Site.href('leaderboard')}">interactive leaderboard</a>.</p></li>
+   <li><time datetime="2026-12-04">Dec 4 <span>2026</span></time><p>Explore <strong>${catalog.tasks.length} tasks across ${catalog.categories.length} suites</strong>, with 235 main evaluation instances and 31 separate control and supplementary instances.</p></li>
+   <li><time datetime="2026-12-03">Dec 3 <span>2026</span></time><p>The <a href="${Site.href('leaderboard')}">leaderboard</a> compares models across the A–F suites and the full 73-task collection.</p></li>
    <li><time datetime="2026-10-27">Oct 27 <span>2026</span></time><p><a href="${Site.href('contribute')}">Contribution guidelines</a> are available for model evaluations, agent harnesses, task proposals and reproducible evidence.</p></li>
   </ul></div>
  </section>
  <section id="benchmark-video" class="home-overview-film" aria-label="Benchmark overview video">${Evidence.slot('VIDEO','Embodied Generalist Exam · Overview','','home-film-slot')}</section>
  <section id="benchmark-introduction" class="section home-introduction" aria-labelledby="home-introduction-title"><h2 id="home-introduction-title">Beyond the digital world</h2><div class="home-introduction-copy">
-  <p>The <strong>Embodied Generalist Exam (EGE)</strong> evaluates the breadth of foundation models’ embodied capabilities beyond robot control. Its <strong>${TASKS.length} tasks</strong> span ${CATEGORIES.length} capability suites: ${CATEGORIES.map(suite=>suite.name.toLowerCase()).join('; ')}. The tasks cover five classes of robot embodiments: robotic arms, dexterous hands, mobile robots, quadrupeds and humanoids.</p>
-  <p>Built with <strong>NVIDIA Isaac Sim 5.1 and Isaac Lab</strong>, each task combines an instruction, an executable environment, available observations and tools, interaction constraints and independent evaluation functions. Eight foundation models use their corresponding agent harnesses without task-specific fine-tuning, under matched initial conditions and resource budgets. The protocol specifies <strong>three independent trials per task and model</strong>, including failures and timeouts, and reports task-specific scores, full-process wall-clock time and token consumption. A six-stage development and validation process is cross-checked by at least three authors at every stage.</p>
+  <p>The <strong>Embodied Generalist Exam (EGE)</strong> evaluates foundation models beyond robot control. Its <strong>${catalog.tasks.length} independent tasks</strong> span ${catalog.categories.length} suites: ${catalog.categories.map(suite=>suite.name.toLowerCase()).join('; ')}. Models manipulate objects, infer rules from demonstrations, reconstruct physical worlds, train robot policies, navigate unfamiliar spaces and collect validated trajectories.</p>
+  <p>Built with <strong>NVIDIA Isaac Sim 5.1 and Isaac Lab 2.3</strong>, the collection includes 235 main evaluation instances and 31 separate learning controls and supplementary instances. Each task provides its own public inputs, interfaces, assets and independent physical evaluation. Scores first average the main layouts within each task, then tasks within each suite, and finally the six suites with equal weight. Missing or invalid instances leave the evaluation incomplete. Learning controls are reported separately.</p>
  </div></section>`;}
  function shell(){return `<section id="home-overall" class="section home-overall" aria-labelledby="home-overall-title">
   <div class="home-overall-heading"><div><h2 id="home-overall-title">Overall leaderboard</h2></div><a class="text-link" id="home-overall-link" href="${Site.href('leaderboard')}">Full leaderboard ↗</a></div>

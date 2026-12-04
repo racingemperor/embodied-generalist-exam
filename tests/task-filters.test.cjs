@@ -2,12 +2,12 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const context={window:{}};vm.createContext(context);
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../tasks.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../legacy-tasks.js'),'utf8'),context);
 context.TASKS=context.window.TASKS;context.CATEGORIES=context.window.CATEGORIES;
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../task-filters.js'),'utf8'),context);
 const {normalize,matches,suites}=context.window.TaskFilters;
 
-test('task category, embodiment and delivery mode intersect using the same catalog',()=>{
+test('historical task category, embodiment and delivery mode intersect using the same catalog',()=>{
  const ids=values=>context.TASKS.filter(t=>matches(t,normalize(values))).map(t=>t.id);
  assert.equal(ids({}).length,22);assert(!ids({}).includes('T18'));
  assert.deepEqual([...ids({category:'navigation'})],['T21','T22']);
@@ -23,7 +23,7 @@ test('invalid and retired filter values recover to the complete selection',()=>{
  assert.deepEqual(JSON.parse(JSON.stringify(normalize({category:'navigation',robot:'Unitree Go2',track:'A'}))),{category:'navigation',robot:'Unitree Go2',track:'A'});
 });
 
-test('all 22 tasks appear once in the six user-confirmed suites, in table order',()=>{
+test('historical 22 tasks appear once in the six user-confirmed suites, in table order',()=>{
  const groups=suites(context.TASKS);
  assert.deepEqual(Array.from(groups,s=>[s.id,s.tasks.length]),[
   ['manipulation',13],['navigation',2],['in-context-learning',1],

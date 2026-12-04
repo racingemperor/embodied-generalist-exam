@@ -1,9 +1,9 @@
 /* Shared paper categories, embodiments and deliverables for both task views. */
 window.TaskFilters=(()=>{
  const fields=[
-  {key:'category',label:'Task category',all:'All categories',options:CATEGORIES.map(c=>[c.id,c.name])},
+  {key:'category',label:'Task category',all:'All categories',options:CATEGORIES.map(c=>[c.id,(c.prefix?c.prefix+' · ':'')+c.name])},
   {key:'robot',label:'Embodiment / scene',all:'All embodiments',options:[...new Set(TASKS.map(t=>t.robot))].map(name=>[name,name])},
-  {key:'track',label:'Delivery mode',all:'All delivery modes',options:[['A','Control program'],['B','Training'],['C','Artifact construction'],['D','Trajectory dataset']]}
+  {key:'track',label:'Delivery mode',all:'All delivery modes',options:[['A','Control program'],['B','Training'],['C','Artifact construction'],['D','Trajectory dataset'],...(TASKS.some(t=>t.track==='E')?[['E','GUI interaction']]:[])]}
  ];
  const h=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const normalize=values=>Object.fromEntries(fields.map(f=>[f.key,f.options.some(([id])=>id===values?.[f.key])?values[f.key]:'all']));

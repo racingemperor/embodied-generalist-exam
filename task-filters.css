@@ -33,4 +33,5 @@
 [data-page=leaderboard] .task-scope{margin-bottom:36px}
 @media(max-width:1000px){.task-scope-fields.has-search{grid-template-columns:repeat(3,minmax(0,1fr))}.task-scope-fields.has-search>label:first-child{grid-column:1/-1}}
 @media(max-width:650px){.task-scope{padding:18px 16px 20px;margin-bottom:30px}.task-scope-heading{align-items:flex-start;gap:10px}.task-scope-heading h2{font-size:17px}.task-scope-heading h2>span{font-size:12px;margin-left:4px}.task-scope-heading button{font-size:12px}.task-scope-fields,.task-scope-fields.has-search{grid-template-columns:minmax(0,1fr);gap:16px}.task-scope-fields :is(input,select){font-size:16px}}
+@media(max-width:650px){.task-suite-heading{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:start;gap:8px 12px}.task-suite-letter{grid-row:1 / span 2}.task-suite-heading h2{min-width:0}.task-suite-count{grid-column:2;margin-left:0}.task-scope-heading h2>span:last-child{display:inline-block;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){.task-scope-fields :is(input,select){transition:none}}

@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 
-function site(page='home',search=''){
+function site(page='home',search='',catalog='legacy-tasks'){
  const elements=new Map();
  const element=selector=>{
   if(!elements.has(selector))elements.set(selector,{innerHTML:'',open:false,addEventListener(){},setAttribute(){},classList:{remove(){},toggle(){}}});
@@ -16,7 +16,7 @@ function site(page='home',search=''){
  const context={window:{Theme:{mount(){}},addEventListener(){}},document:{body:{dataset:{page}},querySelector:element,querySelectorAll(){return[];},addEventListener(){}},location,URL,URLSearchParams};
  context.history={replaceState(_a,_b,url){context.location=new URL(url,context.location.href);}};
  vm.createContext(context);
- vm.runInContext(fs.readFileSync(path.join(__dirname,'../tasks.js'),'utf8'),context);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,`../${catalog}.js`),'utf8'),context);
  context.TASKS=context.window.TASKS;context.CATEGORIES=context.window.CATEGORIES;
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../site.js'),'utf8'),context);
  return {Site:context.window.Site,shell:element('#app').innerHTML,location:context.location,redirected};
@@ -40,6 +40,20 @@ test('all six pages separate three project resources from five primary pages',()
   assert.match(shell,/<header[^>]*><span class="brand">Embodied Generalist Exam<\/span>/);
   assert.doesNotMatch(shell,/class="brand-mark"/);
  }
+});
+
+test('new catalog preserves semantic legacy links without assigning old recordings to new tasks',()=>{
+ const old=site('tasks','?task=T19','tasks').location;
+ assert.equal(old.searchParams.get('task'),'A12');
+ const broad=site('tasks','?task=T23','tasks').location;
+ assert.equal(broad.searchParams.get('task'),null);
+ assert.equal(broad.searchParams.get('category'),'data_collection_experiment_management');
+ const recording=site('tasks','?episode=gpt6-t21&episodeModel=gpt6-astra','tasks').location;
+ assert.equal(recording.searchParams.get('task'),'E01');
+ assert.equal(recording.searchParams.get('episode'),null);
+ assert.equal(recording.searchParams.get('episodeModel'),null);
+ const current=site('tasks','?task=C30','tasks').location;
+ assert.equal(current.searchParams.get('task'),'C30');
 });
 
 test('episode links open the matching task and model directly without a secondary view',()=>{

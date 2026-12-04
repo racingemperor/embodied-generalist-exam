@@ -1,15 +1,12 @@
 /* Research narrative, catalog and evaluation method. */
 const params=new URLSearchParams(location.search);
-const state={...TaskFilters.normalize(Object.fromEntries(params)),search:(params.get('q')||'').slice(0,160),selected:TASKS.some(t=>t.id===params.get('task'))?params.get('task'):'T06'};
+const state={...TaskFilters.normalize(Object.fromEntries(params)),search:(params.get('q')||'').slice(0,160),selected:TASKS.some(t=>t.id===params.get('task'))?params.get('task'):TASKS[0].id};
 // Home, the task gallery and task demonstrations reuse the published recordings.
 const TASK_VIDEOS=Object.freeze(Object.fromEntries(Results.official.episodes.filter(e=>e.video).map(e=>[e.task_id,e.video])));
 const HOME_WALL_COLUMNS=[
- ['T01','T07','T13','T20'],
- ['T02','T08','T14','T21'],
- ['T03','T09','T15','T22'],
- ['T04','T10','T16','T23'],
- ['T05','T11','T17'],
- ['T06','T12','T19']
+ ['A01','B01','C01','D01'],['A02','B07','C05','E01'],
+ ['A03','A14','C11','F01'],['A05','B10','C21','D05'],
+ ['A11','A15','C30','E02'],['A12','A16','D04','F04']
 ];
 function homeWallTile(id,copy) {
  const t=task(id),clip=TASK_VIDEOS[id];
@@ -22,7 +19,7 @@ function homeWallTile(id,copy) {
 function homeHero(){return `<section class="hero hero-cinema" aria-labelledby="hero-title" data-motion="paused">
  <div class="hero-wall" aria-label="Task previews: open any tile to explore its task"><div class="wall-plane">${HOME_WALL_COLUMNS.map(ids=>`<div class="wall-column"><div class="wall-track">${[0,1].map(copy=>`<div class="wall-cycle" ${copy?'aria-hidden="true"':''}>${ids.map(id=>homeWallTile(id,copy)).join('')}</div>`).join('')}</div></div>`).join('')}</div></div>
  <div class="hero-shade" aria-hidden="true"></div>
- <div class="hero-copy"><h1 id="hero-title">Embodied Generalist Exam</h1><p class="hero-question">Evaluating Embodied Generalists Beyond Robot Control</p><dl class="home-hero-statistics" aria-label="Benchmark scale"><div><dt>Tasks</dt><dd>${TASKS.length}</dd></div><div><dt>Task categories</dt><dd>${CATEGORIES.length}</dd></div><div><dt>Embodiment classes</dt><dd>5</dd></div></dl></div>
+ <div class="hero-copy"><h1 id="hero-title">Embodied Generalist Exam</h1><p class="hero-question">Evaluating Embodied Generalists Beyond Robot Control</p><dl class="home-hero-statistics" aria-label="Benchmark scale"><div><dt>Tasks</dt><dd>${window.CATALOG?.taskCount||TASKS.length}</dd></div><div><dt>Task categories</dt><dd>${CATEGORIES.length}</dd></div><div><dt>Main instances</dt><dd>${window.CATALOG?.mainInstances||235}</dd></div></dl></div>
  </section>`;}
 function home(){return homeHero()+HomeOverview.introduction()+HomeOverview.shell()+HomeOverview.citation();}
 function taskCard(t) {
@@ -30,7 +27,7 @@ function taskCard(t) {
  return `<button class="task-card" data-select="${t.id}" aria-haspopup="dialog" aria-controls="task-focus" aria-label="Open ${t.id}: ${t.name}" style="--task-color:${group(t.group).color}">
   <span class="task-card-image">${TASK_VIDEOS[t.id]?.poster?`<img class="task-thumbnail" src="${esc(TASK_VIDEOS[t.id].poster)}" alt="" loading="lazy" width="400" height="300">`:thumbnail(t)}<span class="task-card-id">${t.id}</span><span class="task-card-open" aria-hidden="true">↗</span></span>
   <span class="task-card-body"><span class="task-card-category">${t.robot}</span><strong class="task-card-title">${t.name}</strong><span class="task-card-goal">${t.goal}</span>
-  <span class="task-trait-cells" aria-label="Paper category"><span>${category(t.category).name}</span></span></span>
+  <span class="task-trait-cells" aria-label="Task category"><span>${category(t.category).prefix||''} · ${category(t.category).name}</span></span></span>
  </button>`;
 }
 function explorer() {
@@ -50,7 +47,7 @@ function filteredTasks() {
 function collection() {
  const ts=filteredTasks();
  $('#task-scope-count').textContent=`${ts.length} / ${TASKS.length} tasks`;
- $('#task-collection').innerHTML=ts.length?TaskFilters.suites(ts).map(suite=>`<section class="task-suite" data-suite="${suite.id}" aria-labelledby="suite-${suite.id}-title"><header class="task-suite-header"><div class="task-suite-heading"><h2 id="suite-${suite.id}-title">${esc(suite.name)}</h2><span class="task-suite-count">${suite.tasks.length===suite.count?suite.count:`${suite.tasks.length} / ${suite.count}`} ${suite.count===1?'task':'tasks'}</span></div></header><div class="task-card-grid">${suite.tasks.map(taskCard).join('')}</div></section>`).join(''):'<div class="task-gallery-empty"><h2>No matching tasks.</h2><p>Try a task ID, a paper category or a robot such as “Go2”.</p><button class="button" data-action="reset-search">Clear filters</button></div>';
+ $('#task-collection').innerHTML=ts.length?TaskFilters.suites(ts).map(suite=>`<section class="task-suite" data-suite="${suite.id}" aria-labelledby="suite-${suite.id}-title"><header class="task-suite-header"><div class="task-suite-heading">${suite.prefix?`<span class="task-suite-letter" aria-hidden="true">${suite.prefix}</span>`:''}<h2 id="suite-${suite.id}-title">${esc(suite.name)}</h2><span class="task-suite-count">${suite.range?`${suite.range} · `:''}${suite.tasks.length===suite.count?suite.count:`${suite.tasks.length} / ${suite.count}`} ${suite.count===1?'task':'tasks'}</span></div></header><div class="task-card-grid">${suite.tasks.map(taskCard).join('')}</div></section>`).join(''):'<div class="task-gallery-empty"><h2>No matching tasks.</h2><p>Try a task ID, category or robot such as “Go2”.</p><button class="button" data-action="reset-search">Clear filters</button></div>';
  if(ts.length&&!ts.some(t=>t.id===state.selected))state.selected=ts[0].id;
 }
 function taskDemonstration(t) {
@@ -65,11 +62,12 @@ function detail() {
  $('#task-detail').innerHTML=`<header class="task-article-header"><div class="task-identity"><span>${t.id}</span><span>${category(t.category).name}</span></div>
   <h2 id="task-title" tabindex="-1">${t.name}</h2><p class="task-objective">${t.goal}</p></header>
  ${taskDemonstration(t)}
- <dl class="task-facts"><div><dt>Embodiment / scene</dt><dd>${t.robot}</dd></div><div><dt>Model deliverable</dt><dd>${tracks[t.track].output}</dd></div><div><dt>Task category</dt><dd>${category(t.category).name}</dd></div></dl>
+ <dl class="task-facts"><div><dt>Embodiment / scene</dt><dd>${t.robot}</dd></div><div><dt>Model deliverable</dt><dd>${esc(t.deliverable||tracks[t.track].output)}</dd></div><div><dt>Main layouts</dt><dd>${t.layouts??'—'}</dd></div>${t.budget?`<div><dt>Session budget</dt><dd>${esc(t.budget)}</dd></div>`:`<div><dt>Task category</dt><dd>${category(t.category).prefix} · ${category(t.category).name}</dd></div>`}</dl>
  <section id="task-replay" class="task-integrated-replay" aria-label="Model performance and synchronized task demonstrations"></section>
  <section class="task-article-section task-completion" aria-labelledby="task-completion-title"><h3 id="task-completion-title">What counts as completion?</h3><p>${t.proof}</p><ul>${t.checks.map(check=>`<li>${check}</li>`).join('')}</ul>${t.scoring?`<h4 class="task-scoring-title">Scoring breakdown</h4><dl class="task-scoring">${t.scoring.map(([name,points])=>`<div><dt>${esc(name)}</dt><dd>${points}<small> points</small></dd></div>`).join('')}</dl>${t.scoring.reduce((sum,item)=>sum+item[1],0)<100?'<p class="task-scoring-note">Full completion awards 100 points, replacing the partial score.</p>':''}`:''}</section>
  <section class="task-procedure task-article-section" aria-labelledby="task-procedure-title"><h3 id="task-procedure-title">From input to verification</h3><div class="task-input"><h4>Task input</h4><p>${t.input}</p></div><ol class="task-sequence">${t.beats.map(beat=>`<li>${beat}</li>`).join('')}</ol></section>
  <section class="task-evidence-details task-article-section" aria-labelledby="task-evidence-title"><h3 id="task-evidence-title">Task evidence and deliverable</h3>${t.paperFigure?`<figure class="task-paper-figure"><a href="${esc(t.paperFigure)}" target="_blank" rel="noopener" aria-label="Open ${esc(t.name)} evaluation sequence at full resolution"><img src="${esc(t.paperFigure)}" alt="${esc(t.name)}: six simulation views showing the task from initial state through execution to the final result" loading="lazy" width="2808" height="1410"></a><figcaption>Task execution sequence</figcaption></figure>`:`<div class="task-evidence-grid">${Evidence.slot('IMAGE','Initial observation',t.input)}${Evidence.slot('IMAGE / RESULT','Final state and judgment',t.proof)}${Evidence.slot('OUTPUT',tracks[t.track].output,'The submitted artifact and validation report')}</div>`}</section>
+ ${t.source?`<div class="task-specification-link"><a class="text-link" href="${esc(t.source)}" target="_blank" rel="noopener">Task specification on GitHub ↗</a></div>`:''}
  <nav class="task-pagination" aria-label="Previous and next task"><button data-select="${ts[index-1]?.id||''}" ${index<=0?'disabled':''}><span>Previous task</span><strong>${ts[index-1]?`${ts[index-1].id} · ${ts[index-1].name}`:'Start of selection'}</strong></button><span>${index+1} / ${ts.length}</span><button data-select="${ts[index+1]?.id||''}" ${index===ts.length-1?'disabled':''}><span>Next task</span><strong>${ts[index+1]?`${ts[index+1].id} · ${ts[index+1].name}`:'End of selection'}</strong></button></nav>`;
  TaskReplay.mount($('#task-replay'),t);
 }
@@ -89,7 +87,7 @@ if(infoPage==='tasks'){
   let linked=TASKS.some(t=>t.id===p.get('task'))?p.get('task'):null;
   if(!linked&&p.has('episode')){
    const activeReport=Results[Results.sourceFor(p.get('data'))];
-   linked=activeReport.episodes.find(e=>e.id===p.get('episode'))?.task_id||'T06';
+   linked=activeReport.episodes.find(e=>e.id===p.get('episode'))?.task_id||TASKS[0].id;
   }
   if(linked){state.selected=linked;if(!filteredTasks().some(t=>t.id===linked)){Object.assign(state,TaskFilters.normalize({}));state.search='';}}
   collection();syncFilters();$('#task-search').value=state.search;

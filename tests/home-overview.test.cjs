@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const context={window:{},Site:{href(page,params={}){return `${page}.html?${new URLSearchParams(Object.entries(params).filter(([,v])=>v!==null&&v!==undefined))}`;}}};
 vm.createContext(context);
 for(const file of ['tasks','results','leaderboard','home-overview']){
- vm.runInContext(fs.readFileSync(path.join(__dirname,`../${file}.js`),'utf8'),context);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,`../${file==='tasks'?'legacy-tasks':file}.js`),'utf8'),context);
  if(file==='tasks'){context.TASKS=context.window.TASKS;context.CATEGORIES=context.window.CATEGORIES;}
  else context[file==='home-overview'?'HomeOverview':file==='results'?'Results':'Leaderboard']=context.window[file==='home-overview'?'HomeOverview':file==='results'?'Results':'Leaderboard'];
 }

@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const context={window:{}};
 vm.createContext(context);
 for(const name of ['tasks','gpt6-results','manuscript-results','results','evidence']){
- vm.runInContext(fs.readFileSync(path.join(__dirname,`../${name}.js`),'utf8'),context);
+ vm.runInContext(fs.readFileSync(path.join(__dirname,`../${name==='tasks'?'legacy-tasks':name}.js`),'utf8'),context);
  if(name==='tasks')context.TASKS=context.window.TASKS;
 }
 const R=context.window.Results,E=context.window.Evidence;

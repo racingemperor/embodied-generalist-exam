@@ -14,7 +14,7 @@ function loadHome(){
  const context={window:{},URL,URLSearchParams,location:{href:'https://example.test/',search:'',pathname:'/'},history:{replaceState(){}},sessionStorage:{getItem(){return null}},Site:{href,refreshLinks(){}}};
  vm.createContext(context);
  for(const file of ['tasks','results','insights']){
-  vm.runInContext(fs.readFileSync(path.join(__dirname,`../${file}.js`),'utf8'),context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname,`../${file==='tasks'?'legacy-tasks':file}.js`),'utf8'),context);
   if(file==='tasks'){context.TASKS=context.window.TASKS;context.CATEGORIES=context.window.CATEGORIES;}
   if(file==='results')context.Results=context.window.Results;
   if(file==='insights')context.Insights=context.window.Insights;

@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const context={window:{}};vm.createContext(context);
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../tasks.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../legacy-tasks.js'),'utf8'),context);
 context.TASKS=context.window.TASKS;
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../results.js'),'utf8'),context);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../evidence.js'),'utf8'),context);
