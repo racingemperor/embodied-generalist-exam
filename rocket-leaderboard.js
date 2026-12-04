@@ -28,13 +28,38 @@ window.RocketLeaderboard=(()=>{
  const h=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const colors=['#75c3ff','#ffb178','#9de9c9','#bdabff','#ff91be','#dce98f','#ffdc83','#9edbe5'];
  const logoFor=m=>m.brand==='grok'?'assets/model-logos/grok-transparent.png':m.logo;
+ const labelOffsets=Array.from({length:64},(_,i)=>{
+  const ring=Math.floor(i/8)+1,angle=i%8*Math.PI/4;
+  return [Math.cos(angle)*(48+ring*19),Math.sin(angle)*(26+ring*13)];
+ });
+ // Label ink bounds are fixed; use nearby free slots instead of covering scene objects.
+ function layoutLabels(slots,obstacles,width,height){
+  const halfWidth=34,halfHeight=22,occupied=obstacles.slice();
+  for(const slot of slots){
+   if(slot.hidden)continue;
+   let bestCost=Infinity,bestX=slot.anchorX,bestY=slot.anchorY;
+   for(const [dx,dy] of labelOffsets){
+    const x=Math.max(halfWidth+8,Math.min(width-halfWidth-8,slot.anchorX+dx));
+    const y=Math.max(80,Math.min(height-58,slot.anchorY+dy));
+    let cost=(x-slot.anchorX)**2+(y-slot.anchorY)**2;
+    for(const box of occupied){
+     const overlapX=halfWidth+box.halfWidth+7-Math.abs(x-box.x);
+     const overlapY=halfHeight+box.halfHeight+7-Math.abs(y-box.y);
+     if(overlapX>0&&overlapY>0)cost+=overlapX*overlapY*1000;
+    }
+    if(cost<bestCost){bestCost=cost;bestX=x;bestY=y;}
+   }
+   slot.x=bestX;slot.y=bestY;occupied.push({x:bestX,y:bestY,halfWidth,halfHeight});
+  }
+  return slots;
+ }
  function mount(root,{models=[],selectedModel='',onSelect,onHover}={}){
   const events=new AbortController(),signal=events.signal,reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const compact=matchMedia('(max-width: 650px)').matches;
   const economical=compact||(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
   let destroyed=false,raf=0,inView=false,visible=!document.hidden,paused=false,contextLost=false,selected=selectedModel,hovered='';
   let width=1,height=1,time=0,last=0,intro=0,activeUntil=0,rect;
-  root.innerHTML=`<div class="flight-scene" role="group" aria-label="Interactive 3D model flights. Earth is zero, Neptune is 100. Higher scores fly farther from Earth. Move the pointer or drag to change the view; select a model to inspect its results." tabindex="0"><canvas class="flight-canvas" aria-hidden="true"></canvas><div class="flight-labels">${models.map((m,i)=>`<button type="button" class="rocket-pin" data-flight-model="${h(m.id)}" data-board-model="${h(m.id)}" aria-haspopup="dialog" aria-pressed="${m.id===selected}" aria-label="${h(m.name)}, rank ${m.rank}, score ${(m.score*100).toFixed(1)}. Open model results" style="--flight-color:${m.color||colors[i%colors.length]}"><span class="rocket-pin-mark"><img src="${h(logoFor(m))}" alt="" width="20" height="20"><b>${(m.score*100).toFixed(1)}</b></span><span class="rocket-pin-name">${h(m.name)}</span></button>`).join('')}</div><div class="flight-planet-labels" aria-hidden="true">${[...FlightScale.milestones,{name:'Moon'},{name:'Halfway'}].map(p=>`<span data-flight-planet="${p.name}"><strong>${p.name==='Halfway'?'50 points':p.name}</strong>${p.name==='Moon'?'<b>Earth orbit</b>':p.score!=null?`<b>${p.score===0?'0':p.score.toFixed(1)}</b>`:''}</span>`).join('')}</div><div class="flight-scene-caption" aria-hidden="true"><strong>Beyond Earth.</strong></div><div class="flight-scale-key"><span>EARTH <b>0</b></span><span>NEPTUNE <b>100</b></span></div><span class="sr-only">Outward orbital distance is linear from Earth's orbit at zero to Neptune's orbit at 100. Planet distances use relative heliocentric orbits; their sizes are enlarged. The Moon has a separate Earth orbit.</span></div>`;
+  root.innerHTML=`<div class="flight-scene" role="group" aria-label="Interactive 3D model flights. Earth is zero, Neptune is 100. Higher scores fly farther from Earth. Move the pointer or drag to change the view; select a model to inspect its results." tabindex="0"><canvas class="flight-canvas" aria-hidden="true"></canvas><svg class="flight-leaders" aria-hidden="true">${models.map(m=>`<line data-flight-leader="${h(m.id)}"/>`).join('')}</svg><div class="flight-labels">${models.map((m,i)=>`<button type="button" class="rocket-pin" data-flight-model="${h(m.id)}" data-board-model="${h(m.id)}" title="${h(m.name)} · ${(m.score*100).toFixed(1)}" aria-haspopup="dialog" aria-pressed="${m.id===selected}" aria-label="${h(m.name)}, rank ${m.rank}, score ${(m.score*100).toFixed(1)}. Open model results" style="--flight-color:${m.color||colors[i%colors.length]}"><span class="rocket-pin-mark"><img src="${h(logoFor(m))}" alt="" width="20" height="20"><b>${(m.score*100).toFixed(1)}</b></span></button>`).join('')}</div><div class="flight-planet-labels" aria-hidden="true">${[...FlightScale.milestones,{name:'Halfway'}].map(p=>`<span data-flight-planet="${p.name}"><strong>${p.name==='Halfway'?'50 points':p.name}</strong>${p.score!=null?`<b>${p.score===0?'0':p.score.toFixed(1)}</b>`:''}</span>`).join('')}</div><div class="flight-scene-caption" aria-hidden="true"><strong>Beyond Earth.</strong></div><div class="flight-scale-key"><span>EARTH <b>0</b></span><span>NEPTUNE <b>100</b></span></div><span class="sr-only">Outward orbital distance is linear from Earth's orbit at zero to Neptune's orbit at 100. Planet distances use relative heliocentric orbits; their sizes are enlarged.</span></div>`;
   const host=root.querySelector('.flight-scene'),canvas=root.querySelector('canvas'),buttons=[...root.querySelectorAll('[data-flight-model]')];
   const planetLabels=[...root.querySelectorAll('[data-flight-planet]')];
   function syncLabels(){buttons.forEach(b=>{b.classList.toggle('is-hovered',b.dataset.flightModel===hovered);b.setAttribute('aria-pressed',String(b.dataset.flightModel===selected));});}
@@ -197,12 +222,12 @@ window.RocketLeaderboard=(()=>{
   }
   const cloudMap=cloudTexture(),cloudMaterial=own(new T.SpriteMaterial({map:cloudMap,color:'#ffffff',transparent:true,opacity:.52,depthWrite:false}));
   for(let i=0;i<6;i++){const [u,v]=cloudCenters[i],normal=sphereNormal(u,v),cloud=new T.Sprite(cloudMaterial);cloud.position.copy(normal.multiplyScalar(earthRadius+2.8).add(earthCenter));cloud.scale.set(9,4,1);world.add(cloud);}
-  // Relative solar orbits remain separate from the Moon's Earth-centered orbit.
+  // Brighter solar-orbit paths share the same linear score calibration as the rockets.
   const planetLabel=name=>planetLabels.find(p=>p.dataset.flightPlanet===name);
-  function addOrbit(score,color,opacity=.14,dashed=false){
+  function addOrbit(score,color,opacity=.42,dashed=false){
    const vertices=Array.from({length:145},(_,i)=>vec(FlightScale.orbitPoint(score,i/144*Math.PI*2)));
-   const mat=own(dashed?new T.LineDashedMaterial({color,opacity,transparent:true,dashSize:.5,gapSize:.8}):new T.LineBasicMaterial({color,opacity,transparent:true}));
-   const line=new T.Line(own(new T.BufferGeometry().setFromPoints(vertices)),mat);if(dashed)line.computeLineDistances();world.add(line);
+   const mat=own(dashed?new T.LineDashedMaterial({color,opacity,transparent:true,depthWrite:false,dashSize:.5,gapSize:.65}):new T.LineBasicMaterial({color,opacity,transparent:true,depthWrite:false}));
+   const line=new T.Line(own(new T.BufferGeometry().setFromPoints(vertices)),mat);if(dashed)line.computeLineDistances();line.userData.solarOrbit=true;world.add(line);
   }
   function planetTexture(kind,color){
    const [c,ctx]=canvas2d(256,128);ctx.fillStyle=color;ctx.fillRect(0,0,256,128);
@@ -215,15 +240,12 @@ window.RocketLeaderboard=(()=>{
   FlightScale.milestones.forEach(p=>{
    if(p.name==='Earth'){planets.push({label:planetLabel('Earth'),position:new T.Vector3(-25,-1,22)});return;}
    const position=vec(FlightScale.orbitPoint(p.score/100,p.angle*Math.PI/180)),body=mesh(new T.SphereGeometry(p.radius,32,22),material('#ffffff',{map:planetTexture(p.name,p.color)}));body.position.copy(position);body.rotation.z=.12;
-   addOrbit(p.score/100,p.color,p.name==='Neptune'?.22:.13);
+   addOrbit(p.score/100,'#d4e5ff',p.name==='Neptune'?.6:.4);
    if(p.name==='Saturn'){const ring=mesh(new T.RingGeometry(p.radius*1.35,p.radius*2.2,64),material('#cbb892',{side:T.DoubleSide,transparent:true,opacity:.75}),body);ring.rotation.set(-.8,.3,-.2);}
    if(p.name==='Neptune')glow('#598bff',5,body,.22);
-   planets.push({label:planetLabel(p.name),position,offset:[p.radius*8+9,-9]});
+   planets.push({label:planetLabel(p.name),position,radius:p.radius,offset:[p.radius*8+9,-9]});
   });
-  addOrbit(.5,'#e0eaff',.19,true);planets.push({label:planetLabel('Halfway'),position:vec(FlightScale.orbitPoint(.5,1.85)),offset:[0,-13]});
-  const moonPath=Array.from({length:145},(_,i)=>{const a=i/144*Math.PI*2;return new T.Vector3(earthCenter.x+Math.cos(a)*41,earthCenter.y+Math.sin(a)*41,1+Math.sin(a)*5);});
-  const moonLine=new T.Line(own(new T.BufferGeometry().setFromPoints(moonPath)),own(new T.LineDashedMaterial({color:'#adc8e3',transparent:true,opacity:.14,dashSize:.25,gapSize:.6})));moonLine.computeLineDistances();world.add(moonLine);
-  const moon=mesh(new T.SphereGeometry(1.1,28,20),material('#ffffff',{map:planetTexture('Moon','#bfc6d0')}));moon.position.set(-24,10.5,6);planets.push({label:planetLabel('Moon'),position:moon.position,offset:[14,-8]});
+  addOrbit(.5,'#ffffff',.48,true);planets.push({label:planetLabel('Halfway'),position:vec(FlightScale.orbitPoint(.5,1.85)),offset:[0,-13]});
   // Merge the static parts once and share their final buffers across all rockets.
   function merge(parts){
    const arrays={position:[],normal:[],uv:[]};
@@ -252,7 +274,7 @@ window.RocketLeaderboard=(()=>{
    rockets.push({model,group,accent,flame,lane,score,trail,halo,motes,particles:particlePositions,button:buttons[index],position:new T.Vector3()});
   });
   const aim=new T.Vector3(0,10,0),projected=new T.Vector3(),target=new T.Vector3(),scratch=new T.Vector3(),next=new T.Vector3(),previous=new T.Vector3(),safety=new T.Vector3();
-  const zeroOffset=[0,0],rocketOffsets=[[-35,12],[35,15]],labelSlots=rockets.map(item=>({label:item.button,x:0,y:0,hidden:false}));
+  const zeroOffset=[0,0],labelSlots=rockets.map(item=>({label:item.button,leader:root.querySelector(`[data-flight-leader="${item.model.id}"]`),x:0,y:0,anchorX:0,anchorY:0,hidden:false}));
   const pointer={x:0,y:0},smooth={x:0,y:0},orbit={x:0,y:0},view={x:0,y:0};
   const ray=new T.Raycaster(),ndc=new T.Vector2(),hits=[];let drag=null,pickEvent=null;
   function hit(event){
@@ -284,7 +306,7 @@ window.RocketLeaderboard=(()=>{
    const along=safety.dot(scratch)/scratch.lengthSq(),blocked=along>0&&along<1&&safety.addScaledVector(scratch,-along).lengthSq()<earthRadius*earthRadius;
    const hidden=blocked||projected.z>1||projected.z< -1;
    const rawX=(projected.x+1)*width/2+offset[0],x=slot?rawX:Math.max(8,Math.min(width-100,rawX)),y=(1-projected.y)*height/2+offset[1];
-   if(slot){slot.x=Math.max(40,Math.min(width-40,x));slot.y=Math.max(65,Math.min(height-65,y));slot.hidden=hidden;}
+   if(slot){slot.anchorX=(projected.x+1)*width/2;slot.anchorY=(1-projected.y)*height/2;slot.hidden=hidden;}
    else{label.style.visibility=hidden?'hidden':'';label.style.left=`${x}px`;label.style.top=`${y}px`;}
   }
   function render(delta=0){
@@ -306,15 +328,27 @@ window.RocketLeaderboard=(()=>{
     item.trail.material.opacity=hovered&&!active?.15:active?.86:.43;item.halo.material.opacity=active?.11:.035;
     for(let j=0;j<12;j++){const q=quiet?j/12:((time*.14+j/12+index*.09)%1);FlightScale.point(item.score*q*eased,item.lane,scratch);item.particles[j*3]=scratch.x;item.particles[j*3+1]=scratch.y;item.particles[j*3+2]=scratch.z;}
     item.motes.geometry.attributes.position.needsUpdate=true;item.motes.visible=item.score>0;
-    positionLabel(item.button,item.position,rocketOffsets[index%2],labelSlots.find(slot=>slot.label===item.button));item.button.classList.toggle('is-selected',item.model.id===selected);
+    positionLabel(item.button,item.position,zeroOffset,labelSlots[index]);item.button.classList.toggle('is-selected',item.model.id===selected);
    });
-   labelSlots.sort((a,b)=>a.y-b.y);
-   for(let i=0;i<labelSlots.length;i++){
-    const slot=labelSlots[i];
-    for(let j=0;j<i;j++){const other=labelSlots[j];if(!other.hidden&&Math.abs(slot.x-other.x)<76&&Math.abs(slot.y-other.y)<43)slot.y=other.y+43;}
+   const obstacles=labelSlots.filter(slot=>!slot.hidden).map(slot=>({x:slot.anchorX,y:slot.anchorY,halfWidth:17,halfHeight:22}));
+   obstacles.push({x:130,y:43,halfWidth:125,halfHeight:30});
+   planets.forEach(p=>{
+    positionLabel(p.label,p.position,p.offset);
+    if(!p.radius)return;
+    projected.copy(p.position).project(camera);
+    const x=(projected.x+1)*width/2,y=(1-projected.y)*height/2;
+    const radius=p.radius*height/(2*Math.tan(camera.fov*Math.PI/360)*camera.position.distanceTo(p.position));
+    obstacles.push({x,y,halfWidth:radius+7,halfHeight:radius+7});
+    obstacles.push({x:x+(p.offset?.[0]||0)+48,y:y+(p.offset?.[1]||0),halfWidth:50,halfHeight:12});
+   });
+   layoutLabels(labelSlots,obstacles,width,height);
+   for(const slot of labelSlots){
     slot.label.style.visibility=slot.hidden?'hidden':'';slot.label.style.left=`${slot.x}px`;slot.label.style.top=`${slot.y}px`;
+    slot.leader.style.visibility=slot.hidden?'hidden':'';
+    slot.leader.setAttribute('x1',slot.anchorX);slot.leader.setAttribute('y1',slot.anchorY);
+    slot.leader.setAttribute('x2',slot.x);slot.leader.setAttribute('y2',slot.y);
    }
-   planets.forEach(p=>positionLabel(p.label,p.position,p.offset));stars.material.opacity=.79+(quiet?0:Math.sin(time*.65)*.035);
+   stars.material.opacity=.79+(quiet?0:Math.sin(time*.65)*.035);
    renderer.render(scene,camera);
    if(pickEvent){const id=hit(pickEvent);pickEvent=null;hoverModel(id);host.style.cursor=id?'pointer':'grab';}
   }
@@ -361,6 +395,7 @@ window.RocketLeaderboard=(()=>{
     item.model=model;
     if(model.color){item.accent.material.color.set(model.color);item.trail.material.color.set(model.color);item.halo.material.color.set(model.color);item.motes.material.color.set(model.color);item.button.style.setProperty('--flight-color',model.color);}
     item.button.querySelector('b').textContent=(model.score*100).toFixed(1);
+    item.button.setAttribute('title',`${model.name} · ${(model.score*100).toFixed(1)}`);
     item.button.setAttribute('aria-label',`${model.name}, rank ${model.rank}, score ${(model.score*100).toFixed(1)}. Open model results`);
    }
    models=nextModels;intro=1;syncLabels();wake();return true;
@@ -369,5 +404,5 @@ window.RocketLeaderboard=(()=>{
   return {selectModel(id){if(models.some(m=>m.id===id)){selected=id;syncLabels();wake();}},hoverModel,
    setPaused(value){paused=value;if(paused)stop();else{last=performance.now();wake();}},updateModels,destroy};
  }
- return {mount};
+ return {mount,layoutLabels};
 })();

@@ -9,6 +9,12 @@ window.Leaderboard = (() => {
  const scoreCell=value=>`<span class="table-score"><strong>${points(value)}</strong>${bar(value)}</span>`;
  const identity=model=>`${Results.logo(model)}<span class="overall-identity"><strong>${h(model.name)}</strong><span>${h(model.agent)}</span></span>`;
 
+ // Temporary display positions only; never write these values to the evaluation report.
+ function sceneStandings(models,preview=false){
+  const scores=[.88,.74,.63,.49,.38,.29,.21,.13];
+  return preview?roster.map((model,index)=>({...model,color:colorFor(model),score:scores[index],complete:true,rank:index+1})):models.filter(model=>model.rank!=null);
+ }
+
  function rankModels(models){
   let previous,rank=0;
   return [...models].sort((a,b)=>Number(b.complete)-Number(a.complete)||(b.score??-1)-(a.score??-1)).map((model,index)=>{
@@ -58,5 +64,5 @@ window.Leaderboard = (() => {
    <div class="table-scroll model-task-scroll" role="region" aria-label="${h(model.name)} task performance; horizontally scrollable" tabindex="0"><table class="results-table model-task-table"><caption class="sr-only">${h(model.name)} task performance and recordings</caption><thead><tr><th scope="col">Task / Embodiment</th><th scope="col">Average score</th><th scope="col">Trials</th><th scope="col">Mean sim. time</th><th scope="col">Evidence</th></tr></thead>${taskGroups||'<tbody><tr><td colspan="5">No tasks match the selected scope.</td></tr></tbody>'}</table></div>
   </section>`;
  }
- return {render,rankModels,roster:Object.freeze(roster.map(Object.freeze)),colorFor};
+ return {render,rankModels,sceneStandings,rankings,roster:Object.freeze(roster.map(Object.freeze)),colorFor};
 })();

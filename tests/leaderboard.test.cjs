@@ -12,6 +12,18 @@ for(const file of ['tasks','results','leaderboard']){
 const Results=context.Results;
 const render=options=>context.window.Leaderboard.render({report:Results.official,rows:[],tasks:context.TASKS,source:'official',href:(page,params)=>`${page}.html?${new URLSearchParams(params)}`,...options});
 
+test('temporary flight scores populate only the scene and do not become task results or exports',()=>{
+ const report=JSON.stringify(Results.official),view=render({});
+ const scene=context.window.Leaderboard.sceneStandings(view.rankedModels,true);
+ assert.deepEqual(Array.from(scene,m=>Math.round(m.score*100)),[88,74,63,49,38,29,21,13]);
+ assert.deepEqual(Array.from(scene,m=>m.rank),[1,2,3,4,5,6,7,8]);
+ assert.equal(JSON.stringify(Results.official),report);
+ assert.ok(view.rankedModels.every(m=>m.score===null&&m.rank===null));
+ assert.doesNotMatch(view.html,/width:\d/);
+ const measured=[{id:'real',score:.51,complete:true,rank:1},{id:'missing',score:null,rank:null}];
+ assert.deepEqual(Array.from(context.window.Leaderboard.sceneStandings(measured),m=>[m.id,m.score]),[['real',.51]]);
+});
+
 test('galaxy ranks complete scores, shares ties and leaves partial or missing models unranked',()=>{
  const rows=[{id:'partial',complete:false,score:.99},{id:'b',complete:true,score:.5},{id:'missing',complete:false,score:null},{id:'a',complete:true,score:.8},{id:'tie',complete:true,score:.5},{id:'zero',complete:true,score:0}];
  const ranked=context.window.Leaderboard.rankModels(rows);

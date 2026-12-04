@@ -18,7 +18,7 @@ function harness({width=850,reduced=false,webgl=true}={}){
   fire(type,event={}){this.handlers.get(type)?.({target:this,preventDefault(){},pointerType:'mouse',pointerId:1,button:0,...event});}
  }
  const host=new Surface(),canvas=new Surface(),buttons=[new Surface({flightModel:'a'})];
- const labels=['Earth','Mars','Jupiter','Saturn','Uranus','Neptune','Moon','Sun','Venus','Mercury','Halfway'].map(name=>new Surface({flightPlanet:name}));
+ const labels=['Earth','Mars','Jupiter','Saturn','Uranus','Neptune','Halfway'].map(name=>new Surface({flightPlanet:name}));
  const root={innerHTML:'',querySelector:s=>s==='canvas'?canvas:host,querySelectorAll:s=>s==='[data-flight-model]'?buttons:labels};
  const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key]:()=>{}});
  const document={hidden:false,createElement:()=>({getContext:()=>ctx}),addEventListener:(name,fn)=>listeners.set(name,fn)};
@@ -37,8 +37,36 @@ function harness({width=850,reduced=false,webgl=true}={}){
  const component=context.window.RocketLeaderboard.mount(root,{models:[{id:'a',name:'Model A',rank:1,score:.67,logo:'a.svg'}]});
  function tick(count=1){for(let i=0;i<count;i++){now+=1000/60;const work=[...frames.values()];frames.clear();work.forEach(fn=>fn(now));}}
  function visible(value){intersections[0]?.fn([{isIntersecting:value}]);}
- return {host,canvas,component,renderers,frames,context,tick,visible,draws:()=>draws,tabHidden(value){document.hidden=value;listeners.get('visibilitychange')?.();}};
+ return {root,host,canvas,component,renderers,frames,context,tick,visible,draws:()=>draws,tabHidden(value){document.hidden=value;listeners.get('visibilitychange')?.();}};
 }
+
+test('planet orbits remain visible while the Moon and its satellite orbit are removed',()=>{
+ const h=harness({reduced:true});h.visible(true);h.tick(1);
+ const orbits=[];h.renderers[0].scene.traverse(o=>{if(o.isLine)orbits.push(o);});
+ const solar=orbits.filter(o=>o.userData.solarOrbit);
+ assert.equal(solar.length,6);
+ assert.ok(solar.every(o=>o.material.opacity>=.4));
+ assert.equal(orbits.filter(o=>o.material.isLineDashedMaterial).length,1,'only the halfway score guide remains dashed');
+ assert.doesNotMatch(h.root.innerHTML,/Moon|Earth orbit|rocket-pin-name/);
+ assert.match(h.root.innerHTML,/title="Model A/);
+ h.component.destroy();
+});
+
+test('crowded mobile labels avoid every rocket and each other while staying in bounds',()=>{
+ const h=harness({reduced:true});
+ const points=[[314.6,268.3],[272.4,271.7],[250.1,287.9],[186.1,276],[173.5,301.3],[125.3,298.6],[135.7,328.5],[110,337.5]];
+ const slots=points.map(([anchorX,anchorY])=>({anchorX,anchorY}));
+ const obstacles=points.map(([x,y])=>({x,y,halfWidth:17,halfHeight:22}));
+ obstacles.push({x:130,y:43,halfWidth:125,halfHeight:30},{x:215,y:322,halfWidth:25,halfHeight:25});
+ h.context.window.RocketLeaderboard.layoutLabels(slots,obstacles,331,600);
+ const overlaps=(a,b)=>Math.abs(a.x-b.x)<34+b.halfWidth&&Math.abs(a.y-b.y)<22+b.halfHeight;
+ slots.forEach((slot,i)=>{
+  assert(slot.x>=42&&slot.x<=289);assert(slot.y>=80&&slot.y<=542);
+  for(const obstacle of obstacles)assert(!overlaps(slot,obstacle),'label must leave the protected object clear');
+  for(const other of slots.slice(0,i))assert(!overlaps(slot,{...other,halfWidth:34,halfHeight:22}),'labels must have separate hit areas');
+ });
+ h.component.destroy();
+});
 
 test('upward drag keeps the camera and its near plane outside the ground',()=>{
  const h=harness();h.visible(true);h.tick(120);

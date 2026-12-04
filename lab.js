@@ -26,9 +26,10 @@ window.Lab=(()=>{
  function draw(){
   const scroll=q('.task-comparison-scroll')?.scrollLeft||0;
   q('#leaderboard-tools').innerHTML=tools();q('#lab-filters').innerHTML=filters();q('#lab-panel').innerHTML=board();q('#lab-message').textContent=message;
-  q('#galaxy-rankings').innerHTML=view.rankingsHTML;
+  const sceneModels=Leaderboard.sceneStandings(view.rankedModels,!report().results.length);
+  q('#galaxy-rankings').innerHTML=Leaderboard.rankings(sceneModels,selectedModel);
   if(q('.task-comparison-scroll'))q('.task-comparison-scroll').scrollLeft=scroll;
-  const flightModels=view.rankedModels.filter(m=>m.rank!=null).map(m=>({...m,logo:Results.logoPath(m),brand:Results.roster.find(r=>r.id===m.id)?.brand}));
+  const flightModels=sceneModels.map(m=>({...m,logo:Results.logoPath(m),brand:Results.roster.find(r=>r.id===m.id)?.brand}));
   if(!galaxy?.updateModels?.(flightModels)){
    galaxy?.destroy();
    galaxy=RocketLeaderboard.mount(q('#stellar-leaderboard'),{models:flightModels,selectedModel,onSelect:(_id,target)=>openModel(target),onHover:id=>q('#galaxy-rankings').querySelectorAll('[data-board-model]').forEach(b=>b.classList.toggle('is-hovered',b.dataset.boardModel===id))});
