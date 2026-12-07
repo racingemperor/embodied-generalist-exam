@@ -1,6 +1,6 @@
 /* Research narrative, catalog and evaluation method. */
 const params=new URLSearchParams(location.search);
-const state={...TaskFilters.normalize(Object.fromEntries(params)),search:(params.get('q')||'').slice(0,160),selected:TASKS.some(t=>t.id===params.get('task'))?params.get('task'):TASKS[0].id};
+const state={...TaskFilters.normalize({...Object.fromEntries(params),track:'all'}),search:(params.get('q')||'').slice(0,160),selected:TASKS.some(t=>t.id===params.get('task'))?params.get('task'):TASKS[0].id};
 // Home, the task gallery and task demonstrations reuse the published recordings.
 const TASK_VIDEOS=Object.freeze(Object.fromEntries(Results.official.episodes.filter(e=>e.video).map(e=>[e.task_id,e.video])));
 const HOME_WALL_COLUMNS=[
@@ -27,12 +27,12 @@ function taskCard(t) {
  return `<button class="task-card" data-select="${t.id}" aria-haspopup="dialog" aria-controls="task-focus" aria-label="Open ${t.id}: ${t.name}" style="--task-color:${group(t.group).color}">
   <span class="task-card-image">${TASK_VIDEOS[t.id]?.poster?`<img class="task-thumbnail" src="${esc(TASK_VIDEOS[t.id].poster)}" alt="" loading="lazy" width="400" height="300">`:thumbnail(t)}<span class="task-card-id">${t.id}</span><span class="task-card-open" aria-hidden="true">↗</span></span>
   <span class="task-card-body"><span class="task-card-category">${t.robot}</span><strong class="task-card-title">${t.name}</strong><span class="task-card-goal">${t.goal}</span>
-  <span class="task-trait-cells" aria-label="Task category"><span>${category(t.category).prefix||''} · ${category(t.category).name}</span></span></span>
+  </span>
  </button>`;
 }
 function explorer() {
  return `<section class="task-gallery" aria-label="Task explorer">
-  ${TaskFilters.render({id:'task',values:state,count:TASKS.length,search:state.search})}
+  ${TaskFilters.render({id:'task',values:state,count:TASKS.length,search:state.search,delivery:false})}
   <div id="task-collection" class="task-suites"></div>
   <dialog id="task-focus" class="task-focus" aria-labelledby="task-title"><div class="task-window-bar"><span id="task-window-label">TASK EXPLORER</span><button type="button" data-close-task aria-label="Close task" title="Close task"><span aria-hidden="true">×</span></button></div><div class="task-focus-scroll"><article id="task-detail" class="task-article" aria-labelledby="task-title"></article></div></dialog>
   <span id="task-selection-status" class="sr-only" role="status" aria-live="polite"></span>
@@ -82,7 +82,7 @@ if(infoPage==='tasks'){
  taskWindow=Motion.taskWindow($('#task-focus'),()=>{pauseTaskDemonstration();TaskReplay.unmount();state.taskOpen=false;saveTaskView();$('#task-collection [data-select="'+state.selected+'"]')?.focus({preventScroll:true});});
  const loadSelection=()=>{
   const p=new URLSearchParams(location.search);
-  Object.assign(state,TaskFilters.normalize(Object.fromEntries(p)));
+  Object.assign(state,TaskFilters.normalize({...Object.fromEntries(p),track:'all'}));
   state.search=(p.get('q')||'').slice(0,160);
   let linked=TASKS.some(t=>t.id===p.get('task'))?p.get('task'):null;
   if(!linked&&p.has('episode')){
