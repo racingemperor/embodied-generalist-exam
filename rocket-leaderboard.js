@@ -68,9 +68,11 @@ window.RocketLeaderboard=(()=>{
   const economical=compact||(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
   let destroyed=false,raf=0,inView=false,visible=!document.hidden,paused=false,contextLost=false,selected=selectedModel,hovered='',focused='',cardModel='';
   let width=1,height=1,time=0,last=0,intro=0,activeUntil=0,rect;
-  root.innerHTML=`<div class="flight-scene" role="group" aria-label="Interactive 3D model flights. Earth is zero, Neptune is 100. Higher scores fly farther from Earth. Drag to turn Earth. Scroll to step between the overview and model close-ups. Select a rocket for its model card; use the card link for task results." tabindex="0"><canvas class="flight-canvas" aria-hidden="true"></canvas><svg class="flight-leaders" aria-hidden="true">${models.map(m=>`<line data-flight-leader="${h(m.id)}"/>`).join('')}</svg><div class="flight-labels">${models.map((m,i)=>`<button type="button" class="rocket-pin" data-flight-model="${h(m.id)}" data-board-model="${h(m.id)}" title="${h(m.name)} · ${(m.score*100).toFixed(1)}" aria-controls="flight-model-card" aria-expanded="false" aria-pressed="${m.id===selected}" aria-label="${h(m.name)}, rank ${m.rank}, score ${(m.score*100).toFixed(1)}. Show model overview" style="--flight-color:${m.color||colors[i%colors.length]}"><span class="rocket-pin-mark"><img src="${h(logoFor(m))}" alt="" width="20" height="20"><b>${(m.score*100).toFixed(1)}</b></span></button>`).join('')}</div><div class="flight-planet-labels" aria-hidden="true">${[...FlightScale.milestones,{name:'Halfway'}].map(p=>`<span data-flight-planet="${p.name}"><strong>${p.name==='Halfway'?'50 points':p.name}</strong>${p.name==='Earth'||p.name==='Neptune'?`<b>${p.score}</b>`:''}</span>`).join('')}</div><div class="flight-scene-caption" aria-hidden="true"><strong>Beyond Earth.</strong></div><div class="flight-scale-key"><span>EARTH <b>0</b></span><span>NEPTUNE <b>100</b></span></div><div class="flight-stop-rail" role="group" aria-label="Flight stops"><button type="button" data-flight-stop="" class="flight-overall-stop" aria-label="Overall overview" aria-pressed="true"><span aria-hidden="true">◎</span></button>${models.map((m,i)=>`<button type="button" data-flight-stop="${h(m.id)}" aria-label="Rank ${m.rank??i+1}: ${h(m.name)} close-up" aria-pressed="false"><img src="${h(logoFor(m))}" alt="" width="17" height="17"></button>`).join('')}</div><div class="flight-closeup-caption" hidden></div><section id="flight-model-card" class="flight-model-card" hidden aria-label="Model overview"></section><span class="sr-only" data-flight-status role="status" aria-live="polite"></span><span class="sr-only">All orbital rings share Earth’s center. Orbital spacing and planet sizes are illustrative. The score scale is linear from Earth at zero to Neptune at 100. Drag or use the left and right arrow keys to rotate Earth; use the flight stops to choose a close-up.</span></div>`;
+  const cities=[...new Map(models.map(model=>{const site=FlightSites.forModel(model);return [site.city,site];})).values()].filter(site=>site.city!=='Earth');
+  root.innerHTML=`<div class="flight-scene" role="group" aria-label="Interactive 3D model flights. Earth is zero, Neptune is 100. Higher scores fly farther from Earth. Drag to turn Earth. Scroll to step between the overview and model close-ups. Select a rocket for its model card; use the card link for task results." tabindex="0"><canvas class="flight-canvas" aria-hidden="true"></canvas><svg class="flight-leaders" aria-hidden="true">${models.map(m=>`<line data-flight-leader="${h(m.id)}"/>`).join('')}</svg><div class="flight-labels">${models.map((m,i)=>`<button type="button" class="rocket-pin" data-flight-model="${h(m.id)}" data-board-model="${h(m.id)}" title="${h(m.name)} · ${(m.score*100).toFixed(1)}" aria-controls="flight-model-card" aria-expanded="false" aria-pressed="${m.id===selected}" aria-label="${h(m.name)}, rank ${m.rank}, score ${(m.score*100).toFixed(1)}. Show model overview" style="--flight-color:${m.color||colors[i%colors.length]}"><span class="rocket-pin-mark"><img src="${h(logoFor(m))}" alt="" width="20" height="20"><b>${(m.score*100).toFixed(1)}</b></span></button>`).join('')}</div><svg class="flight-city-leaders" aria-hidden="true">${cities.map(site=>`<line data-city-leader="${h(site.city)}"/>`).join('')}</svg><div class="flight-city-labels" aria-label="Provider launch cities">${cities.map(site=>`<span data-flight-city="${h(site.city)}">${h(site.city)}</span>`).join('')}</div><div class="flight-planet-labels" aria-hidden="true">${[...FlightScale.milestones,{name:'Halfway'}].map(p=>`<span data-flight-planet="${p.name}"><strong>${p.name==='Halfway'?'50 points':p.name}</strong>${p.name==='Earth'||p.name==='Neptune'?`<b>${p.score}</b>`:''}</span>`).join('')}</div><div class="flight-scene-caption" aria-hidden="true"><strong>Beyond Earth.</strong></div><div class="flight-scale-key"><span>EARTH <b>0</b></span><span>NEPTUNE <b>100</b></span></div><div class="flight-stop-rail" role="group" aria-label="Flight stops"><button type="button" data-flight-stop="" class="flight-overall-stop" aria-label="Overall overview" aria-pressed="true"><span aria-hidden="true">◎</span></button>${models.map((m,i)=>`<button type="button" data-flight-stop="${h(m.id)}" aria-label="Rank ${m.rank??i+1}: ${h(m.name)} close-up" aria-pressed="false"><img src="${h(logoFor(m))}" alt="" width="17" height="17"></button>`).join('')}</div><div class="flight-closeup-caption" hidden></div><section id="flight-model-card" class="flight-model-card" hidden aria-label="Model overview"></section><span class="sr-only" data-flight-status role="status" aria-live="polite"></span><span class="sr-only">All orbital rings share Earth’s center. Orbital spacing and planet sizes are illustrative. The score scale is linear from Earth at zero to Neptune at 100. Drag or use the left and right arrow keys to rotate Earth; use the flight stops to choose a close-up.</span></div>`;
   const host=root.querySelector('.flight-scene'),canvas=root.querySelector('canvas'),buttons=[...root.querySelectorAll('[data-flight-model]')];
   const baseYaw=2.68,orbit={x:0,y:0},view={x:0,y:0};
+  const cityLabels=[...root.querySelectorAll('[data-flight-city]')].filter(label=>label.dataset.flightCity);
   const planetLabels=[...root.querySelectorAll('[data-flight-planet]')];
   function syncLabels(){buttons.forEach(b=>{b.classList.toggle('is-hovered',b.dataset.flightModel===hovered);b.setAttribute('aria-pressed',String(b.dataset.flightModel===selected));});}
   function hoverModel(id=''){
@@ -107,6 +109,7 @@ window.RocketLeaderboard=(()=>{
    b.addEventListener('focus',()=>hoverModel(b.dataset.flightModel),{signal});b.addEventListener('blur',()=>hoverModel(),{signal});
   });
   function fallback(){
+   cityLabels.forEach(label=>label.style.visibility='hidden');
    host.classList.add('flight-fallback');host.dataset.render='fallback';
    buttons.forEach((b,i)=>{b.style.left=`${20+models[i].score*63}%`;b.style.top=`${20+(i%4)*15}%`;});
    planetLabels.forEach((label,i)=>{label.style.left=`${8+i*11}%`;label.style.top='86%';});
@@ -189,6 +192,7 @@ window.RocketLeaderboard=(()=>{
   const clouds=mesh(new T.SphereGeometry(earthRadius+.22,64,40),material('#ffffff',{map:texture(cc),transparent:true,opacity:.7,depthWrite:false,roughness:1}),earthSpin);clouds.name='Cloud layer';
   const markers=new T.InstancedMesh(own(new T.SphereGeometry(.15,10,8)),material('#ffffff',{emissive:'#76d8ff',emissiveIntensity:1.4}),Math.max(models.length,1));instances.push(markers);earthSpin.add(markers);markers.name='Provider launch sites';
   const dummy=new T.Object3D();models.forEach((model,i)=>{dummy.position.copy(vec(FlightSites.normal(FlightSites.forModel(model)))).multiplyScalar(earthRadius+.28);dummy.updateMatrix();markers.setMatrixAt(i,dummy.matrix);markers.setColorAt(i,new T.Color(model.color||colors[i%colors.length]));});
+  const cityPins=cities.map(site=>({site,label:cityLabels.find(label=>label.dataset.flightCity===site.city),leader:root.querySelector(`[data-city-leader="${site.city}"]`),local:vec(FlightSites.normal(site)).multiplyScalar(earthRadius+.28),point:new T.Vector3()}));
   // Concentric Earth-centered score rings share the flight distance calibration.
   const planetLabel=name=>planetLabels.find(p=>p.dataset.flightPlanet===name);
   function addOrbit(score,color,opacity=.42,dashed=false){
@@ -347,6 +351,28 @@ window.RocketLeaderboard=(()=>{
     obstacles.push({x,y,halfWidth:radius+7,halfHeight:radius+7});
     obstacles.push({x:x+(p.offset?.[0]||0)+48,y:y+(p.offset?.[1]||0),halfWidth:50,halfHeight:12});
    });
+   // Project each unique city from its actual surface coordinate. Back-side labels stay hidden.
+   earthSpin.updateWorldMatrix(true,false);
+   const cityBoxes=[];
+   for(const pin of cityPins){
+    if(!pin.label)continue;
+    pin.point.copy(pin.local).applyMatrix4(earthSpin.matrixWorld);projected.copy(pin.point).project(camera);
+    scratch.copy(pin.point).sub(earthCenter);safety.copy(camera.position).sub(pin.point);
+    const hidden=scratch.dot(safety)<=0||projected.z< -1||projected.z>1||Math.abs(projected.x)>.98||Math.abs(projected.y)>.96;
+    pin.label.style.visibility=hidden?'hidden':'';pin.leader.style.visibility=hidden?'hidden':'';if(hidden)continue;
+    const anchorX=(projected.x+1)*width/2,anchorY=(1-projected.y)*height/2,halfWidth=pin.site.city.length*3.5+9,halfHeight=11;
+    let bestCost=Infinity,bestX=anchorX,bestY=anchorY;
+    for(const [dx,dy]of [[0,-23],[0,23],[halfWidth+18,-15],[-halfWidth-18,-15],[halfWidth+18,18],[-halfWidth-18,18],[0,-50],[0,50],[halfWidth+18,-45],[-halfWidth-18,45]]){
+     const x=Math.max(halfWidth+7,Math.min(width-halfWidth-55,anchorX+dx)),y=Math.max(92,Math.min(height-65,anchorY+dy));
+     let cost=(x-anchorX)**2+(y-anchorY)**2;
+     for(const box of cityBoxes){const ox=halfWidth+box.halfWidth+5-Math.abs(x-box.x),oy=halfHeight+box.halfHeight+5-Math.abs(y-box.y);if(ox>0&&oy>0)cost+=ox*oy*1000;}
+     if(cost<bestCost){bestCost=cost;bestX=x;bestY=y;}
+    }
+    pin.label.style.left=`${bestX}px`;pin.label.style.top=`${bestY}px`;
+    pin.leader.setAttribute('x1',anchorX);pin.leader.setAttribute('y1',anchorY);pin.leader.setAttribute('x2',bestX);pin.leader.setAttribute('y2',bestY);
+    cityBoxes.push({x:bestX,y:bestY,halfWidth,halfHeight});
+   }
+   obstacles.push(...cityBoxes);
    layoutLabels(labelSlots,obstacles,width,height);
    for(const slot of labelSlots){
     slot.label.style.visibility=slot.hidden?'hidden':'';slot.label.style.left=`${slot.x}px`;slot.label.style.top=`${slot.y}px`;
