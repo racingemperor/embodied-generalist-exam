@@ -3,7 +3,7 @@ window.Lab=(()=>{
  const q=(s,r=document)=>r.querySelector(s),h=esc;
  const query=new URLSearchParams(location.search);
  const source=Results.sourceFor(query.get('data'));
- let message='',flightFocus='',wheelFrame=0,wheelUntil=0,wheelAmount=0,flightScrollUntil=0;
+ let message='',flightFocus='',wheelFrame=0,wheelUntil=0,wheelAmount=0,flightScrollFrame=0,flightScrollTarget=null;
  let selectedModel=(query.get('model')||'').slice(0,160),taskCategory=query.get('taskCategory')||'all',expandedTask=(query.get('replayTask')||'');
  let tableSort=query.get('tableSort')||'overall',tableDirection=query.get('tableOrder')==='asc'?1:-1,view,galaxy;
  const scope=TaskFilters.normalize(Object.fromEntries(query));
@@ -24,6 +24,7 @@ window.Lab=(()=>{
   return view.html;
  }
  function draw(){
+  cancelFlightScroll();
   const scroll=q('.task-comparison-scroll')?.scrollLeft||0;
   q('#leaderboard-tools').innerHTML=tools();q('#lab-filters').innerHTML=filters();q('#lab-panel').innerHTML=board();q('#lab-message').textContent=message;
   const sceneModels=Leaderboard.sceneStandings(view.rankedModels,!report().results.length);
@@ -38,11 +39,28 @@ window.Lab=(()=>{
   if(dialog.open)renderDetails();
   syncURL();
  }
- function focusFlight(id='',animate=true){
+ function cancelFlightScroll(){
+  cancelAnimationFrame(flightScrollFrame);flightScrollFrame=0;flightScrollTarget=null;
+  const wheel=q('.flight-wheel');if(wheel)wheel.style.scrollSnapType='';
+ }
+ function scrollFlightTo(wheel,offset,animate){
+  cancelFlightScroll();
+  if(Math.abs(wheel.scrollTop-offset)<=2)return;
+  if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches){wheel.scrollTo({top:offset,behavior:'instant'});return;}
+  const start=wheel.scrollTop,begin=performance.now();flightScrollTarget=offset;wheel.style.scrollSnapType='none';
+  function frame(now){
+   const t=Math.min(1,(now-begin)/460),eased=1-Math.pow(1-t,3);
+   wheel.scrollTo({top:start+(offset-start)*eased,behavior:'instant'});
+   if(t<1)flightScrollFrame=requestAnimationFrame(frame);
+   else{flightScrollFrame=0;flightScrollTarget=null;wheel.style.scrollSnapType='';}
+  }
+  flightScrollFrame=requestAnimationFrame(frame);
+ }
+ function focusFlight(id='',animate=true,scroll=true){
   const wheel=q('.flight-wheel'),panels=[...wheel.querySelectorAll('[data-flight-panel]')];
   const index=Math.max(0,panels.findIndex(p=>p.dataset.flightPanel===id));flightFocus=panels[index]?.dataset.flightPanel||'';
   const offset=panels[index]?.offsetTop-panels[0]?.offsetTop;
-  if(Math.abs(wheel.scrollTop-offset)>2){flightScrollUntil=performance.now()+(animate?750:0);wheel.scrollTo({top:offset,behavior:animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});}
+  if(scroll)scrollFlightTo(wheel,offset,animate);
   galaxy?.focusModel?.(flightFocus,false);
   q('[data-flight-counter]').textContent=`${String(index+1).padStart(2,'0')} / ${panels.length}`;
   q('[data-flight-stop-name]').textContent=flightFocus?view.rankedModels.find(m=>m.id===flightFocus)?.name||'Model':'Overall';
@@ -112,15 +130,16 @@ window.Lab=(()=>{
    if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();stepFlight(event.key==='ArrowDown'?1:-1);}
    if(event.key==='Home'){event.preventDefault();focusFlight('');}
   });
+  q('#galaxy-rankings').addEventListener('pointerdown',event=>{if(event.target.closest('.flight-wheel'))cancelFlightScroll();});
   q('#stellar-leaderboard').addEventListener('wheel',flightWheel,{passive:false});
   q('#galaxy-rankings').addEventListener('wheel',flightWheel,{passive:false});
   q('#galaxy-rankings').addEventListener('scroll',event=>{
    if(!event.target.matches('.flight-wheel'))return;
    if(wheelFrame)cancelAnimationFrame(wheelFrame);
    wheelFrame=requestAnimationFrame(()=>{
-    wheelFrame=0;if(performance.now()<flightScrollUntil)return;const wheel=event.target,panels=[...wheel.querySelectorAll('[data-flight-panel]')];
+    wheelFrame=0;if(flightScrollTarget!==null)return;const wheel=event.target,panels=[...wheel.querySelectorAll('[data-flight-panel]')];
     const closest=panels.reduce((best,p)=>Math.abs(p.offsetTop-panels[0].offsetTop-wheel.scrollTop)<Math.abs(best.offsetTop-panels[0].offsetTop-wheel.scrollTop)?p:best,panels[0]);
-    if(closest&&closest.dataset.flightPanel!==flightFocus)focusFlight(closest.dataset.flightPanel,false);
+    if(closest&&closest.dataset.flightPanel!==flightFocus)focusFlight(closest.dataset.flightPanel,false,false);
    });
   },true);
   root.addEventListener('click',e=>{
