@@ -8,7 +8,7 @@ The research website for **Embodied Generalist Exam**, a benchmark evaluating fo
 
 - **Home:** benchmark introduction, task previews and an Overall leaderboard.
 - **Task:** searchable, filterable task cards with objectives, evaluation criteria and model results. Expand a model to inspect synchronized video, inputs, outputs and code.
-- **Leaderboard:** a scrollable Overall/model explorer with 3D rocket close-ups, a rotatable geographic Earth and provider launch cities, plus sortable task scores and detailed model comparisons. Overall scores weight the six suites equally.
+- **Leaderboard:** a scrollable Overall/model explorer with camera flights to each model’s rocket, concentric score orbits and a rotatable geographic Earth and provider launch cities, plus sortable task scores and detailed model comparisons. Overall scores weight the six suites equally.
 - **Report:** the research paper and project repository.
 - **Contribute and Community:** proposal and contact channels.
 - Responsive layouts, keyboard controls and light/dark themes.

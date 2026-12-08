@@ -16,7 +16,7 @@ window.FlightSites=(()=>{
  return {forModel,normal};
 })();
 window.FlightScale=(()=>{
- const tilt=.87,depth=Math.sqrt(1-tilt*tilt),center={x:-25,y:0,z:10},earthRadius=26,span=40;
+ const tilt=.87,depth=Math.sqrt(1-tilt*tilt),center=Object.freeze({x:-28,y:-15,z:6}),earthRadius=19,span=56;
  const progress=value=>Math.max(0,Math.min(1,value));
  const milestones=Object.freeze([
   {name:'Mercury',radius:.55,color:'#a9a39a',angle:110},
@@ -27,10 +27,10 @@ window.FlightScale=(()=>{
   {name:'Saturn',radius:1.4,color:'#ddc99a',angle:68},
   {name:'Uranus',radius:1.15,color:'#9ddcde',angle:31},
   {name:'Neptune',radius:1.35,color:'#5285ed',angle:52}
- ].map((p,i)=>Object.freeze({...p,score:(i-2)*20})));
- function orbitPoint(score,angle,out={}){const radius=earthRadius+span*score;out.x=center.x+Math.cos(angle)*radius;out.y=center.y+Math.sin(angle)*radius*tilt;out.z=center.z-Math.sin(angle)*radius*depth;return out;}
+ ].map((p,i)=>Object.freeze({...p,score:p.name==='Earth'?0:(i<2?i+1:i)*100/7})));
+ function orbitPoint(score,angle,out={},origin=center){const radius=earthRadius+span*score;out.x=origin.x+Math.cos(angle)*radius;out.y=origin.y+Math.sin(angle)*radius*tilt;out.z=origin.z-Math.sin(angle)*radius*depth;return out;}
  function point(score,lane=0,out={}){const t=progress(score),x=26+lane*23+(48-lane*23)*t,y=70-lane*15-(38-lane*15)*t;return orbitPoint(t,Math.atan2(y,x),out);}
- return {milestones,progress,point,orbitPoint,center};
+ return {milestones,progress,point,orbitPoint,center,earthRadius};
 })();
 
 window.RocketLeaderboard=(()=>{
@@ -68,7 +68,7 @@ window.RocketLeaderboard=(()=>{
   const economical=compact||(navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4);
   let destroyed=false,raf=0,inView=false,visible=!document.hidden,paused=false,contextLost=false,selected=selectedModel,hovered='',focused='',cardModel='';
   let width=1,height=1,time=0,last=0,intro=0,activeUntil=0,rect;
-  root.innerHTML=`<div class="flight-scene" role="group" aria-label="Interactive 3D model flights. Earth is zero, Neptune is 100. Higher scores fly farther from Earth. Drag to turn Earth. Scroll to step between the overview and model close-ups. Select a rocket for its model card; use the card link for task results." tabindex="0"><canvas class="flight-canvas" aria-hidden="true"></canvas><svg class="flight-leaders" aria-hidden="true">${models.map(m=>`<line data-flight-leader="${h(m.id)}"/>`).join('')}</svg><div class="flight-labels">${models.map((m,i)=>`<button type="button" class="rocket-pin" data-flight-model="${h(m.id)}" data-board-model="${h(m.id)}" title="${h(m.name)} · ${(m.score*100).toFixed(1)}" aria-controls="flight-model-card" aria-expanded="false" aria-pressed="${m.id===selected}" aria-label="${h(m.name)}, rank ${m.rank}, score ${(m.score*100).toFixed(1)}. Show model overview" style="--flight-color:${m.color||colors[i%colors.length]}"><span class="rocket-pin-mark"><img src="${h(logoFor(m))}" alt="" width="20" height="20"><b>${(m.score*100).toFixed(1)}</b></span></button>`).join('')}</div><div class="flight-planet-labels" aria-hidden="true">${[...FlightScale.milestones,{name:'Halfway'}].map(p=>`<span data-flight-planet="${p.name}"><strong>${p.name==='Halfway'?'50 points':p.name}</strong>${p.name==='Earth'||p.name==='Neptune'?`<b>${p.score}</b>`:''}</span>`).join('')}</div><div class="flight-scene-caption" aria-hidden="true"><strong>Beyond Earth.</strong></div><div class="flight-scale-key"><span>EARTH <b>0</b></span><span>NEPTUNE <b>100</b></span></div><div class="flight-stop-rail" role="group" aria-label="Flight stops"><button type="button" data-flight-stop="" class="flight-overall-stop" aria-label="Overall overview" aria-pressed="true"><span aria-hidden="true">◎</span></button>${models.map((m,i)=>`<button type="button" data-flight-stop="${h(m.id)}" aria-label="Rank ${m.rank??i+1}: ${h(m.name)} close-up" aria-pressed="false"><img src="${h(logoFor(m))}" alt="" width="17" height="17"></button>`).join('')}</div><div class="flight-closeup-caption" hidden></div><section id="flight-model-card" class="flight-model-card" hidden aria-label="Model overview"></section><span class="sr-only" data-flight-status role="status" aria-live="polite"></span><span class="sr-only">Orbital spacing and planet sizes are illustrative. The score scale is linear from Earth at zero to Neptune at 100. Drag or use the left and right arrow keys to rotate Earth; use the flight stops to choose a close-up.</span></div>`;
+  root.innerHTML=`<div class="flight-scene" role="group" aria-label="Interactive 3D model flights. Earth is zero, Neptune is 100. Higher scores fly farther from Earth. Drag to turn Earth. Scroll to step between the overview and model close-ups. Select a rocket for its model card; use the card link for task results." tabindex="0"><canvas class="flight-canvas" aria-hidden="true"></canvas><svg class="flight-leaders" aria-hidden="true">${models.map(m=>`<line data-flight-leader="${h(m.id)}"/>`).join('')}</svg><div class="flight-labels">${models.map((m,i)=>`<button type="button" class="rocket-pin" data-flight-model="${h(m.id)}" data-board-model="${h(m.id)}" title="${h(m.name)} · ${(m.score*100).toFixed(1)}" aria-controls="flight-model-card" aria-expanded="false" aria-pressed="${m.id===selected}" aria-label="${h(m.name)}, rank ${m.rank}, score ${(m.score*100).toFixed(1)}. Show model overview" style="--flight-color:${m.color||colors[i%colors.length]}"><span class="rocket-pin-mark"><img src="${h(logoFor(m))}" alt="" width="20" height="20"><b>${(m.score*100).toFixed(1)}</b></span></button>`).join('')}</div><div class="flight-planet-labels" aria-hidden="true">${[...FlightScale.milestones,{name:'Halfway'}].map(p=>`<span data-flight-planet="${p.name}"><strong>${p.name==='Halfway'?'50 points':p.name}</strong>${p.name==='Earth'||p.name==='Neptune'?`<b>${p.score}</b>`:''}</span>`).join('')}</div><div class="flight-scene-caption" aria-hidden="true"><strong>Beyond Earth.</strong></div><div class="flight-scale-key"><span>EARTH <b>0</b></span><span>NEPTUNE <b>100</b></span></div><div class="flight-stop-rail" role="group" aria-label="Flight stops"><button type="button" data-flight-stop="" class="flight-overall-stop" aria-label="Overall overview" aria-pressed="true"><span aria-hidden="true">◎</span></button>${models.map((m,i)=>`<button type="button" data-flight-stop="${h(m.id)}" aria-label="Rank ${m.rank??i+1}: ${h(m.name)} close-up" aria-pressed="false"><img src="${h(logoFor(m))}" alt="" width="17" height="17"></button>`).join('')}</div><div class="flight-closeup-caption" hidden></div><section id="flight-model-card" class="flight-model-card" hidden aria-label="Model overview"></section><span class="sr-only" data-flight-status role="status" aria-live="polite"></span><span class="sr-only">All orbital rings share Earth’s center. Orbital spacing and planet sizes are illustrative. The score scale is linear from Earth at zero to Neptune at 100. Drag or use the left and right arrow keys to rotate Earth; use the flight stops to choose a close-up.</span></div>`;
   const host=root.querySelector('.flight-scene'),canvas=root.querySelector('canvas'),buttons=[...root.querySelectorAll('[data-flight-model]')];
   const baseYaw=2.68,orbit={x:0,y:0},view={x:0,y:0};
   const planetLabels=[...root.querySelectorAll('[data-flight-planet]')];
@@ -87,16 +87,12 @@ window.RocketLeaderboard=(()=>{
   }
   function closeCard(){cardModel='';const card=root.querySelector('.flight-model-card');if(card)card.hidden=true;buttons.forEach(b=>b.setAttribute('aria-expanded','false'));}
   function focusModel(id='',notify=true){
-   focused=models.some(m=>m.id===id)?id:'';if(focused)selected=focused;
+   focused=models.some(m=>m.id===id)?id:'';if(focused){selected=focused;intro=1;}
    if(cardModel&&cardModel!==focused)closeCard();
    host.classList.toggle('is-focused',Boolean(focused));
    root.querySelectorAll('[data-flight-stop]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.flightStop===focused)));
    const caption=root.querySelector('.flight-closeup-caption'),model=models.find(m=>m.id===focused);
    if(caption){caption.hidden=!model;caption.innerHTML=model?`<span>#${model.rank??'—'} · ${h(FlightSites.forModel(model).company)}</span><strong>${h(model.name)}</strong>`:'';}
-   if(model){
-    const yaw=-Math.PI/2-FlightSites.forModel(model).lon*Math.PI/180;
-    orbit.x+=Math.atan2(Math.sin(yaw-baseYaw-orbit.x),Math.cos(yaw-baseYaw-orbit.x));
-   }
    const status=root.querySelector('[data-flight-status]');if(status)status.textContent=model?`${model.name}, Overall score ${(model.score*100).toFixed(1)}, launch city ${FlightSites.forModel(model).city}`:'Overall overview';
    syncLabels();if(notify)onFocus?.(focused);wake();
   }
@@ -143,7 +139,10 @@ window.RocketLeaderboard=(()=>{
    const g=nctx.createRadialGradient(x,y,0,x,y,r),rgb=['64,103,185','133,75,154','62,137,166','202,125,101'][i%4];
    g.addColorStop(0,`rgba(${rgb},.16)`);g.addColorStop(.45,`rgba(${rgb},.055)`);g.addColorStop(1,`rgba(${rgb},0)`);nctx.fillStyle=g;nctx.fillRect(x-r,y-r,r*2,r*2);
   }
-  const nebula=mesh(new T.PlaneGeometry(270,150),own(new T.MeshBasicMaterial({map:texture(nc),transparent:true,depthWrite:false,opacity:.9})));nebula.position.set(0,25,-145);
+  // Feather every edge so the backdrop stays seamless from close-up camera angles.
+  nctx.save();nctx.globalCompositeOperation='destination-in';nctx.translate(nw/2,nh/2);nctx.scale(1,nh/nw);
+  const dustMask=nctx.createRadialGradient(0,0,0,0,0,nw*.5);dustMask.addColorStop(0,'#ffffff');dustMask.addColorStop(.62,'#ffffff');dustMask.addColorStop(1,'#ffffff00');nctx.fillStyle=dustMask;nctx.fillRect(-nw/2,-nw/2,nw,nw);nctx.restore();
+  const nebula=mesh(new T.PlaneGeometry(600,360),own(new T.MeshBasicMaterial({map:texture(nc),transparent:true,depthWrite:false,opacity:.9})));nebula.position.set(0,25,-145);
   const starPositions=[],starColors=[],stellarPalette=['#aacaff','#f1f5ff','#ffd6a6','#ccaeff'].map(c=>new T.Color(c));
   for(let i=0;i<(economical?2600:5200);i++){
    starPositions.push((random()-.5)*290,(random()-.25)*160,-65-random()*150);const c=stellarPalette[i%4];starColors.push(c.r,c.g,c.b);
@@ -164,7 +163,8 @@ window.RocketLeaderboard=(()=>{
   }
   points(galaxyPositions,galaxyColors,1.05,.82);
   // Real geographic surface: NASA Blue Marble. Only this group rotates.
-  const earthCenter=new T.Vector3(-28,-15,6),earthRadius=19,up=new T.Vector3(0,1,0);
+  const earthCenter=vec(FlightScale.center),earthRadius=FlightScale.earthRadius,up=new T.Vector3(0,1,0);
+  const orbitalSystem=new T.Group();orbitalSystem.name='Earth-centered orbits';orbitalSystem.position.copy(earthCenter);world.add(orbitalSystem);
   const earth=new T.Group(),earthSpin=new T.Group();earth.position.copy(earthCenter);earth.add(earthSpin);world.add(earth);earth.name='Earth';earthSpin.name='Earth rotation';
   const ground=mesh(new T.SphereGeometry(earthRadius,80,56),material('#247ab2',{roughness:.77,metalness:.05}),earthSpin);ground.userData.solidRadius=earthRadius;ground.name='Geographic Earth';
   const images=[];
@@ -189,12 +189,12 @@ window.RocketLeaderboard=(()=>{
   const clouds=mesh(new T.SphereGeometry(earthRadius+.22,64,40),material('#ffffff',{map:texture(cc),transparent:true,opacity:.7,depthWrite:false,roughness:1}),earthSpin);clouds.name='Cloud layer';
   const markers=new T.InstancedMesh(own(new T.SphereGeometry(.15,10,8)),material('#ffffff',{emissive:'#76d8ff',emissiveIntensity:1.4}),Math.max(models.length,1));instances.push(markers);earthSpin.add(markers);markers.name='Provider launch sites';
   const dummy=new T.Object3D();models.forEach((model,i)=>{dummy.position.copy(vec(FlightSites.normal(FlightSites.forModel(model)))).multiplyScalar(earthRadius+.28);dummy.updateMatrix();markers.setMatrixAt(i,dummy.matrix);markers.setColorAt(i,new T.Color(model.color||colors[i%colors.length]));});
-  // Brighter solar-orbit paths share the same linear score calibration as the rockets.
+  // Concentric Earth-centered score rings share the flight distance calibration.
   const planetLabel=name=>planetLabels.find(p=>p.dataset.flightPlanet===name);
   function addOrbit(score,color,opacity=.42,dashed=false){
-   const vertices=Array.from({length:145},(_,i)=>vec(FlightScale.orbitPoint(score,i/144*Math.PI*2)));
+   const vertices=Array.from({length:145},(_,i)=>vec(FlightScale.orbitPoint(score,i/144*Math.PI*2)).sub(vec(FlightScale.center)));
    const mat=own(dashed?new T.LineDashedMaterial({color,opacity,transparent:true,depthWrite:false,dashSize:.5,gapSize:.65}):new T.LineBasicMaterial({color,opacity,transparent:true,depthWrite:false}));
-   const line=new T.Line(own(new T.BufferGeometry().setFromPoints(vertices)),mat);if(dashed)line.computeLineDistances();line.userData.solarOrbit=true;world.add(line);
+   const line=new T.Line(own(new T.BufferGeometry().setFromPoints(vertices)),mat);if(dashed)line.computeLineDistances();line.userData.solarOrbit=true;orbitalSystem.add(line);
   }
   function planetTexture(kind,color){
    const [c,ctx]=canvas2d(256,128);ctx.fillStyle=color;ctx.fillRect(0,0,256,128);
@@ -206,14 +206,13 @@ window.RocketLeaderboard=(()=>{
   }
   FlightScale.milestones.forEach(p=>{
    if(p.name==='Earth'){addOrbit(0,'#d4e5ff',.4);planets.push({label:planetLabel('Earth'),position:earthCenter.clone().add(new T.Vector3(-1,9,20))});return;}
-   const position=vec(FlightScale.orbitPoint(p.score/100,p.angle*Math.PI/180)),body=mesh(new T.SphereGeometry(p.radius,32,22),material('#ffffff',{map:planetTexture(p.name,p.color)}));body.position.copy(position);body.rotation.z=.12;
+   const position=vec(FlightScale.orbitPoint(p.score/100,p.angle*Math.PI/180)),localPosition=position.clone().sub(vec(FlightScale.center)),body=mesh(new T.SphereGeometry(p.radius,32,22),material('#ffffff',{map:planetTexture(p.name,p.color)}),orbitalSystem);body.position.copy(localPosition);body.rotation.z=.12;body.name=p.name;
    addOrbit(p.score/100,'#d4e5ff',p.name==='Neptune'?.6:.4);
    if(p.name==='Saturn'){const ring=mesh(new T.RingGeometry(p.radius*1.35,p.radius*2.2,64),material('#cbb892',{side:T.DoubleSide,transparent:true,opacity:.75}),body);ring.rotation.set(-.8,.3,-.2);}
    if(p.name==='Neptune')glow('#598bff',5,body,.22);
-   planets.push({label:planetLabel(p.name),position,radius:p.radius,offset:[p.radius*8+9,-9]});
+   planets.push({label:planetLabel(p.name),position,localPosition,radius:p.radius,offset:[p.radius*8+9,-9]});
   });
-  addOrbit(.5,'#ffffff',.38,true);planets.push({label:planetLabel('Halfway'),position:vec(FlightScale.orbitPoint(.5,1.72)),offset:[0,-13]});
-  const sunBody=mesh(new T.SphereGeometry(1.1,24,16),own(new T.MeshBasicMaterial({color:'#ffe0a0'})));sunBody.position.copy(vec(FlightScale.center));glow('#ffcb76',6,sunBody,.48);
+  addOrbit(.5,'#ffffff',.38,true);planets.push({label:planetLabel('Halfway'),position:vec(FlightScale.orbitPoint(.5,1.72)),localPosition:vec(FlightScale.orbitPoint(.5,1.72)).sub(vec(FlightScale.center)),offset:[0,-13]});
   // Merge the static parts once and share their final buffers across all rockets.
   function merge(parts){
    const arrays={position:[],normal:[],uv:[]};
@@ -234,7 +233,7 @@ window.RocketLeaderboard=(()=>{
    item.control1.copy(item.start).addScaledVector(normal,14);
    FlightScale.point(item.score,item.lane,item.end);
    const angle=Math.atan2((item.end.y-FlightScale.center.y)/.87,item.end.x-FlightScale.center.x)+Math.sin(earthSpin.rotation.y-baseYaw)*.12+Math.sin(earthSpin.rotation.x)*.06;
-   FlightScale.orbitPoint(item.score,angle,item.end);
+   FlightScale.orbitPoint(item.score,angle,item.end,earthCenter);
    if(!item.score)item.end.copy(item.start);
    item.control2.copy(item.end).add(new T.Vector3(-6,-10,7));
    for(let j=0;j<=64;j++){
@@ -258,20 +257,14 @@ window.RocketLeaderboard=(()=>{
    const item={model,group,accent,decal,flame,lane,score,trail,halo,motes,particles:particlePositions,button:buttons[index],position:new T.Vector3(),start:new T.Vector3(),end:new T.Vector3(),control1:new T.Vector3(),control2:new T.Vector3(),sample:new T.Vector3(),normal:new T.Vector3()};
    item.curve=new T.CubicBezierCurve3(item.start,item.control1,item.control2,item.end);rockets.push(item);flightCurve(item);
   });
-  // A single reusable foreground rocket gives each stop a detailed view without another renderer.
-  const closeup=new T.Group();closeup.name='Rocket close-up';scene.add(closeup);closeup.visible=false;
-  mesh(bodyGeo,metal,closeup);mesh(darkGeo,dark,closeup);const closeAccent=mesh(accentGeo,material('#75c3ff',{metalness:.32,roughness:.3}),closeup);
-  const closeWindow=mesh(windowGeo,glass,closeup);closeWindow.position.set(0,.3,.235);closeWindow.scale.z=.4;
-  const closeLogo=mesh(new T.PlaneGeometry(.35,.35),own(new T.MeshBasicMaterial({transparent:true,depthWrite:false})),closeup);closeLogo.position.set(0,-.17,.26);
-  const closeFlame=mesh(flameGeo,flameMat,closeup);closeFlame.position.y=-1.18;glow('#95d5ff',2.4,closeFlame,.3).position.y=-.4;
-  let closeupAmount=0,closeupId='',lastEarthX=NaN,lastEarthY=NaN;
-  const aim=new T.Vector3(0,10,0),projected=new T.Vector3(),target=new T.Vector3(),scratch=new T.Vector3(),next=new T.Vector3(),previous=new T.Vector3(),safety=new T.Vector3();
+  let lastEarthX=NaN,lastEarthY=NaN,cameraReady=false;
+  const aim=new T.Vector3(0,10,0),projected=new T.Vector3(),target=new T.Vector3(),scratch=new T.Vector3(),next=new T.Vector3(),previous=new T.Vector3(),safety=new T.Vector3(),desiredAim=new T.Vector3(),cameraFront=new T.Vector3(),cameraRight=new T.Vector3();
   const zeroOffset=[0,0],labelSlots=rockets.map(item=>({label:item.button,leader:root.querySelector(`[data-flight-leader="${item.model.id}"]`),x:0,y:0,anchorX:0,anchorY:0,hidden:false}));
   const pointer={x:0,y:0},smooth={x:0,y:0};
   const ray=new T.Raycaster(),ndc=new T.Vector2(),hits=[];let drag=null,pickEvent=null;
   function hit(event){
    const bounds=host.getBoundingClientRect();ndc.set((event.clientX-bounds.left)/bounds.width*2-1,-(event.clientY-bounds.top)/bounds.height*2+1);ray.setFromCamera(ndc,camera);hits.length=0;
-   return ray.intersectObjects(closeup.visible?[...pickables,...closeup.children.filter(o=>o.isMesh)]:pickables,false,hits)[0]?.object.userData.modelId||'';
+   return ray.intersectObjects(pickables,false,hits)[0]?.object.userData.modelId||'';
   }
   host.addEventListener('pointermove',event=>{
    if(event.pointerType==='touch'&&!drag)return;
@@ -296,7 +289,7 @@ window.RocketLeaderboard=(()=>{
    // Hide labels behind the planet as well as behind the camera.
    scratch.copy(point).sub(camera.position);safety.copy(earthCenter).sub(camera.position);
    const along=safety.dot(scratch)/scratch.lengthSq(),blocked=along>0&&along<1&&safety.addScaledVector(scratch,-along).lengthSq()<earthRadius*earthRadius;
-   const hidden=blocked||projected.z>1||projected.z< -1;
+   const hidden=blocked||projected.z>1||projected.z< -1||Math.abs(projected.x)>1.12||Math.abs(projected.y)>1.12;
    const rawX=(projected.x+1)*width/2+offset[0],x=slot?rawX:Math.max(8,Math.min(width-100,rawX)),y=(1-projected.y)*height/2+offset[1];
    if(slot){slot.anchorX=(projected.x+1)*width/2;slot.anchorY=(1-projected.y)*height/2;slot.hidden=hidden;}
    else{label.style.visibility=hidden?'hidden':'';label.style.left=`${x}px`;label.style.top=`${y}px`;}
@@ -306,9 +299,7 @@ window.RocketLeaderboard=(()=>{
    const quiet=reduced.matches,step=quiet?1:1-Math.exp(-delta*7);
    smooth.x+=(pointer.x-smooth.x)*step;smooth.y+=(pointer.y-smooth.y)*step;view.x+=(orbit.x-view.x)*step;view.y+=(orbit.y-view.y)*step;
    const narrow=width<600,distance=narrow?Math.max(104,82/camera.aspect):96;
-   // The camera, solar system and star field stay fixed while Earth turns.
-   camera.position.set(0,10,distance);aim.x=narrow?-3:0;camera.lookAt(aim);camera.updateMatrixWorld();
-   const earthY=narrow?-35:-15;if(earthCenter.y!==earthY){earthCenter.y=earthY;earth.position.copy(earthCenter);lastEarthX=NaN;}
+   const earthY=narrow?-35:FlightScale.center.y;if(earthCenter.y!==earthY){earthCenter.y=earthY;earth.position.copy(earthCenter);orbitalSystem.position.copy(earthCenter);lastEarthX=NaN;}
    earthSpin.rotation.set(view.y+smooth.y*.08,baseYaw+view.x+smooth.x*.12,0);
    if(Math.abs(earthSpin.rotation.x-lastEarthX)+Math.abs(earthSpin.rotation.y-lastEarthY)>0.00005||Number.isNaN(lastEarthX)){
     rockets.forEach(flightCurve);lastEarthX=earthSpin.rotation.x;lastEarthY=earthSpin.rotation.y;
@@ -317,28 +308,36 @@ window.RocketLeaderboard=(()=>{
    rockets.forEach((item,index)=>{
     const t=item.score?eased:0;item.curve.getPoint(t,item.position);item.group.position.copy(item.position);
     item.curve.getPoint(Math.min(1,t+.001),next);item.curve.getPoint(Math.max(0,t-.001),previous);item.group.quaternion.setFromUnitVectors(up,next.sub(previous).normalize());
-    const active=item.model.id===(hovered||focused),scale=(active?1.65:1.35)*(item.model.rank===1?1.06:1);item.group.scale.setScalar(scale);
+    const active=item.model.id===(hovered||focused);item.group.scale.setScalar(1.35*(item.model.rank===1?1.06:1));
     item.trail.visible=item.halo.visible=item.score>0;item.flame.visible=item.score>0;item.flame.scale.y=quiet?1:1+Math.sin(time*14+index)*.1;
     item.trail.geometry.setDrawRange(0,Math.max(2,Math.floor(65*eased)));item.halo.geometry.setDrawRange(0,Math.max(2,Math.floor(65*eased)));
     item.trail.material.opacity=hovered&&!active?.15:active?.86:.43;item.halo.material.opacity=active?.11:.035;
     for(let j=0;j<12;j++){const q=quiet?j/12:((time*.14+j/12+index*.09)%1);item.curve.getPoint(q*eased,scratch);item.particles[j*3]=scratch.x;item.particles[j*3+1]=scratch.y;item.particles[j*3+2]=scratch.z;}
     item.motes.geometry.attributes.position.needsUpdate=true;item.motes.visible=item.score>0;
+   });
+   // Move the eye to the actual rocket. Its geometry, world position and size are unchanged.
+   target.set(0,10,distance);desiredAim.set(narrow?-3:0,10,0);
+   const focusedItem=rockets.find(item=>item.model.id===focused);
+   if(focusedItem){
+    cameraFront.set(0,0,1).applyQuaternion(focusedItem.group.quaternion).normalize();
+    cameraRight.crossVectors(up,cameraFront).normalize();
+    const nearDistance=narrow?11:10;
+    target.copy(focusedItem.position).addScaledVector(cameraFront,nearDistance);
+    desiredAim.copy(focusedItem.position).addScaledVector(cameraRight,narrow?-.7:-1.8);
+   }
+   safety.copy(target).sub(earthCenter);if(safety.length()<earthRadius+3)target.copy(earthCenter).add(safety.setLength(earthRadius+3));
+   const cameraStep=quiet||!cameraReady?1:1-Math.exp(-delta*4.5);
+   camera.position.lerp(target,cameraStep);aim.lerp(desiredAim,cameraStep);
+   safety.copy(camera.position).sub(earthCenter);if(safety.length()<earthRadius+3)camera.position.copy(earthCenter).add(safety.setLength(earthRadius+3));
+   camera.lookAt(aim);camera.updateMatrixWorld();cameraReady=true;
+   rockets.forEach((item,index)=>{
     positionLabel(item.button,item.position,zeroOffset,labelSlots[index]);
     labelSlots[index].hidden ||= Boolean(focused&&item.model.id!==focused);item.button.classList.toggle('is-selected',item.model.id===selected);
    });
-   if(quiet||closeupAmount<.035)closeupId=focused;
-   closeupAmount+=((focused&&closeupId===focused?1:0)-closeupAmount)*step;
-   closeup.visible=closeupAmount>.005;
-   const focusedItem=rockets.find(item=>item.model.id===closeupId);
-   if(focusedItem){
-    const model=focusedItem.model;closeFlame.visible=focusedItem.score>0;closeAccent.material.color.set(model.color||'#75c3ff');closeLogo.material.map=focusedItem.decal.material.map;closeLogo.material.needsUpdate=closeLogo.material.map!==closeLogo.userData.map;closeLogo.userData.map=closeLogo.material.map;closeLogo.visible=focusedItem.decal.visible;
-    closeup.userData.modelId=model.id;
-    closeup.traverse(o=>{if(o.isMesh)o.userData.modelId=model.id;});
-   }
-   closeup.scale.setScalar((narrow?3.8:4.6)*closeupAmount);projected.set(narrow?.16:.27,.12,.5).unproject(camera);target.copy(projected).sub(camera.position).normalize();closeup.position.copy(camera.position).addScaledVector(target,38/Math.abs(target.z));closeup.rotation.set(-.08,0,-.28+(quiet?0:Math.sin(time*.4)*.025));
    const obstacles=labelSlots.filter(slot=>!slot.hidden).map(slot=>({x:slot.anchorX,y:slot.anchorY,halfWidth:17,halfHeight:22}));
    obstacles.push({x:130,y:43,halfWidth:125,halfHeight:30});
    planets.forEach(p=>{
+    if(p.localPosition)p.position.copy(p.localPosition).add(earthCenter);
     if(p.label?.dataset.flightPlanet==='Earth')p.position.copy(earthCenter).add({x:-1,y:9,z:20});
     positionLabel(p.label,p.position,p.offset);
     if(!p.radius)return;

@@ -7,7 +7,7 @@ const Three=require('../assets/vendor/three-0.160.1.min.js');
 
 // Run the real mount, input handlers and frame loop with actual Three.js geometry.
 // Only browser surfaces and the GPU renderer are replaced for deterministic checks.
-function harness({width=850,reduced=false,webgl=true}={}){
+function harness({width=850,reduced=false,webgl=true,models=[{id:'a',name:'Model A',rank:1,score:.67,logo:'a.svg'}]}={}){
  const frames=new Map(),renderers=[],intersections=[],listeners=new Map();let next=0,now=0,draws=0;
  class Surface{
   constructor(data={}){this.dataset=data;this.style={setProperty(){}};this.classList={add(){},remove(){},toggle(){}};this.handlers=new Map();}
@@ -17,7 +17,7 @@ function harness({width=850,reduced=false,webgl=true}={}){
   getBoundingClientRect(){return {left:0,top:0,width,height:700};}
   fire(type,event={}){this.handlers.get(type)?.({target:this,preventDefault(){},pointerType:'mouse',pointerId:1,button:0,...event});}
  }
- const host=new Surface(),canvas=new Surface(),buttons=[new Surface({flightModel:'a'})];
+ const host=new Surface(),canvas=new Surface(),buttons=models.map(m=>new Surface({flightModel:m.id}));
  const labels=['Mercury','Venus','Earth','Mars','Jupiter','Saturn','Uranus','Neptune','Halfway'].map(name=>new Surface({flightPlanet:name}));
  const root={innerHTML:'',querySelector:s=>s==='canvas'?canvas:host,querySelectorAll:s=>s==='[data-flight-model]'?buttons:labels};
  const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key]:()=>{}});
@@ -34,7 +34,7 @@ function harness({width=850,reduced=false,webgl=true}={}){
   performance:{now:()=>now},requestAnimationFrame:fn=>{frames.set(++next,fn);return next;},cancelAnimationFrame:id=>frames.delete(id)};
  context.window.THREE=context.THREE;
  vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(__dirname,'../rocket-leaderboard.js'),'utf8'),context);context.FlightScale=context.window.FlightScale;context.FlightSites=context.window.FlightSites;
- const component=context.window.RocketLeaderboard.mount(root,{models:[{id:'a',name:'Model A',rank:1,score:.67,logo:'a.svg'}]});
+ const component=context.window.RocketLeaderboard.mount(root,{models});
  function tick(count=1){for(let i=0;i<count;i++){now+=1000/60;const work=[...frames.values()];frames.clear();work.forEach(fn=>fn(now));}}
  function visible(value){intersections[0]?.fn([{isIntersecting:value}]);}
  return {root,host,canvas,component,renderers,frames,context,tick,visible,draws:()=>draws,tabHidden(value){document.hidden=value;listeners.get('visibilitychange')?.();}};
@@ -124,7 +124,7 @@ test('bounded camera clears the planet at every drag extreme and on a narrow vie
 });
 
 test('the midpoint and Neptune calibrate every curved flight lane on the same orbital scale',()=>{
- const h=harness({reduced:true}),scale=h.context.FlightScale,radius=p=>Math.hypot(p.x+25,p.y,p.z-10);
+ const h=harness({reduced:true}),scale=h.context.FlightScale,radius=p=>Math.hypot(p.x-scale.center.x,p.y-scale.center.y,p.z-scale.center.z);
  const earth=radius(scale.orbitPoint(0,1)),neptune=radius(scale.orbitPoint(1,1));
  for(const lane of [-.78,0,.78])for(const score of [0,.2,.5,.8,1]){
   assert(Math.abs((radius(scale.point(score,lane))-earth)/(neptune-earth)-score)<1e-10,'rocket must use the same Earth–Neptune scale as the reference orbits');
@@ -137,7 +137,7 @@ test('separated score lanes converge while their calibrated orbital distance inc
  for(const lane of [-.78,0,.78]){
   const start=scale.point(0,lane);
   let last=start;
-  for(let t=.05;t<=.75;t+=.05){const point=scale.point(t,lane);assert(Math.hypot(point.x+25,point.y,point.z-10)>Math.hypot(last.x+25,last.y,last.z-10),'higher scores always advance on the orbital distance scale');last=point;}
+  for(let t=.05;t<=.75;t+=.05){const point=scale.point(t,lane);assert(Math.hypot(point.x-scale.center.x,point.y-scale.center.y,point.z-scale.center.z)>Math.hypot(last.x-scale.center.x,last.y-scale.center.y,last.z-scale.center.z),'higher scores always advance on the orbital distance scale');last=point;}
  }
  const spread=t=>{const a=scale.point(t,-.78),b=scale.point(t,.78),aa=scale.point(0,-.78),bb=scale.point(0,.78);return Math.abs(Math.atan2(a.y-aa.y,a.x-aa.x)-Math.atan2(b.y-bb.y,b.x-bb.x));};
  assert(spread(.8)<spread(.2),'direction differences must converge as flights advance');
@@ -184,8 +184,8 @@ test('dragging turns Earth and its geographic launch paths without moving the ca
 
 test('the eight planet orbits are evenly spaced and city coordinates retain their geographic hemisphere',()=>{
  const h=harness({reduced:true}),scale=h.context.FlightScale,sites=h.context.FlightSites;
- const radii=Array.from(scale.milestones,p=>{const v=scale.orbitPoint(p.score/100,0);return v.x-scale.center.x;});
- assert.equal(radii.length,8);for(let i=1;i<radii.length;i++)assert.equal(radii[i]-radii[i-1],8);
+ const radii=Array.from(scale.milestones,p=>{const v=scale.orbitPoint(p.score/100,0);return v.x-scale.center.x;}).sort((a,b)=>a-b);
+ assert.equal(radii.length,8);for(let i=1;i<radii.length;i++)assert(Math.abs(radii[i]-radii[i-1]-8)<1e-10);
  for(const [brand,city,lat,lon]of [['glm','Beijing',39.9,116.4],['openai','San Francisco',37.8,-122.4],['deepseek','Hangzhou',30.3,120.2]]){
   const site=sites.forModel({brand}),n=sites.normal(site);assert.equal(site.city,city);
   assert(Math.abs(Math.asin(n.y)*180/Math.PI-lat)<.1);assert(Math.abs(Math.atan2(-n.z,n.x)*180/Math.PI-lon)<.1);
@@ -193,8 +193,55 @@ test('the eight planet orbits are evenly spaced and city coordinates retain thei
  h.component.destroy();
 });
 
-test('model close-ups reuse one renderer and keep the globe in its fixed corner',()=>{
- const h=harness();h.visible(true);h.tick(150);const renderer=h.renderers[0],earth=renderer.scene.getObjectByName('Earth'),position=earth.position.clone(),camera=renderer.camera.matrixWorld.clone();
- h.component.focusModel('a');h.tick(150);assert(renderer.scene.getObjectByName('Rocket close-up').visible);assert(earth.position.equals(position));assert(renderer.camera.matrixWorld.equals(camera));
- h.component.focusModel('');h.tick(150);assert(!renderer.scene.getObjectByName('Rocket close-up').visible);assert.equal(h.renderers.length,1);h.component.destroy();
+test('close-ups advance the camera to the original rocket without changing its size or creating a duplicate',()=>{
+ const h=harness();h.visible(true);h.tick(150);const renderer=h.renderers[0],earth=renderer.scene.getObjectByName('Earth'),rocket=renderer.scene.getObjectByName('Rocket a');
+ const position=rocket.position.clone(),size=rocket.scale.clone(),earthPosition=earth.position.clone(),camera=renderer.camera.position.clone(),initialDistance=camera.distanceTo(position);
+ const geometryCount=()=>{const geometries=new Set();renderer.scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);});return geometries.size;},before=geometryCount();
+ h.component.focusModel('a');h.tick(15);
+ assert(renderer.camera.position.distanceTo(position)<initialDistance,'the eye starts moving toward the actual rocket');
+ assert(renderer.camera.position.distanceTo(position)>11,'normal motion retains a continuous approach');
+ h.tick(135);
+ assert(renderer.camera.position.distanceTo(position)<11);assert(rocket.position.distanceTo(position)<1e-7);assert(rocket.scale.equals(size));
+ assert(earth.position.equals(earthPosition));assert.equal(geometryCount(),before);assert.equal(renderer.scene.getObjectByName('Rocket close-up'),undefined);
+ h.component.focusModel('');h.tick(180);assert(renderer.camera.position.distanceTo(camera)<.01);assert.equal(h.renderers.length,1);h.component.destroy();
+});
+
+test('every orbital ring is centered on the real Earth on desktop and narrow layouts',()=>{
+ for(const width of [360,850]){
+  const h=harness({width,reduced:true});h.visible(true);h.tick(1);const scene=h.renderers[0].scene,earth=scene.getObjectByName('Earth').getWorldPosition(new Three.Vector3());
+  const rings=[];scene.traverse(o=>{if(o.userData.solarOrbit)rings.push(o);});
+  assert.equal(rings.length,9);
+  for(const ring of rings){
+   const p=ring.geometry.attributes.position,a=new Three.Vector3().fromBufferAttribute(p,0).applyMatrix4(ring.matrixWorld),b=new Three.Vector3().fromBufferAttribute(p,72).applyMatrix4(ring.matrixWorld);
+   assert(a.add(b).multiplyScalar(.5).distanceTo(earth)<1e-5,'opposite orbit points must share the globe’s center');
+  }
+  const scale=h.context.FlightScale,neptune=scene.getObjectByName('Neptune').getWorldPosition(new Three.Vector3());
+  assert(Math.abs(neptune.distanceTo(earth)-75)<1e-5);assert.doesNotMatch(h.root.innerHTML,/Moon/);h.component.destroy();
+ }
+});
+
+test('reduced motion goes directly to the actual rocket and close-up camera always clears Earth',()=>{
+ for(const width of [360,850]){
+  const h=harness({width,reduced:true});h.visible(true);h.tick(1);h.component.focusModel('a');h.tick(1);
+  const {camera,scene}=h.renderers[0],rocket=scene.getObjectByName('Rocket a'),earth=scene.getObjectByName('Earth').getWorldPosition(new Three.Vector3());
+  assert(camera.position.distanceTo(rocket.position)<11.1);
+  assert(camera.position.distanceTo(earth)>19+camera.near*2);
+  const settled=h.draws();h.tick(120);assert.equal(h.draws(),settled);h.component.destroy();
+ }
+});
+
+test('switching among rocket close-ups keeps every camera transition outside the planet',()=>{
+ const models=[['openai',.88],['claude',.74],['gemini',.63],['grok',.49],['deepseek',.38],['glm',.29],['kimi',.21],['minimax',.13]].map(([brand,score],i)=>({id:brand,brand,name:brand,score,rank:i+1,logo:brand+'.svg'}));
+ for(const width of [360,850]){
+  const h=harness({width,models});h.visible(true);h.tick(150);const {scene,camera}=h.renderers[0],earth=scene.getObjectByName('Earth').getWorldPosition(new Three.Vector3());
+  for(const model of models){
+   const rocket=scene.getObjectByName('Rocket '+model.id),scale=rocket.scale.clone();h.component.focusModel(model.id);
+   for(let i=0;i<90;i++){
+    h.tick(1);assert(camera.position.distanceTo(earth)>19+camera.near*2);
+    assert(rocket.scale.equals(scale),'selection cannot resize a rocket');
+   }
+   assert(camera.position.distanceTo(rocket.position)<12,'the selected original rocket is within close-up range');
+  }
+  h.component.destroy();
+ }
 });
