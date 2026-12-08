@@ -185,11 +185,16 @@ window.RocketLeaderboard=(()=>{
   })),earth);
   const [cc,cctx]=canvas2d(1024,512);
   for(let i=0;i<190;i++){
-   const x=random()*1024,y=55+random()*400,r=5+random()*21,g=cctx.createRadialGradient(x,y,0,x,y,r);
-   g.addColorStop(0,'#ffffffc0');g.addColorStop(.42,'#ffffff6a');g.addColorStop(1,'#ffffff00');cctx.fillStyle=g;
-   cctx.save();cctx.translate(x,y);cctx.scale(1.45,.8);cctx.translate(-x,-y);cctx.fillRect(x-r,y-r,r*2,r*2);cctx.restore();
+   const x=random()*cc.width,y=55+random()*400,r=5+random()*21;
+   // Wrap each cloud across the longitude seam, preserving the same shape and opacity.
+   for(const offset of [-cc.width,0,cc.width]){
+    const cx=x+offset,g=cctx.createRadialGradient(cx,y,0,cx,y,r);
+    g.addColorStop(0,'#ffffffc0');g.addColorStop(.42,'#ffffff6a');g.addColorStop(1,'#ffffff00');cctx.fillStyle=g;
+    cctx.save();cctx.translate(cx,y);cctx.scale(1.45,.8);cctx.translate(-cx,-y);cctx.fillRect(cx-r,y-r,r*2,r*2);cctx.restore();
+   }
   }
-  const clouds=mesh(new T.SphereGeometry(earthRadius+.22,64,40),material('#ffffff',{map:texture(cc),transparent:true,opacity:.7,depthWrite:false,roughness:1}),earthSpin);clouds.name='Cloud layer';
+  const cloudMap=texture(cc);cloudMap.wrapS=T.RepeatWrapping;
+  const clouds=mesh(new T.SphereGeometry(earthRadius+.22,64,40),material('#ffffff',{map:cloudMap,transparent:true,opacity:.7,depthWrite:false,roughness:1}),earthSpin);clouds.name='Cloud layer';
   const markers=new T.InstancedMesh(own(new T.SphereGeometry(.15,10,8)),material('#ffffff',{emissive:'#76d8ff',emissiveIntensity:1.4}),Math.max(models.length,1));instances.push(markers);earthSpin.add(markers);markers.name='Provider launch sites';
   const dummy=new T.Object3D();models.forEach((model,i)=>{dummy.position.copy(vec(FlightSites.normal(FlightSites.forModel(model)))).multiplyScalar(earthRadius+.28);dummy.updateMatrix();markers.setMatrixAt(i,dummy.matrix);markers.setColorAt(i,new T.Color(model.color||colors[i%colors.length]));});
   const cityPins=cities.map(site=>({site,label:cityLabels.find(label=>label.dataset.flightCity===site.city),leader:root.querySelector(`[data-city-leader="${site.city}"]`),local:vec(FlightSites.normal(site)).multiplyScalar(earthRadius+.28),point:new T.Vector3()}));
