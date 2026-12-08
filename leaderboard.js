@@ -9,10 +9,12 @@ window.Leaderboard = (() => {
  const scoreCell=value=>`<span class="table-score"><strong>${points(value)}</strong>${bar(value)}</span>`;
  const identity=model=>`${Results.logo(model)}<span class="overall-identity"><strong>${h(model.name)}</strong><span>${h(model.agent)}</span></span>`;
 
+ const flightColors=['#0080f7','#d97757','#4285f4','#8993a3','#4d6bfe','#454950','#252d3d','#f23d79'];
  // Temporary display positions only; never write these values to the evaluation report.
  function sceneStandings(models,preview=false){
   const scores=[.88,.74,.63,.49,.38,.29,.21,.13];
-  return preview?roster.map((model,index)=>({...model,color:colorFor(model),score:scores[index],complete:true,rank:index+1})):models.filter(model=>model.rank!=null);
+  const sceneModels=preview?roster.map((model,index)=>({...model,score:scores[index],complete:true,rank:index+1})):models.filter(model=>model.rank!=null);
+  return sceneModels.map(model=>{const index=roster.findIndex(item=>item.id===model.id);return {...model,color:index<0?colorFor(model):flightColors[index]};});
  }
 
  function rankModels(models){
