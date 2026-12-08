@@ -245,3 +245,15 @@ test('switching among rocket close-ups keeps every camera transition outside the
   h.component.destroy();
  }
 });
+
+
+test('pointer hover and exit never rotate the globe; release holds the exact dragged angle',()=>{
+ const h=harness();h.visible(true);h.tick(180);const {scene,camera}=h.renderers[0],earth=scene.getObjectByName('Earth rotation'),rocket=scene.getObjectByName('Rocket a');
+ const initial={earth:earth.quaternion.clone(),rocket:rocket.position.clone(),camera:camera.matrixWorld.clone()};
+ for(const [x,y]of [[10,10],[800,650],[400,100]]){h.host.fire('pointermove',{target:h.canvas,clientX:x,clientY:y});h.tick(30);assert(earth.quaternion.equals(initial.earth));assert(rocket.position.equals(initial.rocket));assert(camera.matrixWorld.equals(initial.camera));}
+ h.host.fire('pointerleave');h.tick(30);assert(earth.quaternion.equals(initial.earth));
+ h.canvas.fire('pointerdown',{clientX:300,clientY:400});h.host.fire('pointermove',{target:h.canvas,clientX:450,clientY:340});h.tick(1);
+ assert(!earth.quaternion.equals(initial.earth));const released=earth.quaternion.clone(),position=rocket.position.clone();h.canvas.fire('pointerup',{clientX:450,clientY:340});
+ h.host.fire('pointermove',{target:h.canvas,clientX:780,clientY:600});h.host.fire('pointerleave');h.tick(180);
+ assert(earth.quaternion.equals(released),'no follow-through or hover reset after releasing the drag');assert(rocket.position.equals(position));h.component.destroy();
+});
