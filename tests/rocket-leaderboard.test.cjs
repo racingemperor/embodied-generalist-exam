@@ -18,7 +18,7 @@ function harness({width=850,reduced=false,webgl=true}={}){
   fire(type,event={}){this.handlers.get(type)?.({target:this,preventDefault(){},pointerType:'mouse',pointerId:1,button:0,...event});}
  }
  const host=new Surface(),canvas=new Surface(),buttons=[new Surface({flightModel:'a'})];
- const labels=['Earth','Mars','Jupiter','Saturn','Uranus','Neptune','Halfway'].map(name=>new Surface({flightPlanet:name}));
+ const labels=['Mercury','Venus','Earth','Mars','Jupiter','Saturn','Uranus','Neptune','Halfway'].map(name=>new Surface({flightPlanet:name}));
  const root={innerHTML:'',querySelector:s=>s==='canvas'?canvas:host,querySelectorAll:s=>s==='[data-flight-model]'?buttons:labels};
  const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key]:()=>{}});
  const document={hidden:false,createElement:()=>({getContext:()=>ctx}),addEventListener:(name,fn)=>listeners.set(name,fn)};
@@ -33,7 +33,7 @@ function harness({width=850,reduced=false,webgl=true}={}){
   IntersectionObserver:class{constructor(fn){this.fn=fn;intersections.push(this);}observe(){}disconnect(){this.disconnected=true;}},
   performance:{now:()=>now},requestAnimationFrame:fn=>{frames.set(++next,fn);return next;},cancelAnimationFrame:id=>frames.delete(id)};
  context.window.THREE=context.THREE;
- vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(__dirname,'../rocket-leaderboard.js'),'utf8'),context);context.FlightScale=context.window.FlightScale;
+ vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(__dirname,'../rocket-leaderboard.js'),'utf8'),context);context.FlightScale=context.window.FlightScale;context.FlightSites=context.window.FlightSites;
  const component=context.window.RocketLeaderboard.mount(root,{models:[{id:'a',name:'Model A',rank:1,score:.67,logo:'a.svg'}]});
  function tick(count=1){for(let i=0;i<count;i++){now+=1000/60;const work=[...frames.values()];frames.clear();work.forEach(fn=>fn(now));}}
  function visible(value){intersections[0]?.fn([{isIntersecting:value}]);}
@@ -44,8 +44,8 @@ test('planet orbits remain visible while the Moon and its satellite orbit are re
  const h=harness({reduced:true});h.visible(true);h.tick(1);
  const orbits=[];h.renderers[0].scene.traverse(o=>{if(o.isLine)orbits.push(o);});
  const solar=orbits.filter(o=>o.userData.solarOrbit);
- assert.equal(solar.length,6);
- assert.ok(solar.every(o=>o.material.opacity>=.4));
+ assert.equal(solar.length,9);
+ assert.ok(solar.filter(o=>!o.material.isLineDashedMaterial).every(o=>o.material.opacity>=.4));
  assert.equal(orbits.filter(o=>o.material.isLineDashedMaterial).length,1,'only the halfway score guide remains dashed');
  assert.doesNotMatch(h.root.innerHTML,/Moon|Earth orbit|rocket-pin-name/);
  assert.match(h.root.innerHTML,/title="Model A/);
@@ -75,7 +75,7 @@ test('upward drag keeps the camera and its near plane outside the ground',()=>{
  const {camera,scene}=h.renderers[0],ray=new Three.Raycaster(camera.position,new Three.Vector3(0,-1,0));
  let solid;scene.traverse(o=>{if(o.userData.solidRadius)solid=o;});
  if(solid){
-  assert(camera.position.distanceTo(solid.position)>solid.userData.solidRadius+camera.near*2,'camera and near clipping plane must remain outside the planet');
+  assert(camera.position.distanceTo(solid.getWorldPosition(new Three.Vector3()))>solid.userData.solidRadius+camera.near*2,'camera and near clipping plane must remain outside the planet');
   h.component.destroy();return;
  }
  const terrain=[];scene.traverse(o=>{if(o.isMesh&&o.geometry?.attributes.position.count>10000)terrain.push(o);});
@@ -116,7 +116,7 @@ test('bounded camera clears the planet at every drag extreme and on a narrow vie
    const {scene,camera}=h.renderers[0];let solid;scene.traverse(o=>{if(o.userData.solidRadius)solid=o;});
    for(const nx of [-1,1])for(const ny of [-1,1]){
     const nearCorner=new Three.Vector3(nx,ny,-1).unproject(camera);
-    assert(nearCorner.distanceTo(solid.position)>solid.userData.solidRadius,'entire near plane must remain outside land');
+    assert(nearCorner.distanceTo(solid.getWorldPosition(new Three.Vector3()))>solid.userData.solidRadius,'entire near plane must remain outside land');
    }
   }
   h.component.destroy();
@@ -124,7 +124,7 @@ test('bounded camera clears the planet at every drag extreme and on a narrow vie
 });
 
 test('the midpoint and Neptune calibrate every curved flight lane on the same orbital scale',()=>{
- const h=harness({reduced:true}),scale=h.context.FlightScale,radius=p=>Math.hypot(p.x+25,p.y+12,p.z-10);
+ const h=harness({reduced:true}),scale=h.context.FlightScale,radius=p=>Math.hypot(p.x+25,p.y,p.z-10);
  const earth=radius(scale.orbitPoint(0,1)),neptune=radius(scale.orbitPoint(1,1));
  for(const lane of [-.78,0,.78])for(const score of [0,.2,.5,.8,1]){
   assert(Math.abs((radius(scale.point(score,lane))-earth)/(neptune-earth)-score)<1e-10,'rocket must use the same Earth–Neptune scale as the reference orbits');
@@ -132,12 +132,12 @@ test('the midpoint and Neptune calibrate every curved flight lane on the same or
  assert(Math.abs((radius(scale.orbitPoint(.5,1))-earth)/(neptune-earth)-.5)<1e-10);h.component.destroy();
 });
 
-test('separated launch lanes curve inward and remain outbound',()=>{
+test('separated score lanes converge while their calibrated orbital distance increases',()=>{
  const h=harness({reduced:true}),scale=h.context.FlightScale;
  for(const lane of [-.78,0,.78]){
   const start=scale.point(0,lane);
   let last=start;
-  for(let t=.05;t<=.75;t+=.05){const point=scale.point(t,lane);assert(point.x>last.x&&point.y>last.y,'measured flights share an outward heading');last=point;}
+  for(let t=.05;t<=.75;t+=.05){const point=scale.point(t,lane);assert(Math.hypot(point.x+25,point.y,point.z-10)>Math.hypot(last.x+25,last.y,last.z-10),'higher scores always advance on the orbital distance scale');last=point;}
  }
  const spread=t=>{const a=scale.point(t,-.78),b=scale.point(t,.78),aa=scale.point(0,-.78),bb=scale.point(0,.78);return Math.abs(Math.atan2(a.y-aa.y,a.x-aa.x)-Math.atan2(b.y-bb.y,b.x-bb.x));};
  assert(spread(.8)<spread(.2),'direction differences must converge as flights advance');
@@ -162,7 +162,39 @@ test('filtering updates trajectories without creating another renderer or retain
   assert(h.component.updateModels([{id:'a',name:'Model A',rank:1,score:.3+i*.03,logo:'a.svg'}]));h.tick(2);
   assert.equal(h.renderers.length,1);assert.equal(geometries().size,initial.size);
  }
- assert.equal(disposed,2,'the replaced trail and glow buffers are released');
+ assert.equal(disposed,0,'geographic trails update their existing buffers without reallocating geometry');
  assert.equal(h.component.updateModels([{id:'different'}]),false);
  h.component.destroy();assert(renderer.disposed);
+});
+
+
+test('dragging turns Earth and its geographic launch paths without moving the camera or solar system',()=>{
+ const h=harness();h.visible(true);h.tick(150);const {scene,camera}=h.renderers[0];
+ const earth=scene.getObjectByName('Earth rotation'),rocket=scene.getObjectByName('Rocket a');
+ const initial={earth:earth.quaternion.clone(),rocket:rocket.position.clone(),camera:camera.matrixWorld.clone(),orbits:[]};
+ scene.traverse(o=>{if(o.userData.solarOrbit)initial.orbits.push([o,o.matrixWorld.clone(),o.geometry.attributes.position.array.slice()]);});
+ const trajectory=scene.children[0].children.find(o=>o.isLine&&!o.userData.solarOrbit),start=new Three.Vector3().fromBufferAttribute(trajectory.geometry.attributes.position,0);
+ assert(Math.abs(start.distanceTo(scene.getObjectByName('Earth').position)-19.32)<1e-4,'trajectory starts at the real geographic surface');
+ h.canvas.fire('pointerdown',{clientX:400,clientY:500});h.host.fire('pointermove',{target:h.canvas,clientX:650,clientY:420});h.tick(150);h.canvas.fire('pointerup',{clientX:650,clientY:420});
+ assert(!earth.quaternion.equals(initial.earth));assert(rocket.position.distanceTo(initial.rocket)>.1);
+ assert(camera.matrixWorld.equals(initial.camera));
+ for(const [orbit,matrix,positions]of initial.orbits){assert(orbit.matrixWorld.equals(matrix));assert.deepEqual(orbit.geometry.attributes.position.array,positions);}
+ h.component.destroy();
+});
+
+test('the eight planet orbits are evenly spaced and city coordinates retain their geographic hemisphere',()=>{
+ const h=harness({reduced:true}),scale=h.context.FlightScale,sites=h.context.FlightSites;
+ const radii=Array.from(scale.milestones,p=>{const v=scale.orbitPoint(p.score/100,0);return v.x-scale.center.x;});
+ assert.equal(radii.length,8);for(let i=1;i<radii.length;i++)assert.equal(radii[i]-radii[i-1],8);
+ for(const [brand,city,lat,lon]of [['glm','Beijing',39.9,116.4],['openai','San Francisco',37.8,-122.4],['deepseek','Hangzhou',30.3,120.2]]){
+  const site=sites.forModel({brand}),n=sites.normal(site);assert.equal(site.city,city);
+  assert(Math.abs(Math.asin(n.y)*180/Math.PI-lat)<.1);assert(Math.abs(Math.atan2(-n.z,n.x)*180/Math.PI-lon)<.1);
+ }
+ h.component.destroy();
+});
+
+test('model close-ups reuse one renderer and keep the globe in its fixed corner',()=>{
+ const h=harness();h.visible(true);h.tick(150);const renderer=h.renderers[0],earth=renderer.scene.getObjectByName('Earth'),position=earth.position.clone(),camera=renderer.camera.matrixWorld.clone();
+ h.component.focusModel('a');h.tick(150);assert(renderer.scene.getObjectByName('Rocket close-up').visible);assert(earth.position.equals(position));assert(renderer.camera.matrixWorld.equals(camera));
+ h.component.focusModel('');h.tick(150);assert(!renderer.scene.getObjectByName('Rocket close-up').visible);assert.equal(h.renderers.length,1);h.component.destroy();
 });

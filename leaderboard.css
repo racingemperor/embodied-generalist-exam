@@ -178,29 +178,53 @@
 @media(prefers-reduced-motion:reduce){.model-task-chevron{transition:none}}
 
 
-/* Compact score ranking beside the shared galaxy, stacked on narrow screens. */
+/* Discrete flight stops: one overview, then one model at a time. */
 .galaxy-overview{margin:24px 0 36px}
 .galaxy-overview>h2{text-align:center;font-size:clamp(30px,3vw,42px);line-height:1.2;letter-spacing:-.035em;margin:0 0 24px}
 .galaxy-overview>h2::after{display:none}
-.galaxy-overview-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:stretch}
+.galaxy-overview-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:stretch}
 .galaxy-overview .stellar-leaderboard{margin:0}
 .galaxy-overview .study-heading{display:none}
-.galaxy-rankings{min-width:0;display:flex;flex-direction:column;padding:20px 14px;border:1px solid var(--line);border-radius:24px;background:var(--paper)}
-.galaxy-rankings-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 10px 16px;border-bottom:1px solid var(--line)}
-.galaxy-rankings-heading h3{font-size:22px;font-weight:700;letter-spacing:-.025em;line-height:1.3;margin:0}
-.galaxy-rankings-heading>span{font-size:12px;color:var(--muted);white-space:nowrap}
-.galaxy-ranking-list{list-style:none;display:flex;flex-direction:column;flex:1;gap:4px;padding:10px 0 0;margin:0}
-.galaxy-ranking-list>li{display:flex;flex:1;min-width:0}
-.galaxy-ranking-row{display:grid;grid-template-columns:20px 28px minmax(0,1fr) 48px;align-items:center;gap:8px;min-height:54px;width:100%;padding:10px 8px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
-.galaxy-ranking-row[aria-pressed=true]{background:color-mix(in srgb,var(--model-color) 9%,var(--paper));border-color:color-mix(in srgb,var(--model-color) 18%,var(--line))}
-.galaxy-ranking-row:hover{background:color-mix(in srgb,var(--model-color) 13%,var(--paper))}
-.galaxy-ranking-row:focus-visible{outline:2px solid var(--model-color);outline-offset:2px}
-.galaxy-ranking-number{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted);text-align:center}
-.galaxy-ranking-row .model-logo{width:28px;height:28px;background:transparent;border:0;border-radius:0;overflow:visible}
-.galaxy-ranking-row .model-logo img{width:26px;height:26px}
-:root[data-theme=dark] .galaxy-ranking-row img[src$="grok-transparent.png"]{filter:invert(1)}
-.galaxy-ranking-name{font-size:13px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
-.galaxy-ranking-score{text-align:right;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-@media(max-width:1100px){.galaxy-overview-grid{grid-template-columns:minmax(0,1fr)}.galaxy-rankings{padding:20px}.galaxy-ranking-row{grid-template-columns:24px 30px minmax(0,1fr) 58px;padding:12px}.galaxy-ranking-name{font-size:14px}.galaxy-ranking-score{font-size:17px}}
-@media(max-width:500px){.galaxy-rankings{padding:18px 10px}.galaxy-ranking-row{gap:9px;padding:10px 8px}.galaxy-overview>h2{font-size:30px}}
-@media(prefers-reduced-motion:reduce){.galaxy-ranking-row{transition:none}}
+.galaxy-rankings{min-width:0;height:700px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:24px;background:var(--paper);overflow:hidden}
+.galaxy-rankings-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:20px 22px;border-bottom:1px solid var(--line)}
+.galaxy-rankings-heading h3{font-size:16px;font-weight:700;line-height:1.4;margin:0}
+.galaxy-rankings-heading>span{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.flight-wheel{position:relative;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:thin;scrollbar-color:var(--line) transparent;min-height:0;flex:1;outline-offset:-3px}
+.flight-stop{box-sizing:border-box;min-height:100%;height:100%;padding:22px;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:16px;overflow-y:auto;scrollbar-width:thin}
+.flight-stop-heading>span{font-size:10px;font-weight:700;letter-spacing:.15em;color:var(--muted)}
+.flight-stop-heading h4{font-size:34px;margin:8px 0 4px;letter-spacing:-.04em}
+.flight-stop-heading p{margin:0;color:var(--muted);font-size:14px}
+.flight-overall-card{background:linear-gradient(150deg,color-mix(in srgb,#96b8ff 15%,var(--paper)),color-mix(in srgb,#b49ae8 9%,var(--paper)) 45%,color-mix(in srgb,#efd39a 12%,var(--paper)));gap:20px}
+.flight-overall-list{list-style:none;padding:0;margin:0;display:grid;gap:8px;flex:1}
+.flight-overall-list li{min-width:0}
+.flight-overall-list button{position:relative;width:100%;min-height:40px;display:grid;grid-template-columns:14px 22px minmax(0,1fr) 35px;align-items:center;gap:8px;padding:5px 0 10px;text-align:left;background:transparent;border:0;color:var(--ink);font:inherit;cursor:pointer}
+.flight-overall-list button>span{font-size:11px;color:var(--muted)}
+.flight-overall-list img{width:22px;height:22px;object-fit:contain}
+.flight-overall-list strong{font-size:12px;line-height:1.3;font-weight:700}
+.flight-overall-list b{font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.flight-overall-list i,.flight-stop-score>i{position:absolute;left:0;right:0;bottom:1px;height:3px;border-radius:4px;background:color-mix(in srgb,var(--model-color) 13%,transparent);overflow:hidden}
+.flight-overall-list i::before,.flight-stop-score>i::before{content:'';display:block;width:var(--score);height:100%;background:var(--model-color);border-radius:inherit}
+.flight-overall-list button:hover strong{color:var(--model-color)}
+.flight-model-stop{gap:20px}
+.flight-model-stop-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
+.galaxy-ranking-number{font-size:15px;font-weight:700;color:var(--model-color)}
+.flight-stop-logo{width:58px;height:58px;object-fit:contain;background:transparent;margin-top:12px}
+.flight-model-stop h4{font-size:28px;line-height:1.2;letter-spacing:-.03em;margin:0;overflow-wrap:anywhere}
+.flight-model-description{font-size:14px;color:var(--muted);line-height:1.7;margin:0}
+.flight-stop-score{position:relative;padding-bottom:18px}
+.flight-stop-score>strong{display:block;font-size:64px;font-weight:700;line-height:1.1;letter-spacing:-.065em;color:var(--model-color);font-variant-numeric:tabular-nums}
+.flight-stop-score>span{font-size:12px;color:var(--muted)}
+.flight-stop dl{display:grid;gap:12px;margin:0}
+.flight-stop dl>div{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.flight-stop dt{color:var(--muted)}
+.flight-stop dd{margin:0;font-weight:700;text-align:right}
+.flight-stop-results{margin-top:auto;min-height:44px;padding:12px 0;display:flex;justify-content:space-between;align-items:center;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;text-align:left}
+.flight-stop-results:hover{color:var(--model-color)}
+.flight-wheel-footer{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:8px;border-top:1px solid var(--line);padding:10px 14px}
+.flight-wheel-footer>span{font-size:12px;text-align:center;line-height:1.4}
+.flight-wheel-footer button{width:36px;height:36px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;cursor:pointer}
+.flight-wheel-footer button:disabled{opacity:.35;cursor:default}
+:root[data-theme=dark] :is(.flight-overall-list,.flight-model-stop) img[src$="grok-transparent.png"]{filter:invert(1)}
+@media(max-width:1100px){.galaxy-overview-grid{grid-template-columns:minmax(0,1fr) 280px}.flight-stop{padding:20px}.galaxy-rankings-heading{padding:20px 16px}}
+@media(max-width:800px){.galaxy-overview-grid{grid-template-columns:minmax(0,1fr)}.galaxy-rankings{height:700px}.flight-overall-list{gap:10px}.flight-stop{padding:24px}.flight-overall-list strong{font-size:14px}.flight-model-stop h4{font-size:26px}.flight-model-stop{gap:14px}.flight-model-stop .flight-stop-logo{width:46px;height:46px;margin-top:0}}
+@media(prefers-reduced-motion:reduce){.flight-wheel{scroll-behavior:auto}}

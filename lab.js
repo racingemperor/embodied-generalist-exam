@@ -3,7 +3,7 @@ window.Lab=(()=>{
  const q=(s,r=document)=>r.querySelector(s),h=esc;
  const query=new URLSearchParams(location.search);
  const source=Results.sourceFor(query.get('data'));
- let message='';
+ let message='',flightFocus='',wheelFrame=0,wheelUntil=0,wheelAmount=0,flightScrollUntil=0;
  let selectedModel=(query.get('model')||'').slice(0,160),taskCategory=query.get('taskCategory')||'all',expandedTask=(query.get('replayTask')||'');
  let tableSort=query.get('tableSort')||'overall',tableDirection=query.get('tableOrder')==='asc'?1:-1,view,galaxy;
  const scope=TaskFilters.normalize(Object.fromEntries(query));
@@ -32,10 +32,38 @@ window.Lab=(()=>{
   const flightModels=sceneModels.map(m=>({...m,logo:Results.logoPath(m),brand:Results.roster.find(r=>r.id===m.id)?.brand}));
   if(!galaxy?.updateModels?.(flightModels)){
    galaxy?.destroy();
-   galaxy=RocketLeaderboard.mount(q('#stellar-leaderboard'),{models:flightModels,selectedModel,onSelect:(_id,target)=>openModel(target),onHover:id=>q('#galaxy-rankings').querySelectorAll('[data-board-model]').forEach(b=>b.classList.toggle('is-hovered',b.dataset.boardModel===id))});
+   galaxy=RocketLeaderboard.mount(q('#stellar-leaderboard'),{models:flightModels,selectedModel,onSelect:(_id,target)=>openModel(target),onFocus:id=>focusFlight(id),onHover:id=>q('#galaxy-rankings').querySelectorAll('[data-board-model]').forEach(b=>b.classList.toggle('is-hovered',b.dataset.boardModel===id))});
   }else galaxy.selectModel(selectedModel);
+  focusFlight(flightFocus,false);
   if(dialog.open)renderDetails();
   syncURL();
+ }
+ function focusFlight(id='',animate=true){
+  const wheel=q('.flight-wheel'),panels=[...wheel.querySelectorAll('[data-flight-panel]')];
+  const index=Math.max(0,panels.findIndex(p=>p.dataset.flightPanel===id));flightFocus=panels[index]?.dataset.flightPanel||'';
+  const offset=panels[index]?.offsetTop-panels[0]?.offsetTop;
+  if(Math.abs(wheel.scrollTop-offset)>2){flightScrollUntil=performance.now()+(animate?750:0);wheel.scrollTo({top:offset,behavior:animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});}
+  galaxy?.focusModel?.(flightFocus,false);
+  q('[data-flight-counter]').textContent=`${String(index+1).padStart(2,'0')} / ${panels.length}`;
+  q('[data-flight-stop-name]').textContent=flightFocus?view.rankedModels.find(m=>m.id===flightFocus)?.name||'Model':'Overall';
+  q('[data-flight-prev]').disabled=index===0;q('[data-flight-next]').disabled=index===panels.length-1;
+  panels.forEach((p,i)=>{p.classList.toggle('is-active',i===index);p.inert=i!==index;});
+ }
+ function stepFlight(direction){
+  const panels=[...q('.flight-wheel').querySelectorAll('[data-flight-panel]')],index=panels.findIndex(p=>p.dataset.flightPanel===flightFocus),next=Math.max(0,Math.min(panels.length-1,index+direction));
+  if(next===index)return false;focusFlight(panels[next].dataset.flightPanel);return true;
+ }
+ function flightWheel(event){
+  if(event.ctrlKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)||event.target.closest('.flight-model-card'))return;
+  const now=performance.now(),direction=Math.sign(event.deltaY);if(!direction)return;
+  const content=event.target.closest('.flight-stop');if(content&&content.scrollHeight>content.clientHeight+2&&((direction>0&&content.scrollTop+content.clientHeight<content.scrollHeight-2)||(direction<0&&content.scrollTop>2)))return;
+  const panels=[...q('.flight-wheel').querySelectorAll('[data-flight-panel]')],index=panels.findIndex(p=>p.dataset.flightPanel===flightFocus);
+  if((direction<0&&index===0)||(direction>0&&index===panels.length-1)){if(now<wheelUntil)event.preventDefault();return;}
+  event.preventDefault();if(now<wheelUntil)return;
+  if(Math.sign(wheelAmount)!==direction)wheelAmount=0;
+  wheelAmount+=event.deltaY*(event.deltaMode===1?18:event.deltaMode===2?600:1);
+  if(Math.abs(wheelAmount)<32)return;
+  stepFlight(direction);wheelAmount=0;wheelUntil=now+520;
  }
  function syncRankingSelection(){
   q('#galaxy-rankings').querySelectorAll('[data-board-model]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.boardModel===selectedModel)));
@@ -62,7 +90,7 @@ window.Lab=(()=>{
   const id=target.dataset.boardModel;
   expandedTask=target.dataset.focusTask||(id===selectedModel?expandedTask:'');
   if(target.dataset.focusTask)taskCategory='all';selectedModel=id;board();
-  if(!view.detailHTML)return;galaxy?.selectModel(id);galaxy?.setPaused(true);syncRankingSelection();renderDetails();modelWindow.open(target);
+  if(!view.detailHTML)return;galaxy?.selectModel(id);focusFlight(id);galaxy?.setPaused(true);syncRankingSelection();renderDetails();modelWindow.open(target);
   const url=new URL(location.href);url.searchParams.set('detail','1');history.replaceState({},'',url);syncURL();
   if(target.dataset.focusTask){const row=q(`[data-model-task="${CSS.escape(target.dataset.focusTask)}"]`,dialog);row?.scrollIntoView({block:'start',behavior:'instant'});}
  }
@@ -73,11 +101,28 @@ window.Lab=(()=>{
  function render(){
   q('#page-content').innerHTML=Site.news('leaderboard-news')+'<section class="galaxy-overview" aria-labelledby="galaxy-overview-title"><h2 id="galaxy-overview-title">Overall leaderboard</h2><div class="galaxy-overview-grid"><div id="stellar-leaderboard" class="stellar-leaderboard" aria-label="Model flights from Earth to Neptune"></div><aside id="galaxy-rankings" class="galaxy-rankings" aria-labelledby="galaxy-rankings-title"></aside></div></section><section class="research page-workspace" id="research"><div id="leaderboard-tools"></div><p id="lab-message" role="status"></p><div id="lab-filters"></div><div id="lab-panel"></div></section>';
   draw();const root=q('#research');
-  q('#galaxy-rankings').addEventListener('click',event=>{const model=event.target.closest('[data-board-model]');if(model)openModel(model);});
-  q('#galaxy-rankings').addEventListener('pointerover',event=>{const model=event.target.closest('[data-board-model]');if(model)galaxy?.hoverModel(model.dataset.boardModel);});
-  q('#galaxy-rankings').addEventListener('pointerleave',()=>galaxy?.hoverModel());
-  q('#galaxy-rankings').addEventListener('focusin',event=>{const model=event.target.closest('[data-board-model]');if(model)galaxy?.hoverModel(model.dataset.boardModel);});
-  q('#galaxy-rankings').addEventListener('focusout',event=>{if(!event.currentTarget.contains(event.relatedTarget))galaxy?.hoverModel();});
+  q('#galaxy-rankings').addEventListener('click',event=>{
+   const model=event.target.closest('[data-board-model]');if(model){openModel(model);return;}
+   const stop=event.target.closest('[data-flight-goto]');if(stop)focusFlight(stop.dataset.flightGoto);
+   if(event.target.closest('[data-flight-prev]'))stepFlight(-1);
+   if(event.target.closest('[data-flight-next]'))stepFlight(1);
+  });
+  q('#galaxy-rankings').addEventListener('keydown',event=>{
+   if(event.target.closest('[data-board-model]'))return;
+   if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();stepFlight(event.key==='ArrowDown'?1:-1);}
+   if(event.key==='Home'){event.preventDefault();focusFlight('');}
+  });
+  q('#stellar-leaderboard').addEventListener('wheel',flightWheel,{passive:false});
+  q('#galaxy-rankings').addEventListener('wheel',flightWheel,{passive:false});
+  q('#galaxy-rankings').addEventListener('scroll',event=>{
+   if(!event.target.matches('.flight-wheel'))return;
+   if(wheelFrame)cancelAnimationFrame(wheelFrame);
+   wheelFrame=requestAnimationFrame(()=>{
+    wheelFrame=0;if(performance.now()<flightScrollUntil)return;const wheel=event.target,panels=[...wheel.querySelectorAll('[data-flight-panel]')];
+    const closest=panels.reduce((best,p)=>Math.abs(p.offsetTop-panels[0].offsetTop-wheel.scrollTop)<Math.abs(best.offsetTop-panels[0].offsetTop-wheel.scrollTop)?p:best,panels[0]);
+    if(closest&&closest.dataset.flightPanel!==flightFocus)focusFlight(closest.dataset.flightPanel,false);
+   });
+  },true);
   root.addEventListener('click',e=>{
    const model=e.target.closest('[data-board-model]');if(model){openModel(model);return;}
    const b=e.target.closest('button');if(!b)return;
@@ -95,7 +140,7 @@ window.Lab=(()=>{
   });
   if(query.get('detail')==='1'){const target=q(`[data-board-model="${CSS.escape(selectedModel)}"]`);if(target)openModel(target);}
  }
- dialog.addEventListener('change',e=>{if(e.target.id==='leaderboard-model-select')selectedModel=e.target.value;else if(e.target.id==='leaderboard-task-category')taskCategory=e.target.value;else return;const id=e.target.id;board();galaxy?.selectModel(selectedModel);syncRankingSelection();renderDetails();syncURL();q('#'+id)?.focus({preventScroll:true});});
+ dialog.addEventListener('change',e=>{if(e.target.id==='leaderboard-model-select')selectedModel=e.target.value;else if(e.target.id==='leaderboard-task-category')taskCategory=e.target.value;else return;const id=e.target.id;board();galaxy?.selectModel(selectedModel);focusFlight(selectedModel);syncRankingSelection();renderDetails();syncURL();q('#'+id)?.focus({preventScroll:true});});
  dialog.addEventListener('click',e=>{const row=e.target.closest('[data-model-task]');if(row){toggleTask(row.dataset.modelTask);return;}if(e.target.closest('a[href]'))modelWindow.close(true);});
  return {render};
 })();
