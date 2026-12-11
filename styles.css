@@ -1592,3 +1592,11 @@ body[data-page] :is(.results-table thead th,.task-results-table thead th,.result
 
 /* Keep the enlarged project links inside narrow phone headers. */
 @media(max-width:380px){.site-header .header-resource-links{gap:10px}}
+
+/* Task explanations are secondary to titles; each step reserves image evidence. */
+body[data-page=tasks] .task-card-grid .task-card-goal,
+body[data-page=tasks] .task-focus :is(.task-objective,.task-completion p,.task-completion li,.task-input p,.task-sequence li){font-size:16px;line-height:1.65;color:var(--muted)}
+body[data-page=tasks] .task-card-grid .task-card-category{font-size:14px;color:var(--muted)}
+.task-sequence>li{display:flex;flex-direction:column;min-width:0}
+.task-step-description{display:block;margin-bottom:18px}
+.task-step-evidence{width:100%;aspect-ratio:16/10;margin-top:auto;border:1px dashed color-mix(in srgb,var(--muted) 50%,var(--line));border-radius:12px;background-color:var(--surface);background-image:linear-gradient(color-mix(in srgb,var(--line) 40%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--line) 40%,transparent) 1px,transparent 1px);background-size:24px 24px}
