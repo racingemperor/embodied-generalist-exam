@@ -15,7 +15,7 @@ h1,h2,h3,p{margin: 0px;}
 h1,h2,h3{line-height: 1.25; font-weight: 600;}
 h2{font-size: clamp(26px, 2.6vw, 40px); letter-spacing: -1.2px;}
 h3{font-size: 21px;}
-p{color: var(--muted);}
+p{color: var(--ink);}
 main,.site-header,.site-footer{max-width: var(--max); margin: auto;}
 main{min-height: 60vh;}
 button,a{transition: background-color 0.18s, color 0.18s, border-color 0.18s;}
@@ -1435,11 +1435,11 @@ html.task-modal-open{overflow:hidden}
 :root{
   --sans:Lato,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Consolas,"Liberation Mono",Menlo,monospace;
-  --type-body:16px;
-  --type-reading:18px;
-  --type-control:14px;
-  --type-caption:13px;
-  --type-meta:12px;
+  --type-body:18px;
+  --type-reading:20px;
+  --type-control:16px;
+  --type-caption:15px;
+  --type-meta:14px;
 }
 body{font-family:var(--sans);font-size:var(--type-body);font-weight:400;line-height:1.6;letter-spacing:normal}
 button,input,select,textarea{font-family:var(--sans);letter-spacing:normal}
@@ -1569,3 +1569,23 @@ strong,b{font-weight:700}
   .task-focus .task-pagination{grid-template-columns:1fr 1fr}
   .task-focus .task-pagination>span{grid-column:1/-1;grid-row:2;text-align:center}
 }
+
+/* Readable copy and a compact shared footer. */
+body[data-page] :is(.page-heading>p,.task-objective,.task-completion p,.task-completion li,.task-input p,.task-sequence li,.task-card-goal,.evidence-slot-center p){color:var(--ink);font-size:18px;line-height:1.7}
+body[data-page] .task-card-grid .task-card-title{font-size:23px;line-height:1.3}
+body[data-page] :is(.task-card-category,.task-identity,.task-window-bar>span,.task-facts dt){font-size:15px;color:var(--ink);line-height:1.6}
+body[data-page] .task-focus .task-facts dd{font-size:18px;line-height:1.6}
+body[data-page] .task-focus .task-article-section h3{font-size:24px}
+body[data-page] .task-input h4{font-size:19px}
+body[data-page] :is(.task-pagination button strong,.task-pagination button span){font-size:16px;color:var(--ink)}
+body[data-page] .site-header nav>a:nth-child(n){font-size:16px}
+body[data-page] .project-news li{font-size:17px}
+body[data-page] :is(.evidence-slot-center strong,.trace-text-block h4,.trace-code-block h4,.trace-feedback h4){font-size:18px}
+body[data-page] :is(.results-table,.task-results-table){font-size:16px}
+body[data-page] :is(.results-table thead th,.task-results-table thead th,.results-table small){font-size:15px;color:var(--ink)}
+.site-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 32px;padding:20px var(--gutter)}
+.site-footer .brand{font-size:27px;font-weight:700;line-height:1.3}
+.site-footer .footer-right{margin:0;min-width:0}
+.site-footer .footer-links{font-size:16px;line-height:1.5;gap:8px 22px}
+.site-footer .footer-links a{border:0;color:var(--ink);min-height:40px}
+@media(max-width:760px){.site-footer{padding-block:18px;gap:12px}.site-footer .brand{font-size:24px}.site-footer .footer-links{gap:4px 18px}.site-footer .footer-right{width:100%}}

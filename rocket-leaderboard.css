@@ -69,3 +69,8 @@
 .flight-city-leaders{width:100%;height:100%;overflow:visible}
 .flight-city-leaders line{stroke:#d9edff;stroke-width:.8;stroke-opacity:.7}
 .flight-city-labels>span{position:absolute;transform:translate(-50%,-50%);padding:3px 7px;border:1px solid #c4e3ff45;border-radius:5px;background:#081c31c9;color:#f2f8ff;font-size:11px;font-weight:600;line-height:16px;white-space:nowrap;text-shadow:0 1px 3px #000}
+
+/* Model descriptions follow the site's readable body scale. */
+.flight-model-card>p{font-size:17px;color:var(--ink)}
+.flight-card-identity span,.flight-card-score>div>span,.flight-model-card dt{font-size:15px;color:var(--ink)}
+.flight-model-card dd,.flight-card-results{font-size:16px;color:var(--ink)}
