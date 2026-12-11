@@ -21,7 +21,7 @@ test('release catalog has all 73 tasks once in the six published ranges',()=>{
  assert.equal(c.TASKS.reduce((n,t)=>n+t.layouts,0),235);
  assert.equal(c.TASKS.reduce((n,t)=>n+t.controls,0),31);
  for(const t of c.TASKS){
-  assert.match(t.source,/d5e0c5c31ace568758e12b27f4d568b3cc6a972f\/ai4robot\/tasks\/[A-F]\d{2}_.+\/TASK\.md$/);
+  assert.match(t.source,/e721dcb088ed5d02796926cff73d9fc202769f7c\/ai4robot\/tasks\/[A-F]\d{2}_.+\/TASK\.md$/);
   for(const key of ['goal','input','proof'])assert.ok(t[key].length>10,`${t.id} ${key}`);
   assert.equal(t.beats.length,3);assert.ok(t.checks.length>=3);
  }
@@ -35,6 +35,38 @@ test('new suite, robot and deliverable filters intersect and GUI learning stays 
  assert.deepEqual(ids({category:'robot_policy_training',track:'A'}),[]);
  assert.deepEqual(ids({track:'D'}),['F01','F02','F03','F04','F05']);
  assert.equal(c.TaskFilters.suites([]).length,0);
+});
+test('task summaries retain the task-specific goals, constraints and scoring contracts',()=>{
+ const c=load(),task=id=>c.TASKS.find(t=>t.id===id),copy=t=>JSON.stringify(t);
+ assert.match(task('A08').goal,/white plate/);
+ assert.match(copy(task('A08')),/0\.15 m\/s/);
+ assert.equal(task('A08').scoring.reduce((sum,[,points])=>sum+points,0),100);
+ for(const t of c.TASKS){
+  assert.match(t.sourceHash,/^[a-f0-9]{64}$/);
+  assert.doesNotMatch(copy(t),/Task-defined robot|Record the task input|placeholder|coming soon|forthcoming|TBD/i);
+ }
+ for(const t of c.TASKS.filter(t=>t.id.startsWith('B'))){
+  assert.match(t.budget,/14,400/);assert.match(t.budget,/500 physical actions/);
+  assert.match(t.proof,/valid failure scores 0/);
+ }
+ assert.match(task('B03').goal,/three groups of three/);assert.match(task('B03').goal,/station 2/);
+ assert.match(task('B06').goal,/buttons/);assert.match(task('B10').goal,/first two cards from the left/);
+ for(const [id,shape] of [['C11','1440 × 1920'],['C12','1920 × 1440'],['C20','1440 × 1920']]){
+  assert.ok(task(id).input.includes(shape));assert.match(task(id).proof,/35J \+ 25O \+ 20L \+ 5A/);
+  assert.match(task(id).scoringNote,/at least 75/);assert.match(task(id).deliverable,/scene_spec\.json/);
+ }
+ assert.match(task('C21').input,/268 synchronized frames/);assert.match(task('C30').input,/159 synchronized frames/);
+ assert.match(task('C30').deliverable,/left_\*/);assert.match(copy(task('C21')),/13 of 17/);
+ assert.match(task('D01').input,/12 joint-position-offset/);assert.match(task('D08').input,/126 float32 observation values and 46 float32 action values/);
+ assert.match(task('D10').checks[0],/5 seconds/);
+ assert.match(task('E01').checks.join(' '),/first ten reports/);assert.match(task('E02').checks.join(' '),/first six reports/);
+ for(const [id,limit] of [['F01',200],['F02',550],['F03',500],['F04',1400],['F05',1900]]){
+  assert.equal(task(id).stepLimit,limit);assert.match(task(id).proof,/B × \(1 \+ 0\.2/);
+  assert.match(task(id).checks.join(' '),/done flag alone does not mean an accepted export/);
+ }
+ const app=read('app.js');
+ assert.match(app,/t\.scoringNote/);
+ assert.doesNotMatch(app,/Evidence\.slot\('IMAGE|Evidence\.slot\('OUTPUT|Full completion awards 100 points, replacing the partial score/);
 });
 test('new public report stays empty even through old demo links and has a release protocol',()=>{
  const c=load();

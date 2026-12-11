@@ -1287,7 +1287,7 @@ html.task-modal-open{overflow:hidden}
 .task-suite-heading{flex-wrap:wrap;gap:12px 16px}
 .task-suite-heading h2{flex:1;min-width:220px}
 .task-suite-count{white-space:nowrap;font-variant-numeric:tabular-nums}
-.task-specification-link{padding-top:16px;margin-bottom:20px}
+.task-specification-link{display:flex;flex-wrap:wrap;gap:12px 28px;padding-top:16px;margin-bottom:20px}
 .task-facts{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:700px){.task-suite-heading h2{min-width:180px}.task-suite-count{margin-left:58px}.task-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
