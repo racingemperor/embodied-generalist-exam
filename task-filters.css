@@ -1,30 +1,30 @@
 .task-scope{padding:22px 24px 24px;margin:0 0 40px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .task-scope-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
-.task-scope-heading h2{font-size:18px;font-weight:700;line-height:1.5;letter-spacing:normal;margin:0}
-.task-scope-heading h2>span{font-size:16px;font-weight:400;color:var(--ink);margin-left:8px}
-.task-scope-heading button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-block:-8px;padding:8px 16px;border:1px solid var(--muted);border-radius:8px;background:var(--paper);color:var(--ink);font-size:15px;white-space:nowrap}
+.task-scope-heading h2{font-size:20px;font-weight:700;line-height:1.5;letter-spacing:normal;margin:0}
+.task-scope-heading h2>span{font-size:18px;font-weight:400;color:var(--ink);margin-left:8px}
+.task-scope-heading button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-block:-8px;padding:8px 16px;border:1px solid var(--muted);border-radius:8px;background:var(--paper);color:var(--ink);font-size:17px;white-space:nowrap}
 .task-scope-heading button:hover{background:var(--surface);border-color:var(--ink);color:var(--ink)}
 .task-scope-heading button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .task-card{scroll-margin-top:150px}
 .task-card-grid .task-card-image{aspect-ratio:16/9}
 .task-card-grid .task-card-body{padding:16px}
-.task-card-grid .task-card-title{font-size:18px;line-height:1.3;margin:8px 0}
-.task-card-grid .task-card-goal{font-size:16px;line-height:1.6}
+.task-card-grid .task-card-title{font-size:20px;line-height:1.3;margin:8px 0}
+.task-card-grid .task-card-goal{font-size:18px;line-height:1.6}
 .task-card-grid .task-card-bottom{padding:12px 0}
 .task-suites{display:grid;gap:64px}
 .task-suite{min-width:0}
 .task-suite+.task-suite{padding-top:40px;border-top:1px solid var(--line)}
 .task-suite-header{margin-bottom:24px}
 .task-suite-heading{display:flex;align-items:baseline;gap:16px}
-.task-suite-heading h2{min-width:0;margin:0;font-size:clamp(24px,2.5vw,32px);font-weight:700;line-height:1.3;letter-spacing:-.025em}
-.task-suite-count{flex-shrink:0;font-size:15px;line-height:1.6;color:var(--ink);white-space:nowrap}
-.task-suite-header p{margin:12px 0 0;font-size:18px;line-height:1.7;color:var(--ink)}
-@media(max-width:650px){.task-suites{gap:40px}.task-suite+.task-suite{padding-top:28px}.task-suite-heading{flex-wrap:wrap;gap:8px 12px}.task-suite-heading h2{font-size:24px}.task-suite-header{margin-bottom:20px}.task-suite-header p{font-size:17px}}
+.task-suite-heading h2{min-width:0;margin:0;font-size:clamp(26px,2.7vw,35px);font-weight:700;line-height:1.3;letter-spacing:-.025em}
+.task-suite-count{flex-shrink:0;font-size:17px;line-height:1.6;color:var(--ink);white-space:nowrap}
+.task-suite-header p{margin:12px 0 0;font-size:20px;line-height:1.7;color:var(--ink)}
+@media(max-width:650px){.task-suites{gap:40px}.task-suite+.task-suite{padding-top:28px}.task-suite-heading{flex-wrap:wrap;gap:8px 12px}.task-suite-heading h2{font-size:26px}.task-suite-header{margin-bottom:20px}.task-suite-header p{font-size:19px}}
 .task-scope-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .task-scope-fields.has-search{grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr))}
 .task-scope-fields.has-search.without-delivery{grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr))}
-.task-scope-fields label{display:grid;gap:9px;min-width:0;font:400 13px/1.5 var(--sans);color:var(--ink)}
-.task-scope-fields :is(input,select){display:block;width:100%;min-width:0;max-width:100%;height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:400 14px/1.5 var(--sans);transition:border-color .18s ease,box-shadow .18s ease}
+.task-scope-fields label{display:grid;gap:9px;min-width:0;font:400 15px/1.5 var(--sans);color:var(--ink)}
+.task-scope-fields :is(input,select){display:block;width:100%;min-width:0;max-width:100%;height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--sans);transition:border-color .18s ease,box-shadow .18s ease}
 .task-scope-fields input::placeholder{color:var(--ink)}
 .task-scope-fields :is(input,select):hover{border-color:var(--ink)}
 .task-scope-fields :is(input,select):focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--muted) 12%,transparent)}
@@ -32,6 +32,6 @@
 [data-page=leaderboard] #lab-filters{margin-top:4px}
 [data-page=leaderboard] .task-scope{margin-bottom:36px}
 @media(max-width:1000px){.task-scope-fields.has-search,.task-scope-fields.has-search.without-delivery{grid-template-columns:repeat(2,minmax(0,1fr))}.task-scope-fields.has-search>label:first-child{grid-column:1/-1}}
-@media(max-width:650px){.task-scope{padding:18px 16px 20px;margin-bottom:30px}.task-scope-heading{align-items:flex-start;gap:10px}.task-scope-heading h2{font-size:17px}.task-scope-heading h2>span{font-size:14px;margin-left:4px}.task-scope-heading button{font-size:14px}.task-scope-fields,.task-scope-fields.has-search,.task-scope-fields.has-search.without-delivery{grid-template-columns:minmax(0,1fr);gap:16px}.task-scope-fields :is(input,select){font-size:18px}}
+@media(max-width:650px){.task-scope{padding:18px 16px 20px;margin-bottom:30px}.task-scope-heading{align-items:flex-start;gap:10px}.task-scope-heading h2{font-size:19px}.task-scope-heading h2>span{font-size:16px;margin-left:4px}.task-scope-heading button{font-size:16px}.task-scope-fields,.task-scope-fields.has-search,.task-scope-fields.has-search.without-delivery{grid-template-columns:minmax(0,1fr);gap:16px}.task-scope-fields :is(input,select){font-size:20px}}
 @media(max-width:650px){.task-suite-heading{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:start;gap:8px 12px}.task-suite-letter{grid-row:1 / span 2}.task-suite-heading h2{min-width:0}.task-suite-count{grid-column:2;margin-left:0}.task-scope-heading h2>span:last-child{display:inline-block;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){.task-scope-fields :is(input,select){transition:none}}

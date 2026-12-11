@@ -43,7 +43,7 @@ window.RocketLeaderboard=(()=>{
  });
  // Label ink bounds are fixed; use nearby free slots instead of covering scene objects.
  function layoutLabels(slots,obstacles,width,height){
-  const halfWidth=34,halfHeight=22,occupied=obstacles.slice();
+  const halfWidth=40,halfHeight=24,occupied=obstacles.slice();
   for(const slot of slots){
    if(slot.hidden)continue;
    let bestCost=Infinity,bestX=slot.anchorX,bestY=slot.anchorY;
@@ -362,7 +362,7 @@ window.RocketLeaderboard=(()=>{
     scratch.copy(pin.point).sub(earthCenter);safety.copy(camera.position).sub(pin.point);
     const hidden=scratch.dot(safety)<=0||projected.z< -1||projected.z>1||Math.abs(projected.x)>.98||Math.abs(projected.y)>.96;
     pin.label.style.visibility=hidden?'hidden':'';pin.leader.style.visibility=hidden?'hidden':'';if(hidden)continue;
-    const anchorX=(projected.x+1)*width/2,anchorY=(1-projected.y)*height/2,halfWidth=pin.site.city.length*3.5+9,halfHeight=11;
+    const anchorX=(projected.x+1)*width/2,anchorY=(1-projected.y)*height/2,halfWidth=pin.site.city.length*4.5+10,halfHeight=13;
     let bestCost=Infinity,bestX=anchorX,bestY=anchorY;
     for(const [dx,dy]of [[0,-23],[0,23],[halfWidth+18,-15],[-halfWidth-18,-15],[halfWidth+18,18],[-halfWidth-18,18],[0,-50],[0,50],[halfWidth+18,-45],[-halfWidth-18,45]]){
      const x=Math.max(halfWidth+7,Math.min(width-halfWidth-55,anchorX+dx)),y=Math.max(92,Math.min(height-65,anchorY+dy));

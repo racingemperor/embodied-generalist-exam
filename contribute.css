@@ -4,10 +4,10 @@
 .contribution-simple{padding:12px 0 64px}
 .contribution-routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
 .contribution-routes article{border-top:1px solid var(--line);padding-top:24px}
-.contribution-routes h2,.contribution-contact h2{font-size:25px;line-height:1.3;font-weight:650;letter-spacing:-.025em}
-.contribution-routes p{font-size:18px;line-height:1.8;color:var(--ink);margin:14px 0 18px}
+.contribution-routes h2,.contribution-contact h2{font-size:27px;line-height:1.3;font-weight:650;letter-spacing:-.025em}
+.contribution-routes p{font-size:20px;line-height:1.8;color:var(--ink);margin:14px 0 18px}
 .contribution-routes .text-link{display:inline-flex;align-items:center;min-height:44px}
 .contribution-contact{margin-top:50px;padding:30px;border-radius:18px;background:var(--surface)}
-.contribution-contact p{font-size:18px;margin:12px 0 22px;line-height:1.7}
+.contribution-contact p{font-size:20px;margin:12px 0 22px;line-height:1.7}
 .contribution-contact>div{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 @media(max-width:760px){.contribution-routes{grid-template-columns:1fr;gap:28px}.contribution-contact{margin-top:34px;padding:24px 20px}}
