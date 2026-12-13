@@ -118,3 +118,9 @@
 .is-footage .trace-unavailable{display:grid;place-items:center;margin:0;color:var(--muted);font-size:20px}
 @media(max-width:760px){.task-recording-layout.is-footage{grid-template-rows:auto 252px 104px}}
 @media(max-width:600px){.task-footage-picker{justify-content:space-between;gap:8px}.task-footage-picker select{max-width:calc(100% - 90px)}}
+
+#task-focus .task-demo-stage:has(video){width:100%}
+#task-focus .task-demo-stage video{width:100%;max-height:none}
+#task-replay .task-model-panel:has(video){padding-inline:0}
+#task-replay .is-footage .episode-stage{align-self:stretch;width:100%;background:transparent}
+#task-replay .is-footage .episode-stage video{width:100%;max-height:none}
