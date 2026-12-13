@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 
-function replay({withVideo=false,withResults=false,search,events=[]}={}){
+function replay({withVideo=false,withResults=false,withFootage=false,search,events=[]}={}){
  const empty={models:[],results:[],episodes:[]},elements=new Map(),playFailures=[];
  const recorded={models:[{id:'model-a',name:'Test model',agent:'Test harness'},{id:'model-b',name:'Zero model',agent:'Test harness'},{id:'model-c',name:'Pending model',agent:'Test harness'}],results:[],episodes:[{id:'recording-1',model_id:'model-a',task_id:'T06',duration_s:4,events,video:{src:'https://example.test/recording.mp4'}}]};
  const video={currentTime:0,playbackRate:1,pauseCount:0,listeners:{},pause(){this.pauseCount++;},addEventListener(name,listener){this.listeners[name]=listener;},play(){return {catch(callback){playFailures.push(callback);}};}};
@@ -20,6 +20,11 @@ function replay({withVideo=false,withResults=false,search,events=[]}={}){
   sessionStorage:{getItem(){throw new Error('Published recordings must not read local reports');}}
  };
  context.history={replaceState(_a,_b,url){context.location=new URL(url,context.location);}};
+ if(withFootage){
+  const clips=[{id:'camera-head',label:'Head',src:'https://example.test/head.mp4'},{id:'camera-wrist',label:'Wrist',src:'https://example.test/wrist.mp4'}];
+  context.window.TaskMedia={forModel:(task,model)=>task==='T06'&&model==='model-a'?clips:[]};
+  context.Leaderboard.roster=recorded.models;
+ }
  vm.createContext(context);
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../evidence.js'),'utf8'),context);
  context.Evidence=context.window.Evidence;
@@ -160,4 +165,20 @@ test('media seek rounding retains the explicitly selected event until the playhe
  r.video.currentTime=.1;r.video.listeners.timeupdate();
  assert.equal(r.element('#task-step-label').textContent,'Step 1 / 3');
  assert.doesNotMatch(r.element('#task-sync-content').innerHTML,/response/);
+});
+
+test('video-only footage expands and switches camera without creating a score or a model trace',()=>{
+ const r=replay({withFootage:true,search:'?data=official&episodeModel=model-a'});
+ assert.match(r.host.innerHTML,/2 recordings/);
+ assert.match(r.host.innerHTML,/src="https:\/\/example.test\/head.mp4"/);
+ assert.doesNotMatch(r.host.innerHTML,/task-episode-seek|Model input|Model output|Code \/ tool call/);
+ r.host.onchange({target:{id:'task-footage-select',value:'camera-wrist'}});
+ assert.match(r.host.innerHTML,/src="https:\/\/example.test\/wrist.mp4"/);
+ r.clickModel('model-a');r.clickModel('model-a');
+ assert.match(r.host.innerHTML,/src="https:\/\/example.test\/wrist.mp4"/);
+ assert.equal(r.context.Results.official.episodes.length,0);
+ assert.equal(r.context.Results.official.results.length,0);
+ r.controller.mountRecording(r.host,{id:'T06'},{modelId:'model-a',source:'official',report:r.context.Results.official});
+ assert.match(r.host.innerHTML,/task-footage-select/);
+ assert.doesNotMatch(r.host.innerHTML,/data-replay-model/);
 });

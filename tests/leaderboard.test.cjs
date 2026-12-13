@@ -42,7 +42,7 @@ test('adopted galaxy replaces category curves while preserving task scores and m
 
 test('the eight requested model/harness pairs are selectable without becoming measured or exported results',()=>{
  const view=render({});
- for(const [model,harness]of [['GPT-6-Astra','Codex'],['Claude Opus 5.5','Claude Code'],['Gemini 4','Argon'],['Grok 4.7','Grok Build'],['DeepSeek V4.1 Flash','DSH'],['GLM-5.3-Flash','ZCode'],['Kimi K3.1 Pro','Kimi Code'],['MiniMax-M3.1-Flash','MiniMax Code']]){
+ for(const [model,harness]of [['GPT-6.2-Astra','Codex'],['Claude Opus 5.5','Claude Code'],['Gemini 4','Argon'],['Grok 4.7','Grok Build'],['DeepSeek V4.1 Flash','DSH'],['GLM-5.4','ZCode'],['Kimi K3.1 Pro','Kimi Code'],['MiniMax M4','MiniMax Code']]){
   assert(view.html.includes(model));assert(view.html.includes(harness));
  }
  assert.equal((view.html.match(/class="table-model"/g)||[]).length,8);
@@ -115,7 +115,7 @@ test('all roster rows use model logos and retain the active flight/table present
 test('side rankings preserve scope scores, ties, missing values and model identity',()=>{
  const tasks=[context.TASKS[0]],models=[
   {id:'lower',name:'Lower',version:'v1',agent:'H'},
-  {id:'gpt6-astra',name:'GPT-6-Astra',version:'v1',agent:'H'},
+  {id:'gpt6-astra',name:'GPT-6.2-Astra',version:'v1',agent:'H'},
   {id:'tie',name:'Tied model',version:'v1',agent:'H'},
   {id:'missing',name:'<Missing>',version:'v1',agent:'H'}
  ];

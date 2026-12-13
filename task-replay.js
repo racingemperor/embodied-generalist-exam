@@ -14,6 +14,13 @@ window.TaskReplay=(()=>{
   return report().episodes.filter(e=>e.task_id===activeTask.id&&e.model_id===activeModel);
  }
  const episode=()=>episodes().find(e=>e.id===activeEpisode)||null;
+ const footageSelections=new Map();
+ const footage=()=>source==='official'?(window.TaskMedia?.forModel(activeTask.id,activeModel)||[]):[];
+ function footageViewer(){
+  const clips=footage();if(!clips.length)return '<p class="task-recording-empty">No recordings for this model on this task.</p>';
+  const clip=clips.find(c=>c.id===footageSelections.get(modelKey()))||clips[0];
+  return `<section class="task-footage"><label class="task-footage-picker">Recording<select id="task-footage-select">${clips.map(c=>`<option value="${h(c.id)}"${c.id===clip.id?' selected':''}>${h(c.label)}</option>`).join('')}</select></label><div class="task-footage-stage"><video src="${h(clip.src)}" controls playsinline preload="metadata" aria-label="${h(activeTask.id)} · ${h(models().find(m=>m.id===activeModel)?.name||activeModel)} · ${h(clip.label)}"></video></div></section>`;
+ }
  function suspend(){
   playVersion++;if(!host)return;const e=episode(),video=host.querySelector('video');
   if(e&&video?.readyState>=2)time=Math.min(video.currentTime,e.duration_s);
@@ -47,10 +54,10 @@ window.TaskReplay=(()=>{
  function modelList(){
   const stats=Results.summarize(report(),[activeTask.id]);
   return `<section class="task-model-results" aria-labelledby="task-model-results-title"><div class="task-model-results-heading"><h3 id="task-model-results-title">Model performance</h3></div><div class="task-model-columns" aria-hidden="true"><span>Model / harness</span><span>Average score</span><span>Trials</span><span>Recordings</span><span></span></div><div class="task-model-list">${models().map((m,index)=>{
-   const s=stats.find(x=>x.id===m.id),count=report().episodes.filter(e=>e.task_id===activeTask.id&&e.model_id===m.id).length,open=modelOpen&&m.id===activeModel;
+   const s=stats.find(x=>x.id===m.id),count=report().episodes.filter(e=>e.task_id===activeTask.id&&e.model_id===m.id).length+(source==='official'?(window.TaskMedia?.forModel(activeTask.id,m.id).length||0):0),open=modelOpen&&m.id===activeModel;
    const pending=s?.score==null,fill=pending?'':`<i style="width:${Math.max(0,Math.min(100,s.score*100))}%"></i>`,panel=`task-model-panel-${index}`,button=`task-model-toggle-${index}`;
    const e=open?episode():null;
-   return `<article class="task-model-item${open?' is-expanded':''}"><h4 class="task-model-heading"><button type="button" class="task-model-summary" id="${button}" data-replay-model="${h(m.id)}" aria-expanded="${open}" aria-controls="${panel}"><span class="task-model-identity">${Results.logo(m)}<span><strong>${h(m.name)}</strong><small>${h(m.agent)}</small></span></span><span class="task-model-success"><span class="sr-only">Average score: </span><span class="task-success-track${pending?' is-pending':''}" aria-hidden="true">${fill}</span><strong>${pending?'—':points(s.score)}</strong></span><span class="task-model-stat task-model-trials"><span class="sr-only">Trials: </span>${s?.trials||'—'}</span><span class="task-model-recordings">${count?`${count} recording${count===1?'':'s'}`:'—'}</span><svg class="task-model-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5"/></svg></button></h4><div class="task-model-panel" id="${panel}" role="region" aria-labelledby="${button}"${open?'':' hidden'}><div class="task-model-panel-content">${open?(e?viewer(e):'<p class="task-recording-empty">No recordings for this model on this task.</p>'):''}</div></div></article>`;
+   return `<article class="task-model-item${open?' is-expanded':''}"><h4 class="task-model-heading"><button type="button" class="task-model-summary" id="${button}" data-replay-model="${h(m.id)}" aria-expanded="${open}" aria-controls="${panel}"><span class="task-model-identity">${Results.logo(m)}<span><strong>${h(m.name)}</strong><small>${h(m.agent)}</small></span></span><span class="task-model-success"><span class="sr-only">Average score: </span><span class="task-success-track${pending?' is-pending':''}" aria-hidden="true">${fill}</span><strong>${pending?'—':points(s.score)}</strong></span><span class="task-model-stat task-model-trials"><span class="sr-only">Trials: </span>${s?.trials||'—'}</span><span class="task-model-recordings">${count?`${count} recording${count===1?'':'s'}`:'—'}</span><svg class="task-model-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5"/></svg></button></h4><div class="task-model-panel" id="${panel}" role="region" aria-labelledby="${button}"${open?'':' hidden'}><div class="task-model-panel-content">${open?(e?viewer(e):footageViewer()):''}</div></div></article>`;
   }).join('')||'<p class="task-recording-empty">No models in this report.</p>'}</div></section>`;
  }
  function viewer(e){
@@ -67,7 +74,7 @@ window.TaskReplay=(()=>{
  }
  function draw(){
   const e=episode();
-  if(recordingContext){host.innerHTML=e?viewer(e):'<p class="task-recording-empty">No recordings for this model on this task.</p>';if(e){updateTime();wireVideo();}return;}
+  if(recordingContext){host.innerHTML=e?viewer(e):footageViewer();if(e){updateTime();wireVideo();}return;}
   host.innerHTML=modelList();
   if(modelOpen&&e){updateTime();wireVideo();}
  }
@@ -172,6 +179,7 @@ window.TaskReplay=(()=>{
   host.oninput=event=>{if(event.target.id==='task-episode-seek')seek(event.target.value);};
   host.onchange=event=>{
    const el=event.target;
+   if(el.id==='task-footage-select'){suspend();footageSelections.set(modelKey(),el.value);draw();host.querySelector('#task-footage-select')?.focus({preventScroll:true});}
    if(el.id==='task-episode-select')chooseEpisode(el.value);
    if(el.id==='task-episode-speed'){speed=Number(el.value);const v=host.querySelector('video');if(v)v.playbackRate=speed;}
    if(el.id==='task-episode-select')host.querySelector('#'+el.id)?.focus({preventScroll:true});

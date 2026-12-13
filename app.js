@@ -2,7 +2,10 @@
 const params=new URLSearchParams(location.search);
 const state={...TaskFilters.normalize({...Object.fromEntries(params),track:'all'}),search:(params.get('q')||'').slice(0,160),selected:TASKS.some(t=>t.id===params.get('task'))?params.get('task'):TASKS[0].id};
 // Home, the task gallery and task demonstrations reuse the published recordings.
-const TASK_VIDEOS=Object.freeze(Object.fromEntries(Results.official.episodes.filter(e=>e.video).map(e=>[e.task_id,e.video])));
+const TASK_VIDEOS=Object.freeze(Object.fromEntries([
+ ...TASKS.flatMap(t=>{const clip=window.TaskMedia?.demonstrations(t.id)[0];return clip?[[t.id,clip]]:[];}),
+ ...Results.official.episodes.filter(e=>e.video).map(e=>[e.task_id,e.video])
+]));
 const HOME_WALL_COLUMNS=[
  ['A01','B01','C01','D01'],['A02','B07','C05','E01'],
  ['A03','A14','C11','F01'],['A05','B10','C21','D05'],
@@ -11,7 +14,7 @@ const HOME_WALL_COLUMNS=[
 function homeWallTile(id,copy) {
  const t=task(id),clip=TASK_VIDEOS[id];
  return `<a class="wall-tile" data-wall-task="${id}" href="${Site.href('tasks',{task:id})}" aria-label="Open ${id}: ${esc(t.name)}" ${copy?'tabindex="-1" aria-hidden="true"':''} style="--task-color:${group(t.group).color}">
-  ${thumbnail(t,`wall-${id}-${copy}`)}${clip?`<video data-home-video src="${esc(clip.src)}" ${clip.poster?`poster="${esc(clip.poster)}"`:''} muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>`:''}
+  ${thumbnail(t,`wall-${id}-${copy}`)}${clip?`<video data-home-video data-src="${esc(clip.src)}" ${clip.poster?`poster="${esc(clip.poster)}"`:''} muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>`:''}
   <span class="wall-tile-top"><span>${id} / ${esc(t.robot)}</span><span class="wall-tile-arrow" aria-hidden="true">↗</span></span>
   <span class="wall-tile-caption"><strong>${esc(t.name)}</strong><span data-wall-media-label>${clip?'TASK VIDEO':'TASK'}</span></span>
  </a>`;
@@ -52,7 +55,8 @@ function collection() {
 }
 function taskDemonstration(t) {
  const clip=TASK_VIDEOS[t.id];
- return `<figure class="task-demo" aria-label="${esc(t.id)} task demonstration"><div class="task-demo-stage">${clip?`<video id="task-demo-video" src="${esc(clip.src)}"${clip.poster?` poster="${esc(clip.poster)}"`:''} controls autoplay muted playsinline preload="metadata" aria-label="${esc(t.name)} demonstration"></video>`:Evidence.slot('VIDEO','Task demonstration','')}</div><figcaption class="sr-only">${esc(t.name)} task demonstration</figcaption></figure>`;
+ const clips=window.TaskMedia?.demonstrations(t.id)||[];
+ return `<figure class="task-demo" aria-label="${esc(t.id)} task demonstration">${clips.length>1?`<label class="task-footage-picker">View<select id="task-demo-view">${clips.map(c=>`<option value="${esc(c.src)}">${esc(c.label)}</option>`).join('')}</select></label>`:''}<div class="task-demo-stage">${clip?`<video id="task-demo-video" src="${esc(clip.src)}"${clip.poster?` poster="${esc(clip.poster)}"`:''} controls autoplay muted playsinline preload="metadata" aria-label="${esc(t.name)} demonstration"></video>`:Evidence.slot('VIDEO','Task demonstration','')}</div><figcaption class="sr-only">${esc(t.name)} task demonstration</figcaption></figure>`;
 }
 function pauseTaskDemonstration(){ $('#task-demo-video')?.pause(); }
 function detail() {
@@ -108,6 +112,14 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='task-search'){state.search=e.target.value;collection();saveTaskView();}});
 document.addEventListener('change',e=>{if(e.target.dataset.scopeFilter){state[e.target.dataset.scopeFilter]=e.target.value;collection();saveTaskView();}});
+document.addEventListener('change',e=>{
+ if(e.target.id!=='task-demo-view')return;
+ const video=$('#task-demo-video');video.pause();video.src=e.target.value;video.load();video.play().catch(()=>{});
+});
+document.addEventListener('play',e=>{
+ if(!e.target.matches?.('#task-detail video'))return;
+ document.querySelectorAll('#task-detail video').forEach(video=>{if(video!==e.target)video.pause();});
+},true);
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseTaskDemonstration();});
 window.addEventListener('pagehide',pauseTaskDemonstration);

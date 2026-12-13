@@ -7,13 +7,13 @@ The research website for **Embodied Generalist Exam**, a benchmark evaluating fo
 ## Features
 
 - **Home:** benchmark introduction, task previews and an Overall leaderboard.
-- **Task:** searchable, filterable task cards with objectives, evaluation criteria and model results. Expand a model to inspect synchronized video, inputs, outputs and code.
+- **Task:** reference demonstrations and model recordings with camera and training-stage selection, plus searchable, filterable task cards with objectives, evaluation criteria and model results. Expand a model to inspect synchronized video, inputs, outputs and code.
 - **Leaderboard:** a scrollable Overall/model explorer with camera flights to each model’s rocket, concentric score orbits and a rotatable geographic Earth and provider launch cities, plus sortable task scores and detailed model comparisons. Overall scores weight the six suites equally.
 - **Report:** the research paper and project repository.
 - **Contribute and Community:** proposal and contact channels.
 - Responsive layouts, keyboard controls and light/dark themes.
 
-Built with HTML, CSS and JavaScript, with no build step. Videos are hosted on [Hugging Face](https://huggingface.co/datasets/racingemperor/embodied-generalist-exam-videos).
+Built with HTML, CSS and JavaScript, with no build step. Videos are hosted on [Hugging Face](https://huggingface.co/datasets/Embodied-Generalist-Exam/Embodied-Generalist-Exam-Video).
 
 ## Local preview
 

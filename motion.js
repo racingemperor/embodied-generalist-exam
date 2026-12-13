@@ -15,15 +15,20 @@ window.Motion = (() => {
  function videoWall(hero) {
   if(!hero)return;
   const wall=hero.querySelector('.hero-wall');
-  const videos=[...wall.querySelectorAll('video')],visibleVideos=new Set();
+  const videos=[...wall.querySelectorAll('video')],visibleVideos=new Set(),failedVideos=new Set();
   let requested=!preference.matches,inView=true,focused=false;
   function sync() {
    const running=requested&&inView&&!document.hidden&&!focused;
+   const selected=new Set(running?[...visibleVideos].filter(video=>!failedVideos.has(video)).slice(0,3):[]);
    hero.dataset.motion=running?'running':'paused';
    videos.forEach(video=>{
-    if(running&&visibleVideos.has(video)){
+    if(selected.has(video)){
+     if(!video.hasAttribute('src'))video.src=video.dataset.src;
      if(video.paused)video.play().catch(()=>{});
-    }else video.pause();
+    }else{
+     video.pause();
+     if(video.hasAttribute('src')){video.removeAttribute('src');video.load();video.closest('.wall-tile').classList.remove('has-playing-video');}
+    }
    });
   }
   wall.addEventListener('focusin',()=>{focused=true;sync();});
@@ -37,8 +42,10 @@ window.Motion = (() => {
    const tile=video.closest('.wall-tile');
    video.addEventListener('playing',()=>tile.classList.add('has-playing-video'));
    video.addEventListener('error',()=>{
+    if(!video.hasAttribute('src'))return;
+    failedVideos.add(video);
     tile.classList.remove('has-playing-video');
-    tile.querySelector('[data-wall-media-label]').textContent='CONCEPT PREVIEW';
+    tile.querySelector('[data-wall-media-label]').textContent='TASK';sync();
    });
   });
   if('IntersectionObserver' in window){

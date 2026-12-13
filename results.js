@@ -3,14 +3,14 @@ window.Results = (() => {
   const version = window.CATALOG.version;
   const official = {schema_version:1,benchmark_version:version,protocol:'ege-2026-12-03 / simulation / main-layouts / equal-category-weight',environment:'simulation',models:[],results:[],episodes:[]};
   const roster = Object.freeze([
-    ['gpt6-astra','GPT-6-Astra','Codex','openai','svg'],
+    ['gpt6-astra','GPT-6.2-Astra','Codex','openai','svg'],
     ['opus5-5','Claude Opus 5.5','Claude Code','claude','svg'],
     ['gemini-4','Gemini 4','Argon','gemini','png'],
     ['grok-4-7','Grok 4.7','Grok Build','grok','png'],
     ['deepseek-v4-1-flash','DeepSeek V4.1 Flash','DSH','deepseek','png'],
-    ['glm-5-3-flash','GLM-5.3-Flash','ZCode','glm','png'],
+    ['glm-5-3-flash','GLM-5.4','ZCode','glm','png'],
     ['kimi-k3-1-pro','Kimi K3.1 Pro','Kimi Code','kimi','png'],
-    ['minimax-m3-1-flash','MiniMax-M3.1-Flash','MiniMax Code','minimax','png']
+    ['minimax-m3-1-flash','MiniMax M4','MiniMax Code','minimax','png']
   ].map(([id,name,agent,brand,extension])=>Object.freeze({id,name,agent,brand,logo:`assets/model-logos/${brand}.${extension}`,version:name})));
   const brandPatterns=[/gpt|openai|codex/i,/claude|opus|anthropic/i,/gemini|argon/i,/grok|xai/i,/deepseek|\bdsh\b/i,/\bglm|zhipu|zcode/i,/kimi|moonshot/i,/minimax/i];
   function logoPath(model){
