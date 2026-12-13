@@ -29,7 +29,7 @@ function replay({withVideo=false,withResults=false,withFootage=false,search,even
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../evidence.js'),'utf8'),context);
  context.Evidence=context.window.Evidence;
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../task-replay.js'),'utf8'),context);
- const host={isConnected:true,innerHTML:'',querySelector:s=>s==='video'?(withVideo?video:null):element(s),querySelectorAll:s=>s==='[data-replay-model]'?[...host.innerHTML.matchAll(/data-replay-model="([^"]+)"/g)].map(m=>Object.assign(element('model:'+m[1]),{dataset:{replayModel:m[1]}})):[]};
+ const host={isConnected:true,innerHTML:'',querySelector:s=>s==='video'?(withVideo||withFootage?video:null):element(s),querySelectorAll:s=>s==='[data-replay-model]'?[...host.innerHTML.matchAll(/data-replay-model="([^"]+)"/g)].map(m=>Object.assign(element('model:'+m[1]),{dataset:{replayModel:m[1]}})):[]};
  const controller=context.window.TaskReplay;
  controller.mount(host,{id:'T06'});
  const clickAction=action=>host.onclick({target:{closest:s=>s==='button'?{dataset:{replayAction:action}}:null}});
@@ -167,15 +167,29 @@ test('media seek rounding retains the explicitly selected event until the playhe
  assert.doesNotMatch(r.element('#task-sync-content').innerHTML,/response/);
 });
 
-test('video-only footage expands and switches camera without creating a score or a model trace',()=>{
+test('video-only footage has a seekable timeline and empty trace panels, with a separate playhead per camera',()=>{
  const r=replay({withFootage:true,search:'?data=official&episodeModel=model-a'});
  assert.match(r.host.innerHTML,/2 recordings/);
  assert.match(r.host.innerHTML,/src="https:\/\/example.test\/head.mp4"/);
- assert.doesNotMatch(r.host.innerHTML,/task-episode-seek|Model input|Model output|Code \/ tool call/);
+ assert.match(r.host.innerHTML,/id="task-episode-seek"[^>]* disabled/);
+ assert.match(r.host.innerHTML,/Logs unavailable for this recording/);
+ assert.match(r.element('#task-sync-content').innerHTML,/Model input.*Model output/);
+ assert.match(r.element('#task-code-content').innerHTML,/Code \/ tool call/);
+ assert.doesNotMatch(r.host.innerHTML,/data-marker-time|data-replay-event=/);
+ r.video.duration=41.2;r.video.readyState=4;r.video.listeners.loadedmetadata();
+ assert.equal(r.element('#task-episode-seek').disabled,false);
+ assert.equal(r.element('#task-episode-seek').max,41.2);
+ r.host.oninput({target:{id:'task-episode-seek',value:'10'}});
+ assert.equal(r.video.currentTime,10);
+ r.video.currentTime=12;r.video.listeners.timeupdate();
+ assert.equal(r.element('#task-episode-seek').value,12);
  r.host.onchange({target:{id:'task-footage-select',value:'camera-wrist'}});
  assert.match(r.host.innerHTML,/src="https:\/\/example.test\/wrist.mp4"/);
+ assert.equal(r.video.currentTime,0);
  r.clickModel('model-a');r.clickModel('model-a');
  assert.match(r.host.innerHTML,/src="https:\/\/example.test\/wrist.mp4"/);
+ r.host.onchange({target:{id:'task-footage-select',value:'camera-head'}});
+ assert.equal(r.video.currentTime,12);
  assert.equal(r.context.Results.official.episodes.length,0);
  assert.equal(r.context.Results.official.results.length,0);
  r.controller.mountRecording(r.host,{id:'T06'},{modelId:'model-a',source:'official',report:r.context.Results.official});
