@@ -124,3 +124,12 @@
 #task-replay .task-model-panel:has(video){padding-inline:0}
 #task-replay .is-footage .episode-stage{align-self:stretch;width:100%;background:transparent}
 #task-replay .is-footage .episode-stage video{width:100%;max-height:none}
+
+.task-recording-layout.is-footage.has-timeline{grid-template-rows:auto 164px 64px}
+.reference-replay{margin-bottom:20px}
+#reference-replay-panel:not([hidden]){margin-top:12px}
+.replay-source-logs{margin-top:12px;color:var(--ink);font-size:16px}
+.replay-source-logs summary{cursor:pointer;width:fit-content;padding-block:8px}
+.replay-source-logs ul{margin:4px 0 8px;padding-left:24px;overflow-wrap:anywhere}
+.replay-source-logs li+li{margin-top:6px}
+@media(max-width:760px){.task-recording-layout.is-footage.has-timeline{grid-template-rows:auto 252px 164px 64px}}
