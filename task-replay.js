@@ -4,6 +4,7 @@ window.TaskReplay=(()=>{
  const points=v=>v==null?'—':(v*100).toFixed(1);
  const positions=new Map(),selections=new Map(),footageSelections=new Map();
  const timelines=new Map();
+ const displayedTrace=new WeakMap();
  let activeRecording=null,timelineRequest=null;
  let selectedEvent=null,channels={input:[],output:[]};
  let host=null,activeTask=null,recordingContext=null,mountVersion=0,playVersion=0,activeModel='',activeEpisode='',modelOpen=false,source='official',playing=false,raf=0,last=0,speed=1,time=0;
@@ -115,7 +116,7 @@ window.TaskReplay=(()=>{
     ${hasTrace?'<section class="trace-feedback"><h4>Execution feedback</h4><p id="task-feedback" tabindex="0" aria-label="Execution feedback"></p></section>':''}
    </div>
    <div class="replay-steps">${hasTrace?`<details class="episode-step-directory"><summary>All steps and code revisions · ${e.events.length}</summary><div class="event-list">${e.events.map((ev,i)=>`<button type="button" data-replay-event="${i}"><time>${ev.time_s.toFixed(1)}s</time><strong>${h(ev.type)}</strong><span>${h(ev.code?.filename||ev.text)}</span></button>`).join('')}</div></details>`:''}</div>
-   ${logLinks(e.logs)}`;
+   ${logLinks(e.logs)}<span class="sr-only" id="task-copy-status" role="status"></span>`;
  }
  function draw(){
   timelineRequest?.abort();
@@ -153,11 +154,35 @@ window.TaskReplay=(()=>{
   }
   updateClock(e);updateTrace(e);
  }
+ function traceCard(title,field,record){
+  const timestamp=record?`${record.time_s.toFixed(2)}s`:'';
+  return `<section class="trace-text-block replay-${field}">
+   <div><h4><i class="replay-trace-key" aria-hidden="true"></i>${title}</h4><span class="trace-time">${timestamp}</span>
+    <button type="button" class="trace-copy" data-replay-copy aria-label="Copy ${title.toLowerCase()}"${record?'':' disabled'}>Copy</button>
+   </div>
+   ${record?`<pre tabindex="0" aria-label="${title} at ${timestamp}"><code>${h(record[field])}</code></pre>`:'<p class="trace-unavailable" aria-label="Unavailable">—</p>'}
+  </section>`;
+ }
+ async function copyTrace(button){
+  const text=button.closest('.trace-text-block')?.querySelector('pre')?.textContent;
+  if(!text)return;
+  const label=button.getAttribute('aria-label');
+  const status=host.querySelector('#task-copy-status');
+  try{
+   await navigator.clipboard.writeText(text);
+   if(!button.isConnected)return;
+   button.textContent='Copied';status.textContent=`${label.replace(/^Copy /,'')} copied to clipboard.`;
+  }catch{
+   if(!button.isConnected)return;
+   button.textContent='Failed';status.textContent='Clipboard unavailable. Select and copy the text manually.';
+  }
+ }
  function updateTrace(e){
+  const actor=e.model_id==='reference'?'Run':'Model';
   if(e.footage&&!e.events.length){
    const content=host.querySelector('#task-sync-content');
    if(content.innerHTML)return;
-   content.innerHTML=['input','output'].map(kind=>`<section class="trace-text-block replay-${kind}"><div><h4><i class="replay-trace-key" aria-hidden="true"></i>Model ${kind}</h4></div><p class="trace-unavailable" aria-label="Unavailable">—</p></section>`).join('');
+   content.innerHTML=['input','output'].map(kind=>traceCard(`${actor} ${kind}`,kind)).join('');
    host.querySelector('#task-code-content').innerHTML='<div><h4>Code / tool call</h4></div><p class="trace-unavailable" aria-label="Unavailable">—</p>';
    return;
   }
@@ -178,10 +203,15 @@ window.TaskReplay=(()=>{
   if(content.dataset.step!==stamp){
    content.dataset.step=stamp;
    const frames=snapshot.images;host.querySelector('#task-observations').innerHTML=frames?`<h4>Model observations · ${frames.time_s.toFixed(1)}s</h4><div class="replay-frame-grid">${frames.images.map(frame=>`<figure><img src="${h(frame.src)}" alt="${h(frame.alt)}" loading="lazy"><figcaption>${h(frame.alt)}</figcaption></figure>`).join('')}</div>`:'';
-   const block=(title,record,field)=>`<section class="trace-text-block replay-${field}"><div><h4><i class="replay-trace-key" aria-hidden="true"></i>${title}</h4><span>${record?`${record.time_s.toFixed(2)}s`:'Not supplied'}</span></div>${record?`<pre tabindex="0" aria-label="${title} at ${record.time_s} seconds">${h(record[field])}</pre>`:Evidence.slot('TEXT',title,'','trace-missing')}</section>`;
    const codeLabel=snapshot.code?`${snapshot.code.code.filename} · ${snapshot.code.time_s.toFixed(1)}s`:'No code submitted yet';
-   const actor=e.model_id==='reference'?'Run':'Model';
-   content.innerHTML=block(`${actor} input`,snapshot.input,'input')+block(`${actor} output`,snapshot.output,'output');
+   const fields=['input','output'];
+   const cards=content.querySelectorAll('.trace-text-block');
+   const previous=displayedTrace.get(content);
+   if(!previous||!cards.length)content.innerHTML=fields.map(field=>traceCard(`${actor} ${field}`,field,snapshot[field])).join('');
+   else fields.forEach((field,i)=>{
+    if(previous[field]!==snapshot[field])cards[i].outerHTML=traceCard(`${actor} ${field}`,field,snapshot[field]);
+   });
+   displayedTrace.set(content,snapshot);
    host.querySelector('#task-code-content').innerHTML=`<div><h4>Code / tool call</h4><span title="${h(codeLabel)}">${h(codeLabel)}</span></div>${snapshot.code?`<pre tabindex="0" aria-label="Code snapshot at ${snapshot.code.time_s} seconds"><code>${h(snapshot.code.code.content)}</code></pre>`:Evidence.slot('CODE','Submitted code','','trace-missing')}`;
    host.querySelector('#task-feedback').textContent=event?.text||'';
   }
@@ -271,6 +301,7 @@ window.TaskReplay=(()=>{
     selectStep(nearest.index);track.focus({preventScroll:true});return;
    }
    const b=event.target.closest('button');if(!b)return;
+   if(b.dataset.replayCopy!==undefined){copyTrace(b);return;}
    if(b.dataset.replayEvent!==undefined){selectStep(Number(b.dataset.replayEvent));return;}
    const action=b.dataset.replayAction;
    if(action==='play')play();
