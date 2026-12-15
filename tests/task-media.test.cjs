@@ -4,7 +4,7 @@ const {load}=require('./helpers.cjs');
 
 test('all published footage maps to real task IDs and roster models at a fixed HF revision',()=>{
  const {TaskMedia,Results,TASKS}=load(['task-media','results']);
- assert.equal(TaskMedia.videoCount,893);assert.equal(TaskMedia.taskIds.length,54);
+ assert.equal(TaskMedia.videoCount,1318);assert.equal(TaskMedia.taskIds.length,73);
  const paths=[],logs=[],timelines=[];
  for(const task of TASKS)for(const model of [...Results.roster,{id:'reference'}]){
   const clips=TaskMedia.forModel(task.id,model.id);
@@ -17,8 +17,8 @@ test('all published footage maps to real task IDs and roster models at a fixed H
    logs.push(log.src);if(log.name==='timeline.jsonl')timelines.push(log.src);
   }
  }
- assert.equal(paths.length,893);assert.equal(new Set(paths).size,893);
- assert.equal(logs.length,465);assert.equal(new Set(logs).size,465);
+ assert.equal(paths.length,1318);assert.equal(new Set(paths).size,1318);
+ assert.equal(logs.length,481);assert.equal(new Set(logs).size,481);
  assert.equal(timelines.length,107);
  assert.equal(Results.official.episodes.length,0);assert.equal(Results.official.results.length,0);
  assert.equal(Results.roster.find(m=>m.id==='gpt6-astra').name,'GPT-6.2-Astra');
@@ -26,7 +26,7 @@ test('all published footage maps to real task IDs and roster models at a fixed H
  assert.equal(Results.roster.find(m=>m.id==='minimax-m3-1-flash').name,'MiniMax M4');
 });
 
-test('demonstrations prioritize reference and after-training replays with accurate missing coverage',()=>{
+test('demonstrations prioritize reference and after-training replays across all suites',()=>{
  const {TaskMedia}=load(['task-media']);
  assert.ok(TaskMedia.demonstrations('A01')[0].id.startsWith('reference/A01/'));
  assert.equal(TaskMedia.demonstrations('A01')[0].label,'Overview');
@@ -34,7 +34,11 @@ test('demonstrations prioritize reference and after-training replays with accura
  assert.equal(TaskMedia.demonstrations('D06')[0].label,'After training · Replay 1');
  const clips=TaskMedia.forModel('D06','gpt6-astra');
  assert.equal(clips.length,16);assert.equal(clips.filter(c=>c.label.startsWith('Before training')).length,8);
- for(const id of ['B01','F01','D01'])assert.equal(TaskMedia.demonstrations(id).length,0);
+ assert.equal(TaskMedia.demonstrations('B01')[0].id,'reference/B01/engineering-multiview.mp4');
+ assert.equal(TaskMedia.demonstrations('D01')[0].id,'reference/D01/forward_standard_hd.mp4');
+ assert.match(TaskMedia.demonstrations('F01')[0].id,/attempt-01-finished\.mp4$/);
+ assert.equal(TaskMedia.forModel('C01','opus5-5')[0].id,'claude-opus-5.5/C01/video.mp4');
+ assert.equal(TaskMedia.logsFor('C01','opus5-5')[0].name,'agent_trajectory.json');
  assert.equal(TaskMedia.forModel('A14','kimi-k3-1-pro').length,0);
 });
 
