@@ -79,7 +79,7 @@
 .home-citation-copy{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:90px;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-size:17px;font-weight:600}
 .home-citation-copy:hover{border-color:var(--ink)}
 .home-citation-copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.home-citation-code{margin:0;padding:68px 24px 24px;overflow:auto;max-width:100%;font:15px/1.8 var(--mono);tab-size:2;color:var(--ink)}
+.home-citation-code{margin:0;padding:68px 24px 24px;overflow:auto;max-width:100%;font:15px/1.8 var(--sans);tab-size:2;color:var(--ink)}
 .home-citation-code code{font:inherit}
 .home-citation-code:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
 .home-citation-status{font-size:18px;margin-top:12px}

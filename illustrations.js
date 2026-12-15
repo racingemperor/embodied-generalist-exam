@@ -85,6 +85,6 @@ function thumbnail(t,instance=t.id) {
   F05:`${arm}${[0,1,2].map(i=>`<path d="m${220+i*42} 143 14-8 14 8v17l-14 8-14-8Zm14 0v42m-7-10h14m-14-7h14"/>`).join('')}`
  };
  const art=extra[t.art]||scenes[original[t.art]||t.id]||scenes.T06;
- const reference=t.reference?`<text x="24" y="222" stroke="none" fill="currentColor" font-size="12" font-family="sans-serif">${esc(t.reference)}</text>`:'';
+ const reference=t.reference?`<text x="24" y="222" stroke="none" fill="currentColor" font-size="12">${esc(t.reference)}</text>`:'';
  return `<svg class="task-thumbnail" viewBox="0 0 400 240" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><pattern id="grid-${instance}" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0v24" stroke="currentColor" stroke-opacity=".07" stroke-width="1"/></pattern></defs><path fill="url(#grid-${instance})" stroke="none" d="M0 0h400v240H0z"/><g>${floor}${art}${reference}</g><path d="M20 28h8m-4-4v8m348 180h8m-4-4v8" stroke-opacity=".45"/></svg>`;
 }
