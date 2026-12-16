@@ -103,7 +103,7 @@ window.TaskReplay=(()=>{
    </div>
    <div class="episode-synchronized task-recording-layout${e.footage?' is-footage':''}">
     <section class="episode-visuals${e.events.some(ev=>ev.images?.length)?' has-observations':''}">
-     <div class="evidence-panel-heading"><h4>${hasTrace?'Episode video':'Recording video'}</h4><output id="task-frame-time"></output></div>
+     <div class="evidence-panel-heading"><h4>${hasTrace?'Episode video':'Recording video'}</h4></div>
      <div class="episode-stage">${src?`<video id="task-episode-video" src="${h(src)}"${poster?` poster="${h(poster)}"`:''}${label?` aria-label="${h(label)}"`:''} preload="metadata" playsinline controls></video>`:Evidence.slot('VIDEO','Model episode recording','','episode-video-slot')}</div>
      <p id="task-video-status" role="status"></p><div id="task-observations" class="task-replay-observations"></div>
     </section>
@@ -113,7 +113,6 @@ window.TaskReplay=(()=>{
      <div id="task-sync-content"></div>
     </section>
     <section id="task-code-content" class="trace-code-block" aria-label="Submitted code"></section>
-    ${hasTrace?'<section class="trace-feedback"><h4>Execution feedback</h4><p id="task-feedback" tabindex="0" aria-label="Execution feedback"></p></section>':''}
    </div>
    <div class="replay-steps">${hasTrace?`<details class="episode-step-directory"><summary>All steps and code revisions · ${e.events.length}</summary><div class="event-list">${e.events.map((ev,i)=>`<button type="button" data-replay-event="${i}"><time>${ev.time_s.toFixed(1)}s</time><strong>${h(ev.type)}</strong><span>${h(ev.code?.filename||ev.text)}</span></button>`).join('')}</div></details>`:''}</div>
    ${logLinks(e.logs)}<span class="sr-only" id="task-copy-status" role="status"></span>`;
@@ -139,7 +138,6 @@ window.TaskReplay=(()=>{
   seek.value=elapsed;
   seek.setAttribute('aria-valuetext',duration?`${elapsed.toFixed(1)} of ${duration.toFixed(1)} seconds`:'Video duration unavailable');
   host.querySelector('#task-episode-clock').textContent=`${elapsed.toFixed(2)} / ${duration?duration.toFixed(2)+'s':'—'}`;
-  host.querySelector('#task-frame-time').textContent=`${elapsed.toFixed(1)}s`;
   host.querySelector('.replay-timeline').style.setProperty('--timeline-progress',`${duration?elapsed/duration*100:0}%`);
   const b=host.querySelector('[data-replay-action="play"]');
   b.innerHTML=Evidence.playbackIcon(playing);b.setAttribute('aria-label',playing?'Pause':'Play');b.title=playing?'Pause':'Play';
@@ -206,7 +204,7 @@ window.TaskReplay=(()=>{
   const content=host.querySelector('#task-sync-content'),stamp=`${e.id}:${snapshot.index}`;
   if(content.dataset.step!==stamp){
    content.dataset.step=stamp;
-   const frames=snapshot.images;host.querySelector('#task-observations').innerHTML=frames?`<h4>Model observations · ${frames.time_s.toFixed(1)}s</h4><div class="replay-frame-grid">${frames.images.map(frame=>`<figure><img src="${h(frame.src)}" alt="${h(frame.alt)}" loading="lazy"><figcaption>${h(frame.alt)}</figcaption></figure>`).join('')}</div>`:'';
+   const frames=snapshot.images;host.querySelector('#task-observations').innerHTML=frames?`<h4>Model observations</h4><div class="replay-frame-grid">${frames.images.map(frame=>`<figure><img src="${h(frame.src)}" alt="${h(frame.alt)}" loading="lazy"><figcaption>${h(frame.alt)}</figcaption></figure>`).join('')}</div>`:'';
    const codeLabel=snapshot.code?`${snapshot.code.code.filename} · ${snapshot.code.time_s.toFixed(1)}s`:'No code submitted yet';
    const fields=['input','output'];
    const cards=content.querySelectorAll('.trace-text-block');
@@ -217,7 +215,6 @@ window.TaskReplay=(()=>{
    });
    displayedTrace.set(content,snapshot);
    host.querySelector('#task-code-content').innerHTML=`<div><h4>Code / tool call</h4><span title="${h(codeLabel)}">${h(codeLabel)}</span></div>${snapshot.code?`<pre tabindex="0" aria-label="Code snapshot at ${snapshot.code.time_s} seconds"><code>${h(snapshot.code.code.content)}</code></pre>`:Evidence.slot('CODE','Submitted code','','trace-missing')}`;
-   host.querySelector('#task-feedback').textContent=event?.text||'';
   }
   host.querySelectorAll('[data-replay-event]').forEach(b=>{if(Number(b.dataset.replayEvent)===snapshot.index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
  }
@@ -248,7 +245,6 @@ window.TaskReplay=(()=>{
    template.innerHTML=viewer(e);
    for(const selector of ['.replay-event-lanes','.episode-trace','.replay-steps'])host.querySelector(selector).replaceWith(template.content.querySelector(selector));
    host.querySelector('.task-recording-layout').classList.add('has-timeline');
-   host.querySelector('#task-code-content').after(template.content.querySelector('.trace-feedback'));
    setRuler(e.duration_s);updateTime();
   }catch(error){
    if(!controller.signal.aborted&&activeRecording===e)status.textContent='Could not load the video timeline';
