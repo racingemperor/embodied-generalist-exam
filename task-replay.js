@@ -188,7 +188,7 @@ window.TaskReplay=(()=>{
    host.querySelector('#task-code-content').innerHTML='<div><h4>Code / tool call</h4></div><p class="trace-unavailable" aria-label="Unavailable">—</p>';
    return;
   }
-  const snapshot=Evidence.atTime(e,time,selectedEvent),event=snapshot.event;
+  const snapshot=Evidence.atTime(e,time,selectedEvent);
   for(const kind of ['input','output']){
    const track=host.querySelector(`[data-replay-channel="${kind}"]`),record=snapshot[kind];
    const position=record?channels[kind].findIndex(ev=>e.events[ev.index]===record)+1:0;
@@ -199,13 +199,12 @@ window.TaskReplay=(()=>{
   host.querySelector('[data-replay-action="previous"]').disabled=snapshot.index<=0;
   host.querySelector('[data-replay-action="next"]').disabled=snapshot.index>=e.events.length-1;
   host.querySelector('#task-step-label').textContent=snapshot.index<0?'Before first step':`Step ${snapshot.index+1} / ${e.events.length}`;
-  host.querySelector('#task-event').textContent=event?`${event.time_s.toFixed(2)}s · ${event.type}${event.recorded_at?' · '+event.recorded_at:''}`:'Before the first recorded step';
-  host.querySelector('#task-event').title=event?.recorded_at||'';
+  host.querySelector('#task-event').textContent='';
+  host.querySelector('#task-event').title='';
   const content=host.querySelector('#task-sync-content'),stamp=`${e.id}:${snapshot.index}`;
   if(content.dataset.step!==stamp){
    content.dataset.step=stamp;
    const frames=snapshot.images;host.querySelector('#task-observations').innerHTML=frames?`<h4>Model observations</h4><div class="replay-frame-grid">${frames.images.map(frame=>`<figure><img src="${h(frame.src)}" alt="${h(frame.alt)}" loading="lazy"><figcaption>${h(frame.alt)}</figcaption></figure>`).join('')}</div>`:'';
-   const codeLabel=snapshot.code?`${snapshot.code.code.filename} · ${snapshot.code.time_s.toFixed(1)}s`:'No code submitted yet';
    const fields=['input','output'];
    const cards=content.querySelectorAll('.trace-text-block');
    const previous=displayedTrace.get(content);
@@ -214,7 +213,7 @@ window.TaskReplay=(()=>{
     if(previous[field]!==snapshot[field])cards[i].outerHTML=traceCard(`${actor} ${field}`,field,snapshot[field]);
    });
    displayedTrace.set(content,snapshot);
-   host.querySelector('#task-code-content').innerHTML=`<div><h4>Code / tool call</h4><span title="${h(codeLabel)}">${h(codeLabel)}</span></div>${snapshot.code?`<pre tabindex="0" aria-label="Code snapshot at ${snapshot.code.time_s} seconds"><code>${h(snapshot.code.code.content)}</code></pre>`:Evidence.slot('CODE','Submitted code','','trace-missing')}`;
+   host.querySelector('#task-code-content').innerHTML=`<div><h4>Code / tool call</h4></div>${snapshot.code?`<pre tabindex="0" aria-label="Code snapshot at ${snapshot.code.time_s} seconds"><code>${h(snapshot.code.code.content)}</code></pre>`:Evidence.slot('CODE','Submitted code','','trace-missing')}`;
   }
   host.querySelectorAll('[data-replay-event]').forEach(b=>{if(Number(b.dataset.replayEvent)===snapshot.index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
  }
