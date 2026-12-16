@@ -107,12 +107,14 @@ window.TaskReplay=(()=>{
      <div class="episode-stage">${src?`<video id="task-episode-video" src="${h(src)}"${poster?` poster="${h(poster)}"`:''}${label?` aria-label="${h(label)}"`:''} preload="metadata" playsinline controls></video>`:Evidence.slot('VIDEO','Model episode recording','','episode-video-slot')}</div>
      <p id="task-video-status" role="status"></p><div id="task-observations" class="task-replay-observations"></div>
     </section>
-    <section class="episode-trace" aria-label="Model input and output">
-     <div class="evidence-panel-heading"><h4>${reference?'Reference trace':'Model trace'}</h4>${hasTrace?`<div class="replay-step-controls"><button type="button" data-replay-action="previous" aria-label="Previous step" title="Previous step">${stepArrow('previous')}</button><span id="task-step-label"></span><button type="button" data-replay-action="next" aria-label="Next step" title="Next step">${stepArrow('next')}</button></div>`:''}</div>
-     <div id="task-event" class="current-event">${hasTrace?'':e.logs?.length?'No synchronized events available':'Logs unavailable for this recording'}</div>
-     <div id="task-sync-content"></div>
-    </section>
-    <section id="task-code-content" class="trace-code-block" aria-label="Submitted code"></section>
+    <div class="episode-replay-side">
+     <section class="episode-trace" aria-label="Model input and output">
+      <div class="evidence-panel-heading"><h4>${reference?'Reference trace':'Model trace'}</h4>${hasTrace?`<div class="replay-step-controls"><button type="button" data-replay-action="previous" aria-label="Previous step" title="Previous step">${stepArrow('previous')}</button><span id="task-step-label"></span><button type="button" data-replay-action="next" aria-label="Next step" title="Next step">${stepArrow('next')}</button></div>`:''}</div>
+      <div id="task-event" class="current-event">${hasTrace?'':e.logs?.length?'No synchronized events available':'Logs unavailable for this recording'}</div>
+      <div id="task-sync-content"></div>
+     </section>
+     <section id="task-code-content" class="trace-code-block" aria-label="Submitted code"></section>
+    </div>
    </div>
    <div class="replay-steps">${hasTrace?`<details class="episode-step-directory"><summary>All steps and code revisions · ${e.events.length}</summary><div class="event-list">${e.events.map((ev,i)=>`<button type="button" data-replay-event="${i}"><time>${ev.time_s.toFixed(1)}s</time><strong>${h(ev.type)}</strong><span>${h(ev.code?.filename||ev.text)}</span></button>`).join('')}</div></details>`:''}</div>
    ${logLinks(e.logs)}<span class="sr-only" id="task-copy-status" role="status"></span>`;
