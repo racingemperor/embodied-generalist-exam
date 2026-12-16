@@ -56,9 +56,12 @@ function collection() {
 function taskDemonstration(t) {
  const clip=TASK_VIDEOS[t.id];
  const clips=window.TaskMedia?.demonstrations(t.id)||[];
- return `<figure class="task-demo" aria-label="${esc(t.id)} task demonstration">${clips.length>1?`<label class="task-footage-picker">View<select id="task-demo-view">${clips.map(c=>`<option value="${esc(c.src)}">${esc(c.label)}</option>`).join('')}</select></label>`:''}<div class="task-demo-stage">${clip?`<video id="task-demo-video" src="${esc(clip.src)}"${clip.poster?` poster="${esc(clip.poster)}"`:''} controls autoplay muted playsinline preload="metadata" aria-label="${esc(t.name)} demonstration"></video>`:Evidence.slot('VIDEO','Task demonstration','')}</div><figcaption class="sr-only">${esc(t.name)} task demonstration</figcaption></figure>`;
+ return `<figure class="task-demo" aria-label="${esc(t.id)} task demonstration">${clips.length>1?`<label class="task-footage-picker">View<select id="task-demo-view">${clips.map(c=>`<option value="${esc(c.src)}">${esc(c.label)}</option>`).join('')}</select></label>`:''}<div class="task-demo-stage">${clip?`<video id="task-demo-video" src="${esc(clip.src)}"${clip.poster?` poster="${esc(clip.poster)}"`:''} controls muted playsinline preload="metadata" aria-label="${esc(t.name)} demonstration"></video>`:Evidence.slot('VIDEO','Task demonstration','')}</div><figcaption class="sr-only">${esc(t.name)} task demonstration</figcaption></figure>`;
 }
 function pauseTaskDemonstration(){ $('#task-demo-video')?.pause(); }
+function playTaskDemonstration(){
+ if(!document.hidden&&!$('#task-replay video'))$('#task-demo-video')?.play().catch(()=>{});
+}
 function detail() {
  const t=task(state.selected),ts=filteredTasks(),index=ts.findIndex(item=>item.id===t.id);
  pauseTaskDemonstration();TaskReplay.suspend();
@@ -73,7 +76,7 @@ function detail() {
  ${t.paperFigure?`<section class="task-evidence-details task-article-section" aria-labelledby="task-evidence-title"><h3 id="task-evidence-title">Task execution sequence</h3><figure class="task-paper-figure"><a href="${esc(t.paperFigure)}" target="_blank" rel="noopener" aria-label="Open ${esc(t.name)} evaluation sequence at full resolution"><img src="${esc(t.paperFigure)}" alt="${esc(t.name)} execution sequence" loading="lazy" width="2808" height="1410"></a></figure></section>`:''}
  ${t.source?`<div class="task-specification-link"><a class="text-link" href="${esc(t.source)}" target="_blank" rel="noopener">Task specification on GitHub ↗</a>${(t.sourceDetails||[]).map(source=>`<a class="text-link" href="${esc(source.url)}" target="_blank" rel="noopener">${esc(source.label)} ↗</a>`).join('')}</div>`:''}
  <nav class="task-pagination" aria-label="Previous and next task"><button data-select="${ts[index-1]?.id||''}" ${index<=0?'disabled':''}><span>Previous task</span><strong>${ts[index-1]?`${ts[index-1].id} · ${ts[index-1].name}`:'Start of selection'}</strong></button><span>${index+1} / ${ts.length}</span><button data-select="${ts[index+1]?.id||''}" ${index===ts.length-1?'disabled':''}><span>Next task</span><strong>${ts[index+1]?`${ts[index+1].id} · ${ts[index+1].name}`:'End of selection'}</strong></button></nav>`;
- TaskReplay.mount($('#task-replay'),t);
+ TaskReplay.mount($('#task-replay'),t,{autoplay:true});
 }
 function saveTaskView(){const p=new URLSearchParams(location.search);for(const [key,value]of Object.entries({task:state.taskOpen?state.selected:'',...TaskFilters.normalize(state),q:state.search}))if(value&&value!=='all')p.set(key,value);else p.delete(key);p.delete('page');p.delete('view');p.delete('group');if(!state.taskOpen){p.delete('episode');p.delete('episodeModel');}history.replaceState({},'',location.pathname+(p.size?'?'+p:'')+location.hash);Site.refreshLinks();}
 function syncFilters(){for(const key of ['category','robot','track'])if($('#task-'+key))$('#task-'+key).value=state[key];}
@@ -95,7 +98,7 @@ if(infoPage==='tasks'){
   }
   if(linked){state.selected=linked;if(!filteredTasks().some(t=>t.id===linked)){Object.assign(state,TaskFilters.normalize({}));state.search='';}}
   collection();syncFilters();$('#task-search').value=state.search;
-  if(linked){state.taskOpen=true;detail();taskWindow.open();}else taskWindow.close(true);
+  if(linked){state.taskOpen=true;detail();taskWindow.open();playTaskDemonstration();}else taskWindow.close(true);
   saveTaskView();
  };
  loadSelection();window.addEventListener('popstate',loadSelection);
@@ -107,6 +110,7 @@ document.addEventListener('click',e=>{
   const url=new URL(location.href);for(const key of ['episode','episodeModel'])url.searchParams.delete(key);history.replaceState({},'',url);
   saveTaskView();detail();$('#task-selection-status').textContent=`${state.selected}: ${task(state.selected).name}`;
   if(source)taskWindow.open(source);else{$('.task-focus-scroll').scrollTop=0;$('#task-title').focus({preventScroll:true});}
+  playTaskDemonstration();
  }
  if(b.dataset.action==='reset-search'||b.hasAttribute('data-scope-reset')){state.search='';Object.assign(state,TaskFilters.normalize({}));$('#task-search').value='';collection();syncFilters();saveTaskView();}
 });

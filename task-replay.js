@@ -5,7 +5,7 @@ window.TaskReplay=(()=>{
  const positions=new Map(),selections=new Map(),footageSelections=new Map();
  const timelines=new Map();
  const displayedTrace=new WeakMap();
- let activeRecording=null,timelineRequest=null;
+ let activeRecording=null,timelineRequest=null,autoplay=false;
  let selectedEvent=null,channels={input:[],output:[]};
  let host=null,activeTask=null,recordingContext=null,mountVersion=0,playVersion=0,activeModel='',activeEpisode='',modelOpen=false,source='official',playing=false,raf=0,last=0,speed=1,time=0;
  const report=()=>recordingContext?.report||Results[source];
@@ -125,7 +125,11 @@ window.TaskReplay=(()=>{
   if(e?.duration_s)time=Math.min(time,e.duration_s);
   const replay=e?viewer(e):'<p class="task-recording-empty">No recordings for this model on this task.</p>';
   host.innerHTML=recordingContext?replay:modelList(replay);
-  if(e){updateClock(e);updateTrace(e);wireVideo();}
+  if(e){
+   updateClock(e);updateTrace(e);wireVideo();
+   const video=host.querySelector('video');
+   if(autoplay&&video&&!document.hidden){video.muted=true;play(true);}
+  }
  }
  function updateClock(e){
   const seek=host.querySelector('#task-episode-seek');
@@ -274,15 +278,15 @@ window.TaskReplay=(()=>{
   for(const name of ['pause','ended'])video.addEventListener(name,()=>{if(active()){playing=false;updateTime();}});
   video.addEventListener('error',()=>{if(active())host.querySelector('#task-video-status').textContent='Video could not be loaded.';});
  }
- function play(){
+ function play(automatic=false){
   if(playing){suspend();updateTime();return;}const e=activeRecording;if(!e)return;
   if(e.duration_s&&time>=e.duration_s)seek(0);playing=true;
   const video=host.querySelector('video');
-  if(video){const attempt=++playVersion,version=mountVersion;if(!e.footage||video.readyState>=1)video.currentTime=time;video.playbackRate=speed;video.play().catch(()=>{if(attempt!==playVersion||version!==mountVersion||host?.querySelector('video')!==video)return;playing=false;updateTime();host.querySelector('#task-video-status').textContent='Playback failed. Check the recording or use its video controls.';});updateTime();return;}
+  if(video){const attempt=++playVersion,version=mountVersion;if(!e.footage||video.readyState>=1)video.currentTime=time;video.playbackRate=speed;video.play().catch(()=>{if(attempt!==playVersion||version!==mountVersion||host?.querySelector('video')!==video)return;playing=false;updateTime();if(!automatic)host.querySelector('#task-video-status').textContent='Playback failed. Check the recording or use its video controls.';});updateTime();return;}
   last=performance.now();const tick=now=>{if(!playing||!host?.isConnected)return;time+=(now-last)/1000*speed;last=now;if(time>=e.duration_s){time=e.duration_s;playing=false;}updateTime();if(playing)raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);updateTime();
  }
- function mountView(element,task,context=null){
-  suspend();selectedEvent=null;mountVersion++;host=element;activeTask=task;recordingContext=context;
+ function mountView(element,task,context=null,auto=false){
+  suspend();selectedEvent=null;mountVersion++;host=element;activeTask=task;recordingContext=context;autoplay=auto;
   const p=new URLSearchParams(context?'':location.search);source=context?.source||Results.sourceFor(p.get('data'));
   const selection=selections.get(taskKey());activeModel=context?.modelId||p.get('episodeModel')||selection?.model||models()[0]?.id||'';
   if(!canOpen(activeModel))activeModel=models()[0]?.id||'';
@@ -326,7 +330,7 @@ window.TaskReplay=(()=>{
   };
   draw();syncURL();
  }
- const mount=(element,task)=>mountView(element,task);
+ const mount=(element,task,{autoplay=false}={})=>mountView(element,task,null,autoplay);
  const mountRecording=(element,task,context)=>mountView(element,task,context);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
  window.addEventListener('pagehide',suspend);
