@@ -9,6 +9,8 @@
 .home-hero-statistics dd{margin:0;font-size:clamp(37px,3.564vw,52px);font-weight:700;line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 [data-page=home] .hero-cinema .wall-plane{inset:-240px -110px auto;width:auto;grid-template-columns:repeat(6,minmax(0,1fr));transform:rotate(-12deg)}
 [data-page=home] .hero-cinema .wall-tile{aspect-ratio:1;min-height:0;border:4px solid color-mix(in srgb,var(--paper) 88%,transparent);border-radius:12px;background:var(--surface);color:var(--ink)}
+.wall-tile .wall-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+[data-page=home] .wall-tile-top{color:#fff;text-shadow:0 1px 4px #000;background:rgb(0 0 0 / .45);padding:3px 8px;border-radius:8px}
 [data-page=home] .hero-cinema .wall-tile-caption{background:linear-gradient(transparent,color-mix(in srgb,var(--paper) 94%,transparent));color:var(--ink);padding:20px 10px 10px}
 [data-page=home] .hero-cinema .wall-tile-caption>span{color:var(--ink);font-size:14px;letter-spacing:.03em}
 [data-page=home] .hero-cinema .wall-tile-caption strong{font-size:17px;line-height:1.3}
