@@ -7,9 +7,9 @@ const TASK_VIDEOS=Object.freeze(Object.fromEntries([
  ...Results.official.episodes.filter(e=>e.video).map(e=>[e.task_id,e.video])
 ]));
 const HOME_WALL_COLUMNS=[
- ['A01','B01','C01','D01'],['A02','B07','C05','E01'],
- ['A03','A14','C11','F01'],['A05','B10','C21','D05'],
- ['A11','A15','C30','E02'],['A12','A16','D04','F04']
+ ['A01','B04','C01','D01'],['A02','B07','C05','E01'],
+ ['A03','D03','C11','F02'],['A05','B09','C21','D05'],
+ ['A11','F03','C30','E02'],['A12','D04','D08','F05']
 ];
 function homeWallTile(id,copy) {
  const t=task(id),clip=TASK_VIDEOS[id];
