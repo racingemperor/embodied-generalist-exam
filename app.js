@@ -11,12 +11,13 @@ const HOME_WALL_COLUMNS=[
  ['A03','D03','C11','F02'],['A05','B09','C21','D05'],
  ['A11','F03','C30','E02'],['A12','D04','D08','F05']
 ];
+const HOME_PREVIEW_BASE='https://github.com/racingemperor/embodied-generalist-exam/releases/download/home-previews-v1';
 function homeWallTile(id,copy) {
  const t=task(id),clip=TASK_VIDEOS[id];
  return `<a class="wall-tile" data-wall-task="${id}" href="${Site.href('tasks',{task:id})}" aria-label="Open ${id}: ${esc(t.name)}" ${copy?'tabindex="-1" aria-hidden="true"':''} style="--task-color:${group(t.group).color}">
   ${thumbnail(t,`wall-${id}-${copy}`)}
   <img class="wall-poster" src="assets/home-posters/${id.toLowerCase()}.webp" alt="" width="480" height="310" loading="lazy" decoding="async">
-  ${clip?`<video data-home-video data-src="${esc(clip.src)}" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>`:''}
+  ${clip?`<video data-home-video data-src="${HOME_PREVIEW_BASE}/${id.toLowerCase()}.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>`:''}
   <span class="wall-tile-top"><span>${id} / ${esc(t.robot)}</span><span class="wall-tile-arrow" aria-hidden="true">↗</span></span>
   <span class="wall-tile-caption"><strong>${esc(t.name)}</strong><span data-wall-media-label>${clip?'TASK VIDEO':'TASK'}</span></span>
  </a>`;

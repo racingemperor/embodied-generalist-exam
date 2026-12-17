@@ -17,29 +17,11 @@ window.Motion = (() => {
   const wall=hero.querySelector('.hero-wall');
   const videos=[...wall.querySelectorAll('video')],visibleVideos=new Set(),failedVideos=new Set();
   let requested=!preference.matches,inView=true,focused=false;
-  let rotation;
-  const previewLimit=3;
-  const candidates=()=>[...visibleVideos].filter(video=>!failedVideos.has(video));
-  function rotatePreview() {
-   const first=candidates()[0];
-   if(!first)return;
-   visibleVideos.delete(first);
-   visibleVideos.add(first);
-   sync();
-  }
   function sync() {
    const running=requested&&inView&&!document.hidden&&!focused;
-   const available=running?candidates():[];
-   const selected=new Set(available.slice(0,previewLimit));
-   if(available.length>previewLimit){
-    rotation??=setInterval(rotatePreview,6000);
-   }else{
-    clearInterval(rotation);
-    rotation=undefined;
-   }
    hero.dataset.motion=running?'running':'paused';
    videos.forEach(video=>{
-    if(selected.has(video)){
+    if(running&&visibleVideos.has(video)&&!failedVideos.has(video)){
      if(!video.hasAttribute('src'))video.src=video.dataset.src;
      if(video.paused)video.play().catch(()=>{});
     }else{
@@ -70,9 +52,9 @@ window.Motion = (() => {
    heroObserver.observe(hero);
    const clipObserver=new IntersectionObserver(entries=>{
     entries.forEach(entry=>{if(entry.isIntersecting)visibleVideos.add(entry.target);else visibleVideos.delete(entry.target);});sync();
-   },{root:hero,threshold:0.15});
+   });
    videos.forEach(video=>clipObserver.observe(video));
-  }else videos.forEach(video=>visibleVideos.add(video));
+  }
   preference.addEventListener('change',event=>{requested=!event.matches;sync();});
   document.addEventListener('visibilitychange',sync);
   window.addEventListener('pagehide',()=>{inView=false;sync();});
