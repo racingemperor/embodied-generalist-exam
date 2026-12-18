@@ -28,3 +28,7 @@ node --test tests/*.test.cjs
 ```
 
 Research code: [ALEXander22568/AI4Robot](https://github.com/ALEXander22568/AI4Robot).
+
+## Published scores
+
+The December 18, 2026 evaluation snapshot supplies task scores and outcomes for six models and a separate reference solution. `score-data.js` preserves missing scores as null; unknown trial counts and timings are omitted. Task and suite scores use the existing six-suite aggregation rule. Incomplete models remain unranked, and reference solutions never enter the model standings. Recordings and logs retain their existing sources; this score snapshot does not establish a matching evaluation run.

@@ -33,7 +33,7 @@ window.HomeOverview = (() => {
   let rank=0,previous;
   const data=source;
   const links={data,category:null,group:null,robot:null,track:null,section:null};
-  return `<div class="home-rank-axis" aria-hidden="true"><span></span><span class="home-rank-ticks">${[0,25,50,75,100].map(n=>`<i style="left:${n}%">${n}</i>`).join('')}</span><span>${TASKS.length} tasks</span></div><div class="home-rank-rows" aria-label="Overall scores">${models.map((model,index)=>{
+  return `${report.generated_at?`<p class="home-score-note">Task scores updated ${h(report.generated_at.slice(0,10))}. Overall requires all 73 task scores; missing scores remain —.</p>`:''}<div class="home-rank-axis" aria-hidden="true"><span></span><span class="home-rank-ticks">${[0,25,50,75,100].map(n=>`<i style="left:${n}%">${n}</i>`).join('')}</span><span>${TASKS.length} tasks</span></div><div class="home-rank-rows" aria-label="Overall scores">${models.map((model,index)=>{
    const value=model.score;
    const ranked=model.complete&&value!==null;
    if(ranked){if(previous!==value)rank=index+1;previous=value;}

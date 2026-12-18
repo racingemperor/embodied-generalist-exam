@@ -228,3 +228,5 @@
 @media(max-width:1100px){.galaxy-overview-grid{grid-template-columns:minmax(0,1fr) 280px}.flight-stop{padding:20px}.galaxy-rankings-heading{padding:20px 16px}}
 @media(max-width:800px){.galaxy-overview-grid{grid-template-columns:minmax(0,1fr)}.galaxy-rankings{height:700px}.flight-overall-list{gap:10px}.flight-stop{padding:24px}.flight-overall-list strong{font-size:18px}.flight-model-stop h4{font-size:28px}.flight-model-stop{gap:14px}.flight-model-stop .flight-stop-logo{width:46px;height:46px;margin-top:0}}
 @media(prefers-reduced-motion:reduce){.flight-wheel{scroll-behavior:auto}}
+
+.reference-results .table-score{padding:12px 10px}.reference-results th small{display:block;font-weight:400;font-size:16px}.table-score small{font-size:14px;color:var(--ink)}

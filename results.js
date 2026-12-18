@@ -39,6 +39,7 @@ window.Results = (() => {
     const integer=(v,label,min=0,max=1000000)=>{num(v,label,min,max);if(!Number.isInteger(v))fail(`${label} must be an integer.`);return v;};
     if(raw.environment!=='simulation')fail('Only simulation reports are supported; physical and simulated results cannot be mixed.');
     const clean={schema_version:1,benchmark_version:str(raw.benchmark_version,'benchmark_version'),protocol:str(raw.protocol,'protocol'),environment:'simulation',models:[],results:[],episodes:[]};
+    if(raw.generated_at!==undefined)clean.generated_at=str(raw.generated_at,'generated_at',40);
     if(!Array.isArray(raw.models)||!raw.models.length||raw.models.length>30)fail('models must contain 1–30 models.');
     const modelIds=new Set(),pairs=new Set(),episodeIds=new Set();
     for(const m of raw.models){
@@ -50,6 +51,12 @@ window.Results = (() => {
     for(const r of raw.results){
       if(!r||!modelIds.has(r.model_id)||!TASKS.some(t=>t.id===r.task_id))fail('A result references an unknown model or task.');
       const key=`${r.model_id}/${r.task_id}`;if(pairs.has(key))fail(`Duplicate result: ${key}. Combine trial aggregates first.`);pairs.add(key);
+      if(Object.hasOwn(r,'score')){
+        if(r.trials!==undefined||r.score_sum!==undefined||r.progress_sum!==undefined||r.successes!==undefined||r.duration_sum_s!==undefined)fail('A task score cannot be mixed with trial aggregates.');
+        const result={model_id:r.model_id,task_id:r.task_id,score:r.score===null?null:num(r.score,'score',0,1)};
+        if(r.success!==undefined){if(typeof r.success!=='boolean')fail('success must be a boolean.');result.success=r.success;}
+        clean.results.push(result);continue;
+      }
       const trials=integer(r.trials,'trials',1);
       // Older reports stored normalized trial scores under progress_sum.
       const scoreSum=num(r.score_sum??r.progress_sum,'score_sum',0,trials);
@@ -62,7 +69,7 @@ window.Results = (() => {
       if(!raw.overall_scores||typeof raw.overall_scores!=='object'||Array.isArray(raw.overall_scores))fail('overall_scores must map model IDs to normalized scores.');
       clean.overall_scores={};
       for(const [id,score] of Object.entries(raw.overall_scores)){
-        if(!modelIds.has(id)||clean.results.filter(r=>r.model_id===id).length!==TASKS.length)fail('A reported Overall requires a known model with complete task coverage.');
+        if(!modelIds.has(id)||clean.results.filter(r=>r.model_id===id&&r.score!==null).length!==TASKS.length)fail('A reported Overall requires a known model with complete task coverage.');
         clean.overall_scores[id]=num(score,'overall_scores',0,1);
       }
     }
@@ -75,6 +82,7 @@ window.Results = (() => {
       if(!pairs.has(`${e.model_id}/${e.task_id}`))fail('Each episode must reference an aggregate result.');
       if(!['success','failure','incomplete'].includes(e.status))fail('Episode status must be success, failure or incomplete.');
       const pairKey=`${e.model_id}/${e.task_id}`,aggregate=clean.results.find(r=>r.model_id===e.model_id&&r.task_id===e.task_id);
+      if(aggregate.trials===undefined)fail('Episode evidence requires trial aggregates from the same evaluation.');
       const count=seenCounts.get(pairKey)||{total:0,success:0};count.total++;if(e.status==='success')count.success++;seenCounts.set(pairKey,count);
       if(count.total>aggregate.trials||(aggregate.successes!==undefined&&(count.success>aggregate.successes||count.total-count.success>aggregate.trials-aggregate.successes)))fail('Episode counts or outcomes contradict their aggregate.');
       const duration=num(e.duration_s,'duration_s',0.001,10000000);
@@ -113,15 +121,16 @@ window.Results = (() => {
     return clean;
   }
   // Each trial score is normalized to 0–1 in the report and displayed as 0–100 points.
-  const taskScore=row=>row?(row.score_sum??row.progress_sum)/row.trials:null;
+  const taskScore=row=>row?(Object.hasOwn(row,'score')?row.score:(row.score_sum??row.progress_sum)/row.trials):null;
   function summarize(data,ids){
     const taskIds=[...new Set(ids)].filter(id=>TASKS.some(t=>t.id===id));
     const mean=values=>values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
     return data.models.map(model=>{
       const rows=data.results.filter(r=>r.model_id===model.id&&taskIds.includes(r.task_id));
-      const trials=rows.reduce((n,r)=>n+r.trials,0),successes=rows.length&&rows.every(r=>r.successes!==undefined)?rows.reduce((n,r)=>n+r.successes,0):null;
-      const coverage=rows.length,complete=taskIds.length>0&&coverage===taskIds.length;
-      const categoryValues=[...new Set(taskIds.map(id=>TASKS.find(t=>t.id===id).category))].map(id=>mean(rows.filter(r=>TASKS.find(t=>t.id===r.task_id).category===id).map(taskScore)));
+      const scoredRows=rows.filter(r=>taskScore(r)!==null);
+      const trials=rows.every(r=>r.trials!==undefined)?rows.reduce((n,r)=>n+r.trials,0):null,successes=rows.length&&rows.every(r=>r.successes!==undefined)?rows.reduce((n,r)=>n+r.successes,0):null;
+      const coverage=scoredRows.length,complete=taskIds.length>0&&coverage===taskIds.length;
+      const categoryValues=[...new Set(taskIds.map(id=>TASKS.find(t=>t.id===id).category))].map(id=>mean(scoredRows.filter(r=>TASKS.find(t=>t.id===r.task_id).category===id).map(taskScore)));
       const score=complete?mean(categoryValues):null;
       const duration=trials&&rows.every(r=>r.duration_sum_s!==undefined)?rows.reduce((n,r)=>n+r.duration_sum_s,0)/trials:null;
       return {...model,trials,successes,score,coverage,complete,duration};
@@ -130,5 +139,6 @@ window.Results = (() => {
   function csv(rows){return '\uFEFF'+rows.map(row=>row.map(v=>{let value=String(v??'');if(typeof v==='string'&&/^[=+\-@\t\r]/.test(value))value="'"+value;return '"'+value.replaceAll('"','""')+'"';}).join(',')).join('\r\n');}
   const published=window.PUBLISHED_RESULTS;
   if(published)Object.assign(official,validate(published));
-  return {version,official,validate,taskScore,summarize,csv,roster,logo,logoPath,defaultSource,sourceFor};
+  const reference=window.PUBLISHED_REFERENCE_RESULTS?validate(window.PUBLISHED_REFERENCE_RESULTS):null;
+  return {version,official,reference,validate,taskScore,summarize,csv,roster,logo,logoPath,defaultSource,sourceFor};
 })();

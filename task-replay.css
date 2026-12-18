@@ -141,3 +141,5 @@ body[data-page] .task-integrated-replay :is(.trace-text-block,.trace-code-block)
 .replay-source-logs summary{cursor:pointer;width:fit-content;padding-block:8px}
 .replay-source-logs ul{margin:4px 0 8px;padding-left:24px;overflow-wrap:anywhere}
 .replay-source-logs li+li{margin-top:6px}
+
+.reference-score{font-size:16px;line-height:1.6;margin:12px 0;color:var(--ink)}

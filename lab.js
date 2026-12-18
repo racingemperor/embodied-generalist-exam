@@ -30,7 +30,7 @@ window.Lab=(()=>{
   q('#leaderboard-tools').innerHTML=tools();if(updateFilters)q('#lab-filters').innerHTML=filters();else q('#leaderboard-scope-count').textContent=`${tasks().length} / ${TASKS.length} tasks`;
   q('#lab-panel').innerHTML=board();q('#lab-message').textContent=message;
   const sceneModels=Leaderboard.sceneStandings(view.rankedModels,!report().results.length);
-  q('#galaxy-rankings').innerHTML=Leaderboard.rankings(sceneModels,selectedModel);
+  q('#galaxy-rankings').innerHTML=Leaderboard.rankings(report().results.length?view.rankedModels:sceneModels,selectedModel);
   if(q('.task-comparison-scroll'))q('.task-comparison-scroll').scrollLeft=scroll;
   const flightModels=sceneModels.map(m=>({...m,logo:Results.logoPath(m),brand:Results.roster.find(r=>r.id===m.id)?.brand}));
   if(!galaxy?.updateModels?.(flightModels)){
