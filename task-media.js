@@ -1,7 +1,7 @@
 /* Published videos and source logs, separate from aggregate scores. */
 window.TaskMedia=(()=>{
  const repository='Embodied-Generalist-Exam/Embodied-Generalist-Exam-Video';
- const revision="0b015b67dc516caf20b150f6cd9d9f3706ccbdff";
+ const revision="c486610c50c48a10ae2adaba5e01de2a4b2fced4";
  const groups=[
   {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["C01","C02","C03","C04"],"files":["video.mp4"],"logs":["agent_trajectory.json"]},
   {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["C05","C06","C07","C08","C09"],"files":["detail.mp4","front.mp4","hero.mp4"],"logs":["agent_trajectory.json"]},
@@ -129,7 +129,7 @@ window.TaskMedia=(()=>{
   {"folder":"reference","model":"reference","tasks":["A09"],"files":["video_front_hd.mp4","video_head_hd.mp4","video_left_wrist_hd.mp4","video_right_wrist_hd.mp4","video_third_person_hd.mp4"],"logs":["timeline.jsonl","trace.jsonl"]},
   {"folder":"reference","model":"reference","tasks":["A10"],"files":["video_front_hd.mp4","video_head_hd.mp4","video_left_wrist_hd.mp4","video_right_wrist_hd.mp4"],"logs":["timeline.jsonl","trace.jsonl"]},
   {"folder":"reference","model":"reference","tasks":["A11"],"files":["video_front_hd.mp4","video_head_hd.mp4"],"logs":["timeline.jsonl","trace.jsonl"]},
-  {"folder":"reference","model":"reference","tasks":["B01","B02","B03","B04","B05","B06","B09","B10"],"files":["engineering-left_wrist.mp4","engineering-multiview.mp4","engineering-right_wrist.mp4","engineering.mp4"]},
+  {"folder":"reference","model":"reference","tasks":["B01","B02","B03","B04","B05","B06","B07","B09","B10"],"files":["engineering-left_wrist.mp4","engineering-multiview.mp4","engineering-right_wrist.mp4","engineering.mp4"]},
   {"folder":"reference","model":"reference","tasks":["C01","C02","C03","C04"],"files":["video.mp4"]},
   {"folder":"reference","model":"reference","tasks":["C05","C06","C07","C08","C09","C10"],"files":["detail.mp4","front.mp4","hero.mp4"]},
   {"folder":"reference","model":"reference","tasks":["C11","C12","C13","C14","C15","C16","C17","C18","C19","C20"],"files":["scene_hd.mp4"]},

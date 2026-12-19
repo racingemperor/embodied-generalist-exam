@@ -1,8 +1,8 @@
 /* Research narrative, catalog and evaluation method. */
 const params=new URLSearchParams(location.search);
 const state={...TaskFilters.normalize({...Object.fromEntries(params),track:'all'}),search:(params.get('q')||'').slice(0,160),selected:TASKS.some(t=>t.id===params.get('task'))?params.get('task'):TASKS[0].id};
-// Home, the task gallery and task demonstrations reuse the published recordings.
-const TASK_VIDEOS=Object.freeze(Object.fromEntries([
+// Home keeps its own preview selection, including tasks without reference footage.
+const HOME_WALL_MEDIA=Object.freeze(Object.fromEntries([
  ...TASKS.flatMap(t=>{const clip=window.TaskMedia?.demonstrations(t.id)[0];return clip?[[t.id,clip]]:[];}),
  ...Results.official.episodes.filter(e=>e.video).map(e=>[e.task_id,e.video])
 ]));
@@ -13,7 +13,7 @@ const HOME_WALL_COLUMNS=[
 ];
 const HOME_PREVIEW_BASE='https://github.com/racingemperor/embodied-generalist-exam/releases/download/home-previews-v1';
 function homeWallTile(id,copy) {
- const t=task(id),clip=TASK_VIDEOS[id];
+ const t=task(id),clip=HOME_WALL_MEDIA[id];
  return `<a class="wall-tile" data-wall-task="${id}" href="${Site.href('tasks',{task:id})}" aria-label="Open ${id}: ${esc(t.name)}" ${copy?'tabindex="-1" aria-hidden="true"':''} style="--task-color:${group(t.group).color}">
   ${thumbnail(t,`wall-${id}-${copy}`)}
   <img class="wall-poster" src="assets/home-posters/${id.toLowerCase()}.webp" alt="" width="480" height="310" loading="lazy" decoding="async">
@@ -29,9 +29,11 @@ function homeHero(){return `<section class="hero hero-cinema" aria-labelledby="h
  </section>`;}
 function home(){return homeHero()+HomeOverview.introduction()+HomeOverview.shell()+HomeOverview.citation();}
 function taskCard(t) {
-
+ const cover=window.TaskMedia.forModel(t.id,'reference').length
+  ?`<img class="task-thumbnail" src="assets/task-posters/${t.id.toLowerCase()}.webp" alt="" loading="lazy" decoding="async" width="480" height="300">`
+  :thumbnail(t);
  return `<button class="task-card" data-select="${t.id}" aria-haspopup="dialog" aria-controls="task-focus" aria-label="Open ${t.id}: ${t.name}" style="--task-color:${group(t.group).color}">
-  <span class="task-card-image"><img class="task-thumbnail" src="assets/task-posters/${t.id.toLowerCase()}.webp" alt="" loading="lazy" decoding="async" width="480" height="300"><span class="task-card-id">${t.id}</span><span class="task-card-open" aria-hidden="true">↗</span></span>
+  <span class="task-card-image">${cover}<span class="task-card-id">${t.id}</span><span class="task-card-open" aria-hidden="true">↗</span></span>
   <span class="task-card-body"><span class="task-card-category">${t.robot}</span><strong class="task-card-title">${t.name}</strong><span class="task-card-goal">${t.goal}</span>
   </span>
  </button>`;
@@ -57,9 +59,10 @@ function collection() {
  if(ts.length&&!ts.some(t=>t.id===state.selected))state.selected=ts[0].id;
 }
 function taskDemonstration(t) {
- const clip=TASK_VIDEOS[t.id];
- const clips=window.TaskMedia?.demonstrations(t.id)||[];
- return `<figure class="task-demo" aria-label="${esc(t.id)} task demonstration">${clips.length>1?`<label class="task-footage-picker">View<select id="task-demo-view">${clips.map(c=>`<option value="${esc(c.src)}">${esc(c.label)}</option>`).join('')}</select></label>`:''}<div class="task-demo-stage">${clip?`<video id="task-demo-video" src="${esc(clip.src)}"${clip.poster?` poster="${esc(clip.poster)}"`:''} controls muted playsinline preload="metadata" aria-label="${esc(t.name)} demonstration"></video>`:Evidence.slot('VIDEO','Task demonstration','')}</div><figcaption class="sr-only">${esc(t.name)} task demonstration</figcaption></figure>`;
+ const clips=window.TaskMedia.forModel(t.id,'reference');
+ const [clip]=clips;
+ if(!clip)return '<p class="layout-preview-note">No reference video is available for this task.</p>';
+ return `<figure class="task-demo" aria-label="${esc(t.id)} reference demonstration">${clips.length>1?`<label class="task-footage-picker">View<select id="task-demo-view">${clips.map(c=>`<option value="${esc(c.src)}">${esc(c.label)}</option>`).join('')}</select></label>`:''}<div class="task-demo-stage"><video id="task-demo-video" src="${esc(clip.src)}" controls muted playsinline preload="metadata" aria-label="${esc(t.name)} reference demonstration"></video></div><figcaption class="sr-only">${esc(t.name)} reference demonstration</figcaption></figure>`;
 }
 function pauseTaskDemonstration(){ $('#task-demo-video')?.pause(); }
 function playTaskDemonstration(){
