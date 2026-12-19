@@ -5,9 +5,9 @@ window.HomeOverview = (() => {
  function introduction(){return `<section id="overview" class="home-paper-info" aria-labelledby="home-paper-title">
   <h2 id="home-paper-title">Embodied Generalist Exam</h2>
   <dl class="home-paper-meta" aria-label="Paper information">
-   <div><dt>Report</dt><dd><a href="${Site.href('report')}">Research paper ↗</a></dd></div>
-   <div><dt>Repository</dt><dd><a href="${RESEARCH_REPO}" target="_blank" rel="noopener">ALEXander22568 / AI4Robot ↗</a></dd></div>
-   <div><dt>Leaderboard</dt><dd><a href="${Site.href('leaderboard')}">View the full leaderboard ↗</a></dd></div>
+   <div><dt><img src="assets/icons/arxiv.svg" width="20" height="20" alt="">Report</dt><dd><a href="${Site.href('report')}">Research paper ↗</a></dd></div>
+   <div><dt><img class="home-repository-icon" src="assets/icons/github.svg" width="20" height="20" alt="">Repository</dt><dd><a href="${RESEARCH_REPO}" target="_blank" rel="noopener">ALEXander22568 / AI4Robot ↗</a></dd></div>
+   <div><dt><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h6v8H3zM9 3h6v18H9zM15 8h6v13h-6z"/></svg>Leaderboard</dt><dd><a href="${Site.href('leaderboard')}">View the full leaderboard ↗</a></dd></div>
   </dl>
  </section>
  <section id="home-news" class="home-news section" aria-labelledby="home-news-title"><h2 id="home-news-title">News</h2>
