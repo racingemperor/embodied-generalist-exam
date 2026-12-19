@@ -62,7 +62,7 @@
 .task-integrated-replay [aria-current=step]{color:var(--accent);background:var(--surface)}.task-integrated-replay [aria-current=step] i{background:var(--accent)}
 .task-recording-layout{--replay-height:clamp(560px,68svh,660px);height:var(--replay-height);grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:16px 18px}.task-recording-layout .evidence-panel-heading{margin-bottom:10px;min-height:44px;align-items:center}.task-focus .task-recording-layout h4{font-size:18px;margin:0}
 .task-recording-layout .episode-visuals{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}.task-recording-layout .episode-visuals>.evidence-panel-heading{flex:none}.task-recording-layout .episode-stage{flex:1;aspect-ratio:auto}
-/* Bound every trace card even when the recording and its grid row are sized by content. */
+/* In the stacked layout, give every trace card the same compact height. */
 .task-recording-layout .episode-replay-side{display:grid;grid-template-rows:auto repeat(3,110px);align-content:start;gap:8px;min-width:0;min-height:0}
 .task-recording-layout .episode-trace{display:contents}.task-recording-layout .episode-trace>.evidence-panel-heading{margin:0;min-height:30px}.task-recording-layout .episode-trace>.current-event{display:none}
 .task-recording-layout .episode-stage{min-height:0;background:var(--surface)}.task-recording-layout .episode-stage>.evidence-slot{height:100%;min-height:0}.task-recording-layout .episode-stage video{width:100%;height:100%;object-fit:contain;display:block}
@@ -130,11 +130,21 @@ body[data-page] .task-integrated-replay :is(.trace-text-block,.trace-code-block)
 #task-replay .is-footage .episode-stage{align-self:stretch;width:100%;background:transparent}
 #task-replay .is-footage .episode-stage video{width:100%;max-height:none}
 
-.task-recording-layout.is-footage.has-timeline{grid-template-rows:auto;row-gap:10px}
 @media(min-width:761px){
- .task-recording-layout.is-footage.has-timeline{grid-template-areas:'video side';grid-template-rows:max-content}
- .has-timeline .episode-visuals{grid-area:video;height:auto;align-self:start}
- .has-timeline .episode-replay-side{grid-area:side}
+ /* The video spans all three log rows and sets their combined height. */
+ .task-integrated-replay .task-recording-layout{height:auto;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto repeat(3,minmax(0,1fr));align-items:stretch;row-gap:8px}
+ .task-recording-layout :is(.episode-visuals,.episode-replay-side){display:contents}
+ .task-recording-layout .episode-visuals>.evidence-panel-heading{grid-area:1/1;margin:0}
+ .task-recording-layout .episode-trace>.evidence-panel-heading{grid-area:1/2}
+ .task-recording-layout .episode-stage{grid-area:2/1/span 3;align-self:stretch;width:100%;min-height:220px;aspect-ratio:auto}
+ .task-recording-layout .episode-stage video{width:100%;height:auto;max-height:var(--replay-height)}
+ .is-footage .episode-stage video{max-height:min(42svh,380px)}
+ .task-recording-layout .episode-replay-side :is(.trace-text-block,.trace-code-block){grid-column:2;contain:size}
+ .task-recording-layout .trace-text-block.replay-input{grid-row:2}
+ .task-recording-layout .trace-text-block.replay-output{grid-row:3}
+ .task-recording-layout .trace-code-block{grid-row:4}
+ .task-recording-layout :is(.task-replay-observations,#task-video-status){grid-column:1}
+ .task-recording-layout .task-replay-observations{max-height:220px}
 }
 .reference-replay{margin-bottom:20px}
 #reference-replay-panel:not([hidden]){margin-top:12px}
