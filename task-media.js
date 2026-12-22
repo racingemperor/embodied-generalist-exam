@@ -164,7 +164,7 @@ window.TaskMedia=(()=>{
   const key=`${task}/${group.model}`;
   const clips=[...group.files].sort((a,b)=>priority(a)-priority(b)||a.localeCompare(b)).map(file=>{
    const path=`${folder}/${file}`;
-   return Object.freeze({id:path,task_id:task,model_id:group.model,label:label(file),src:`${base}/${path}`});
+   return Object.freeze({id:path,task_id:task,model_id:group.model,label:label(file),sceneOnly:file==='observations.mp4',src:`${base}/${path}`});
   });
   index.set(key,Object.freeze(clips));
   if(group.logs)logIndex.set(key,Object.freeze(group.logs.map(name=>Object.freeze({name,href:`${logBase}/${folder}/${name}`,src:`${base}/${folder}/${name}`}))));

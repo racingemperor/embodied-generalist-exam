@@ -73,6 +73,7 @@ window.TaskReplay=(()=>{
  function viewer(e){
   const {src,poster,label}=e.video||{};
   const reference=e.model_id==='reference';
+  const sceneOnly=!!e.video?.sceneOnly;
   const hasTrace=e.events.length>0||!e.footage;
   channels=Evidence.timeline(e);
   const lane=kind=>{
@@ -105,7 +106,7 @@ window.TaskReplay=(()=>{
    <div class="episode-synchronized task-recording-layout${e.footage?' is-footage':''}">
     <section class="episode-visuals${e.events.some(ev=>ev.images?.length)?' has-observations':''}">
      <div class="evidence-panel-heading"><h4>${hasTrace?'Episode video':'Recording video'}</h4></div>
-     <div class="episode-stage">${src?`<video id="task-episode-video" src="${h(src)}"${poster?` poster="${h(poster)}"`:''}${label?` aria-label="${h(label)}"`:''} preload="metadata" playsinline controls></video>`:Evidence.slot('VIDEO','Model episode recording','','episode-video-slot')}</div>
+     <div class="episode-stage${sceneOnly?' is-scene-crop':''}">${src?`<video id="task-episode-video" src="${h(src)}"${poster?` poster="${h(poster)}"`:''}${label?` aria-label="${h(label)}"`:''} preload="metadata" playsinline controls></video>`:Evidence.slot('VIDEO','Model episode recording','','episode-video-slot')}</div>
      <p id="task-video-status" role="status"></p><div id="task-observations" class="task-replay-observations"></div>
     </section>
     <div class="episode-replay-side">

@@ -155,3 +155,7 @@ body[data-page] .task-integrated-replay :is(.trace-text-block,.trace-code-block)
 .replay-source-logs li+li{margin-top:6px}
 
 .reference-score{font-size:16px;line-height:1.6;margin:12px 0;color:var(--ink)}
+
+/* The published B recordings contain a fixed main-camera viewport at 153,352 (654 × 329). */
+#task-replay .task-recording-layout .episode-stage.is-scene-crop{position:relative;display:block;flex:none;align-self:start;min-height:0;height:auto;aspect-ratio:654/329;overflow:hidden}
+#task-replay .task-recording-layout .episode-stage.is-scene-crop video{position:absolute;max-width:none;max-height:none;width:220.18%;height:389.06%;left:-6.73%;top:-106.99%;object-fit:fill}

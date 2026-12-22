@@ -21,7 +21,7 @@ function replay({withVideo=false,withResults=false,withFootage=false,search,even
  };
  context.history={replaceState(_a,_b,url){context.location=new URL(url,context.location);}};
  if(withFootage){
-  const clips=[{id:'camera-head',label:'Head',src:'https://example.test/head.mp4'},{id:'camera-wrist',label:'Wrist',src:'https://example.test/wrist.mp4'}];
+  const clips=[{id:'camera-head',label:'Head',src:'https://example.test/head.mp4',sceneOnly:true},{id:'camera-wrist',label:'Wrist',src:'https://example.test/wrist.mp4',sceneOnly:true}];
   const referenceClips=[{id:'reference-scene',label:'Scene',src:'https://example.test/reference.mp4'}];
   context.window.TaskMedia={forModel:(task,model)=>task==='T06'&&model==='model-a'?clips:task==='T06'&&model==='reference'?referenceClips:[]};
   context.Leaderboard.roster=recorded.models;
@@ -171,6 +171,7 @@ test('media seek rounding retains the explicitly selected event until the playhe
 test('video-only footage has a seekable timeline and empty trace panels, with a separate playhead per camera',()=>{
  const r=replay({withFootage:true,search:'?data=official&episodeModel=model-a'});
  assert.match(r.host.innerHTML,/2 recordings/);
+ assert.match(r.host.innerHTML,/episode-stage is-scene-crop/);
  assert.match(r.host.innerHTML,/src="https:\/\/example.test\/head.mp4"/);
  assert.match(r.host.innerHTML,/id="task-episode-seek"[^>]* disabled/);
  assert.match(r.host.innerHTML,/Logs unavailable for this recording/);
@@ -187,6 +188,7 @@ test('video-only footage has a seekable timeline and empty trace panels, with a 
  assert.equal(r.element('#task-episode-seek').value,12);
  r.host.onchange({target:{id:'task-footage-select',value:'camera-wrist'}});
  assert.match(r.host.innerHTML,/src="https:\/\/example.test\/wrist.mp4"/);
+ assert.match(r.host.innerHTML,/episode-stage is-scene-crop/);
  assert.equal(r.video.currentTime,0);
  r.clickModel('model-a');r.clickModel('model-a');
  assert.match(r.host.innerHTML,/src="https:\/\/example.test\/wrist.mp4"/);
