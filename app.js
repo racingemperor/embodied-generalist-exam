@@ -62,7 +62,7 @@ function taskDemonstration(t) {
  const clips=window.TaskMedia.forModel(t.id,'reference');
  const [clip]=clips;
  if(!clip)return '<p class="layout-preview-note">No reference video is available for this task.</p>';
- return `<figure class="task-demo" aria-label="${esc(t.id)} reference demonstration">${clips.length>1?`<label class="task-footage-picker">View<select id="task-demo-view">${clips.map(c=>`<option value="${esc(c.src)}">${esc(c.label)}</option>`).join('')}</select></label>`:''}<div class="task-demo-stage"><video id="task-demo-video" src="${esc(clip.src)}" controls muted playsinline preload="metadata" aria-label="${esc(t.name)} reference demonstration"></video></div><figcaption class="sr-only">${esc(t.name)} reference demonstration</figcaption></figure>`;
+ return `<figure class="task-demo" aria-label="${esc(t.id)} reference demonstration"><div class="task-demo-heading"><strong>Reference demonstration</strong>${clips.length>1?`<label class="task-footage-picker">View<select id="task-demo-view">${clips.map(c=>`<option value="${esc(c.src)}">${esc(c.label)}</option>`).join('')}</select></label>`:''}</div><div class="task-demo-stage"><video id="task-demo-video" src="${esc(clip.src)}" controls muted playsinline preload="metadata" aria-label="${esc(t.name)} reference demonstration"></video></div><figcaption class="sr-only">${esc(t.name)} reference demonstration</figcaption></figure>`;
 }
 function pauseTaskDemonstration(){ $('#task-demo-video')?.pause(); }
 function playTaskDemonstration(){

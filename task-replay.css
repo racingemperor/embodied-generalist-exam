@@ -124,6 +124,9 @@ body[data-page] .task-integrated-replay :is(.trace-text-block,.trace-code-block)
 @media(max-width:760px){.task-recording-layout.is-footage{grid-template-rows:auto auto}}
 @media(max-width:600px){.task-footage-picker{justify-content:space-between;gap:8px}.task-footage-picker select{max-width:calc(100% - 90px)}}
 
+#task-focus .task-demo-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:10px}
+#task-focus .task-demo-heading>strong{font-size:20px;line-height:1.35;font-weight:600}
+#task-focus .task-demo-heading .task-footage-picker{margin:0}
 #task-focus .task-demo-stage:has(video){width:100%}
 #task-focus .task-demo-stage video{width:100%;max-height:none}
 #task-replay .task-model-panel:has(video){padding-inline:0}
@@ -146,8 +149,6 @@ body[data-page] .task-integrated-replay :is(.trace-text-block,.trace-code-block)
  .task-recording-layout :is(.task-replay-observations,#task-video-status){grid-column:1}
  .task-recording-layout .task-replay-observations{max-height:220px}
 }
-.reference-replay{margin-bottom:20px}
-#reference-replay-panel:not([hidden]){margin-top:12px}
 .replay-source-logs{margin-top:12px;color:var(--ink);font-size:16px}
 .replay-source-logs summary{cursor:pointer;width:fit-content;padding-block:8px}
 .replay-source-logs ul{margin:4px 0 8px;padding-left:24px;overflow-wrap:anywhere}

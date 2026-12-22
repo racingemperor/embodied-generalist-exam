@@ -34,8 +34,9 @@ test('demonstrations prioritize reference and after-training replays across all 
  assert.equal(TaskMedia.demonstrations('D06')[0].label,'After training · Replay 1');
  const clips=TaskMedia.forModel('D06','gpt6-astra');
  assert.equal(clips.length,16);assert.equal(clips.filter(c=>c.label.startsWith('Before training')).length,8);
- assert.equal(TaskMedia.demonstrations('B01')[0].id,'reference/B01/engineering-multiview.mp4');
- assert.equal(TaskMedia.demonstrations('B07')[0].id,'reference/B07/engineering-multiview.mp4');
+ assert.equal(TaskMedia.demonstrations('B01')[0].id,'reference/B01/engineering.mp4');
+ assert.equal(TaskMedia.demonstrations('B02')[0].id,'reference/B02/engineering.mp4');
+ assert.equal(TaskMedia.demonstrations('B07')[0].id,'reference/B07/engineering.mp4');
  assert.equal(TaskMedia.demonstrations('D01')[0].id,'reference/D01/forward_standard_hd.mp4');
  assert.match(TaskMedia.demonstrations('F01')[0].id,/attempt-01-finished\.mp4$/);
  assert.equal(TaskMedia.forModel('C01','opus5-5')[0].id,'claude-opus-5.5/C01/video.mp4');

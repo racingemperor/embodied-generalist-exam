@@ -144,7 +144,7 @@ window.TaskMedia=(()=>{
  const base=`https://huggingface.co/datasets/${repository}/resolve/${revision}`;
  const logBase=`https://huggingface.co/datasets/${repository}/blob/${revision}`;
  const priority=file=>{
-  const views=['video_overview_hd.mp4','video_third_person_hd.mp4','video_front_hd.mp4','hero.mp4','video_head_hd.mp4','engineering-multiview.mp4','engineering.mp4','forward_standard_hd.mp4'];
+  const views=['video_overview_hd.mp4','video_third_person_hd.mp4','video_front_hd.mp4','hero.mp4','video_head_hd.mp4','engineering.mp4','engineering-multiview.mp4','forward_standard_hd.mp4'];
   if(file.startsWith('replay-before-rl-'))return 100+Number(file.match(/(\d+)\.mp4$/)[1]);
   if(file.startsWith('replay-'))return Number(file.match(/(\d+)\.mp4$/)[1]);
   if(file.endsWith('_standard_hd.mp4')&&!views.includes(file))return 10;

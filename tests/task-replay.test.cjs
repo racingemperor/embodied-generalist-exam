@@ -22,7 +22,8 @@ function replay({withVideo=false,withResults=false,withFootage=false,search,even
  context.history={replaceState(_a,_b,url){context.location=new URL(url,context.location);}};
  if(withFootage){
   const clips=[{id:'camera-head',label:'Head',src:'https://example.test/head.mp4'},{id:'camera-wrist',label:'Wrist',src:'https://example.test/wrist.mp4'}];
-  context.window.TaskMedia={forModel:(task,model)=>task==='T06'&&model==='model-a'?clips:[]};
+  const referenceClips=[{id:'reference-scene',label:'Scene',src:'https://example.test/reference.mp4'}];
+  context.window.TaskMedia={forModel:(task,model)=>task==='T06'&&model==='model-a'?clips:task==='T06'&&model==='reference'?referenceClips:[]};
   context.Leaderboard.roster=recorded.models;
  }
  vm.createContext(context);
@@ -196,4 +197,13 @@ test('video-only footage has a seekable timeline and empty trace panels, with a 
  r.controller.mountRecording(r.host,{id:'T06'},{modelId:'model-a',source:'official',report:r.context.Results.official});
  assert.match(r.host.innerHTML,/task-footage-select/);
  assert.doesNotMatch(r.host.innerHTML,/data-replay-model/);
+});
+
+test('reference footage stays outside model performance recordings',()=>{
+ const r=replay({withFootage:true,search:'?data=official'});
+ assert.doesNotMatch(r.host.innerHTML,/data-replay-model="reference"/);
+ assert.match(r.host.innerHTML,/data-replay-model="model-a"/);
+ r.clickModel('model-a');
+ assert.match(r.host.innerHTML,/src="https:\/\/example\.test\/head\.mp4"/);
+ assert.doesNotMatch(r.host.innerHTML,/reference\.mp4/);
 });

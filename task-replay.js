@@ -19,7 +19,7 @@ window.TaskReplay=(()=>{
  const episode=()=>episodes().find(e=>e.id===activeEpisode)||null;
  const footage=()=>source==='official'?(window.TaskMedia?.forModel(activeTask.id,activeModel)||[]):[];
  const logsFor=model=>source==='official'?(window.TaskMedia?.logsFor?.(activeTask.id,model)||[]):[];
- const canOpen=model=>models().some(m=>m.id===model)||(!recordingContext&&model==='reference'&&logsFor(model).length>0);
+ const canOpen=model=>models().some(m=>m.id===model);
  function recording(){
   const e=episode();if(e)return e;
   const clips=footage();
@@ -57,11 +57,9 @@ window.TaskReplay=(()=>{
  }
  function modelList(replay){
   const stats=Results.summarize(report(),[activeTask.id]);
-  const referenceOpen=modelOpen&&activeModel==='reference';
   const referenceResult=source==='official'?Results.reference?.results.find(r=>r.task_id===activeTask.id):null;
   const referenceScore=referenceResult?`<p class="reference-score">Reference solution score: <strong>${points(Results.taskScore(referenceResult))}</strong> / 100${typeof referenceResult.success==='boolean'?` · ${referenceResult.success?'Success':'Failure'}`:''}</p>`:'';
-  const reference=logsFor('reference').length?`<div class="reference-replay"><button type="button" class="lab-button" data-replay-model="reference" aria-expanded="${referenceOpen}" aria-controls="reference-replay-panel">Reference replay</button><div id="reference-replay-panel"${referenceOpen?'':' hidden'}>${referenceOpen?replay:''}</div></div>`:'';
-  return `<section class="task-model-results" aria-labelledby="task-model-results-title">${referenceScore}${reference}<div class="task-model-results-heading"><h3 id="task-model-results-title">Model performance</h3></div><div class="task-model-columns" aria-hidden="true"><span>Model / harness</span><span>Average score</span><span>Trials</span><span>Recordings</span><span></span></div><div class="task-model-list">${models().map((m,index)=>{
+  return `<section class="task-model-results" aria-labelledby="task-model-results-title">${referenceScore}<div class="task-model-results-heading"><h3 id="task-model-results-title">Model performance</h3></div><div class="task-model-columns" aria-hidden="true"><span>Model / harness</span><span>Average score</span><span>Trials</span><span>Recordings</span><span></span></div><div class="task-model-list">${models().map((m,index)=>{
    const s=stats.find(x=>x.id===m.id),count=report().episodes.filter(e=>e.task_id===activeTask.id&&e.model_id===m.id).length+(source==='official'?(window.TaskMedia?.forModel(activeTask.id,m.id).length||0):0),open=modelOpen&&m.id===activeModel;
    const result=report().results.find(r=>r.model_id===m.id&&r.task_id===activeTask.id),outcome=typeof result?.success==='boolean'?`Reported outcome: ${result.success?'Success':'Failure'}`:'';
    const pending=s?.score==null,fill=pending?'':`<i style="width:${Math.max(0,Math.min(100,s.score*100))}%"></i>`,panel=`task-model-panel-${index}`,button=`task-model-toggle-${index}`;
