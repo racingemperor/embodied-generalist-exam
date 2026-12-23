@@ -42,7 +42,6 @@
 .flight-stop-rail .flight-overall-stop{background:linear-gradient(140deg,#7bb6df,#b4a1d9 52%,#e5c389);color:#172839}
 .flight-stop-rail>button:focus-visible{outline:2px solid #ffffff;outline-offset:2px}
 .flight-closeup-caption{position:absolute;left:48%;bottom:80px;right:70px;z-index:2;pointer-events:none;text-align:center;text-shadow:0 2px 10px #000}
-.flight-closeup-caption>span{display:block;font-size:14px;letter-spacing:.08em;color:#aabfdc;margin-bottom:10px}
 .flight-closeup-caption>strong{display:block;font-size:26px;line-height:1.2;color:#fff;font-weight:500}
 .flight-model-card{position:absolute;left:24px;top:108px;width:min(310px,calc(100% - 90px));padding:24px;z-index:7;border:1px solid var(--line);border-top:3px solid var(--model-color);border-radius:20px;background:color-mix(in srgb,var(--paper) 96%,transparent);color:var(--ink);box-shadow:0 16px 60px #0003;max-height:calc(100% - 160px);overflow-y:auto;cursor:default;scrollbar-width:thin;backdrop-filter:blur(12px)}
 .flight-model-card[hidden],.flight-closeup-caption[hidden]{display:none}
@@ -52,10 +51,9 @@
 .flight-card-identity h3{font-size:21px;line-height:1.25;letter-spacing:-.02em;margin:0 10px 5px 0;color:inherit}
 .flight-card-identity span{font-size:15px;color:var(--muted)}
 .flight-model-card>p{margin:18px 0;color:var(--muted);font-size:15px;line-height:1.7}
-.flight-card-score{display:flex;align-items:center;gap:14px;background:var(--surface);border-radius:12px;padding:14px}
-.flight-card-score>span{display:grid;place-items:center;min-width:36px;height:36px;border-radius:8px;background:var(--model-color);color:#fff;font-weight:700;font-size:15px}
-.flight-card-score>div>strong{display:block;font-size:39px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.045em;margin-bottom:5px}
-.flight-card-score>div>span{font-size:14px;color:var(--muted)}
+.flight-card-score{display:flex;align-items:baseline;white-space:nowrap;background:var(--surface);border-radius:12px;padding:14px}
+.flight-card-score>strong{font-size:39px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+.flight-card-score>small{margin-left:4px;font-size:16px;color:var(--muted);font-variant-numeric:tabular-nums}
 .flight-model-card dl{display:flex;justify-content:space-between;gap:12px;margin:18px 0}
 .flight-model-card dt{font-size:14px;color:var(--muted);margin-bottom:5px}
 .flight-model-card dd{margin:0;font-size:15px;font-weight:700}
@@ -72,5 +70,5 @@
 
 /* Model descriptions follow the site's readable body scale. */
 .flight-model-card>p{font-size:19px;color:var(--ink)}
-.flight-card-identity span,.flight-card-score>div>span,.flight-model-card dt{font-size:17px;color:var(--ink)}
+.flight-card-identity span,.flight-model-card dt{font-size:17px;color:var(--ink)}
 .flight-model-card dd,.flight-card-results{font-size:18px;color:var(--ink)}

@@ -86,7 +86,7 @@ window.RocketLeaderboard=(()=>{
    const site=FlightSites.forModel(model),card=root.querySelector('.flight-model-card');
    if(!card)return;
    card.hidden=false;card.style.setProperty('--model-color',model.color||colors[models.indexOf(model)%colors.length]);
-   card.innerHTML=`<button type="button" class="flight-card-close" data-close-flight-card aria-label="Close model overview">×</button><div class="flight-card-identity"><img src="${h(logoFor(model))}" width="36" height="36" alt=""><div><h3>${h(model.name)}</h3><span>${h(site.company)}</span></div></div><p>${h(site.description)}</p><div class="flight-card-score"><span>#${model.rank??'—'}</span><div><strong>${scorePoints(model)}</strong><span>${scoreLabel(model)}</span></div></div><dl><div><dt>Harness</dt><dd>${h(model.agent||'—')}</dd></div><div><dt>Scored tasks</dt><dd>${model.coverage??0} / ${model.scopeSize??0}</dd></div><div><dt>Launch city</dt><dd>${h(site.city)}</dd></div></dl><button class="flight-card-results" type="button" data-flight-results="${h(id)}" data-board-model="${h(id)}">View task results <span aria-hidden="true">↗</span></button>`;
+   card.innerHTML=`<button type="button" class="flight-card-close" data-close-flight-card aria-label="Close model overview">×</button><div class="flight-card-identity"><img src="${h(logoFor(model))}" width="36" height="36" alt=""><div><h3>${h(model.name)}</h3><span>${h(site.company)}</span></div></div><p>${h(site.description)}</p><div class="flight-card-score"><span class="sr-only">${scoreLabel(model)}: </span><strong>${scorePoints(model)}</strong><small aria-hidden="true">/100.0</small></div><dl><div><dt>Harness</dt><dd>${h(model.agent||'—')}</dd></div><div><dt>Scored tasks</dt><dd>${model.coverage??0} / ${model.scopeSize??0}</dd></div><div><dt>Launch city</dt><dd>${h(site.city)}</dd></div></dl><button class="flight-card-results" type="button" data-flight-results="${h(id)}" data-board-model="${h(id)}">View task results <span aria-hidden="true">↗</span></button>`;
    buttons.forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.flightModel===id)));
   }
   function closeCard(){cardModel='';const card=root.querySelector('.flight-model-card');if(card)card.hidden=true;buttons.forEach(b=>b.setAttribute('aria-expanded','false'));}
@@ -96,7 +96,7 @@ window.RocketLeaderboard=(()=>{
    host.classList.toggle('is-focused',Boolean(focused));
    root.querySelectorAll('[data-flight-stop]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.flightStop===focused)));
    const caption=root.querySelector('.flight-closeup-caption'),model=models.find(m=>m.id===focused);
-   if(caption){caption.hidden=!model;caption.innerHTML=model?`<span>#${model.rank??'—'} · ${h(FlightSites.forModel(model).company)}</span><strong>${h(model.name)}</strong>`:'';}
+   if(caption){caption.hidden=!model;caption.innerHTML=model?`<strong>${h(model.name)}</strong>`:'';}
    const status=root.querySelector('[data-flight-status]');if(status)status.textContent=model?`${model.name}, ${scoreLabel(model)} ${scorePoints(model)}, ${model.coverage??0} of ${model.scopeSize??0} tasks scored, launch city ${FlightSites.forModel(model).city}`:'Overall overview';
    syncLabels();if(notify)onFocus?.(focused);wake();
   }
