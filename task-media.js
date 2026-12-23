@@ -220,5 +220,20 @@ window.TaskMedia=(()=>{
   for(const model of ['gpt6-astra','minimax-m3-1-flash','deepseek-v4-1-flash','glm-5-3-flash','kimi-k3-1-pro','opus5-5']){const clips=forModel(task,model);if(clips.length)return clips;}
   return [];
  };
- return Object.freeze({repository,revision,forModel,logsFor,loadTimeline,demonstrations,taskIds:Object.freeze([...new Set(groups.flatMap(g=>g.tasks))].sort()),videoCount:groups.reduce((n,g)=>n+g.tasks.length*g.files.length,0)});
+ function bestDemonstration(task,results=window.Results){
+  // Select by task score before looking for footage, so a lower score cannot win.
+  const candidates=[results.reference,results.official].filter(Boolean).flatMap(report=>report.models.flatMap(model=>{
+   const score=results.taskScore(report.results.find(row=>row.task_id===task&&row.model_id===model.id));
+   return score==null?[]:[{model,score}];
+  }));
+  if(!candidates.length)return null;
+  const score=Math.max(...candidates.map(row=>row.score));
+  const winners=candidates.filter(row=>row.score===score);
+  for(const {model} of winners){
+   const clips=forModel(task,model.id);
+   if(clips.length)return {model,score,clips};
+  }
+  return {...winners[0],clips:[]};
+ }
+ return Object.freeze({repository,revision,forModel,logsFor,loadTimeline,demonstrations,bestDemonstration,taskIds:Object.freeze([...new Set(groups.flatMap(g=>g.tasks))].sort()),videoCount:groups.reduce((n,g)=>n+g.tasks.length*g.files.length,0)});
 })();

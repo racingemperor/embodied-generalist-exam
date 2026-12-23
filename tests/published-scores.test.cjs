@@ -4,15 +4,15 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {load}=require('./helpers.cjs');
 
-const context=load(['score-data','results','leaderboard']);
-const {Results,Leaderboard,TASKS}=context;
+const context=load(['score-data','results','leaderboard','task-media']);
+const {Results,Leaderboard,TASKS,TaskMedia}=context;
 const result=(model,task)=>Results.official.results.find(r=>r.model_id===model&&r.task_id===task);
 
 test('the supplied task scores retain numeric zero, unknown scores and independent success flags',()=>{
  assert.equal(Results.official.models.length,8);
- assert.equal(Results.official.results.length,403);
- assert.equal(Results.reference.results.length,58);
- assert.equal(Results.official.generated_at,'2026-12-18T08:09Z');
+ assert.equal(Results.official.results.length,438);
+ assert.equal(Results.reference.results.length,73);
+ assert.equal(Results.official.generated_at,'2026-12-23T09:57Z');
  assert.equal(Results.taskScore(result('gpt6-astra','A05')),.3123);
  assert.equal(Results.taskScore(result('gpt6-astra','F01')),.975688);
  assert.equal(result('gpt6-astra','F01').success,true);
@@ -20,7 +20,9 @@ test('the supplied task scores retain numeric zero, unknown scores and independe
  assert.equal(result('gpt6-astra','C24').success,false);
  assert.equal(Results.taskScore(result('gpt6-astra','B02')),0);
  assert.equal(Results.taskScore(result('gpt6-astra','B03')),null);
- assert.equal(result('opus5-5','A11'),undefined);
+ assert.equal(result('gpt6-astra','B03').success,false);
+ assert.equal(Results.taskScore(result('opus5-5','A11')),.2306);
+ assert.equal(result('opus5-5','F03').success,undefined);
  assert.ok(Results.official.results.every(r=>r.trials===undefined&&r.duration_sum_s===undefined));
  assert.equal(Results.official.episodes.length,0);
 });
@@ -28,8 +30,8 @@ test('the supplied task scores retain numeric zero, unknown scores and independe
 test('null scores do not complete coverage or create ranks, while complete suites have exact averages',()=>{
  const rows=Results.summarize(Results.official,TASKS.map(t=>t.id));
  assert.deepEqual(Array.from(rows,r=>[r.id,r.coverage]),[
-  ['gpt6-astra',71],['opus5-5',49],['gemini-4',0],['grok-4-7',0],
-  ['deepseek-v4-1-flash',71],['glm-5-3-flash',61],['kimi-k3-1-pro',71],['minimax-m3-1-flash',71]
+  ['gpt6-astra',71],['opus5-5',69],['gemini-4',0],['grok-4-7',0],
+  ['deepseek-v4-1-flash',71],['glm-5-3-flash',71],['kimi-k3-1-pro',71],['minimax-m3-1-flash',71]
  ]);
  assert.ok(rows.every(r=>r.score===null&&!r.complete));
  assert.ok(rows.filter(r=>r.coverage).every(r=>r.trials===null&&r.duration===null));
@@ -62,13 +64,29 @@ test('live comparisons show scores and reference values without creating referen
  assert.ok(!view.rankedModels.some(m=>m.id==='reference'));
  assert.match(view.html,/reference-results/);
  assert.match(view.html,/Reference solution <small>Not ranked/);
- assert.match(view.html,/Scores updated 2026-12-18/);
+ assert.match(view.html,/Scores updated 2026-12-23/);
  assert.match(view.detailHTML,/data-model-task="A05"[\s\S]*?31\.2/);
  assert.doesNotMatch(view.detailHTML,/undefined|NaN/);
  const unknown=view.detailHTML.match(/data-model-task="B03"[\s\S]*?<\/tr>/)[0];
  assert.match(unknown,/overall-track is-pending/);
  assert.match(unknown,/<td>—<\/td>/);
  assert.match(view.html,/Success/);assert.match(view.html,/Failure/);
+});
+
+test('task demonstrations select the highest score across reference and models without substituting lower scores',()=>{
+ const best=id=>TaskMedia.bestDemonstration(id);
+ assert.equal(best('A02').clips[0].id,'reference/A02/video_head_hd.mp4','a reference clip wins a tie when available');
+ assert.equal(best('C03').clips[0].id,'claude-opus-5.5/C03/video.mp4');
+ assert.equal(best('B05').clips[0].sceneOnly,true);
+ assert.equal(best('B05').model.id,'gpt6-astra','exclude the unscored reference despite its footage');
+ assert.equal(best('F04').score,0,'a measured zero can be the best score');
+ assert.equal(best('F04').clips[0].id,'gpt-6.2-astra/F04/attempt-01-finished.mp4');
+ for(const [task,model] of [['B08','reference'],['D10','glm-5-3-flash']]){
+  assert.equal(best(task).model.id,model);
+  assert.equal(best(task).score,1);
+  assert.equal(best(task).clips.length,0);
+ }
+ for(const task of ['B03','B06'])assert.equal(best(task),null);
 });
 
 test('the three live score views load the supplied snapshot before Results',()=>{

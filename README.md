@@ -7,7 +7,7 @@ The research website for **Embodied Generalist Exam**, a benchmark evaluating fo
 ## Features
 
 - **Home:** benchmark introduction, task previews and an Overall leaderboard.
-- **Task:** reference demonstrations and model recordings with camera and training-stage selection, plus searchable, filterable task cards with objectives, evaluation criteria and model results. Expand a model to inspect synchronized video, inputs, outputs and code.
+- **Task:** demonstrations from the highest-scoring reference or model, plus searchable task cards with objectives, evaluation criteria and model results. Expand a model to inspect its recordings and synchronized inputs, outputs and code where available.
 - **Leaderboard:** a scrollable Overall/model explorer with camera flights to each model’s rocket, concentric score orbits and a rotatable geographic Earth and provider launch cities, plus sortable task scores and detailed model comparisons. Overall scores weight the six suites equally.
 - **Report:** the research paper and project repository.
 - **Contribute and Community:** proposal and contact channels.
@@ -31,4 +31,4 @@ Research code: [ALEXander22568/AI4Robot](https://github.com/ALEXander22568/AI4Ro
 
 ## Published scores
 
-The December 18, 2026 evaluation snapshot supplies task scores and outcomes for six models and a separate reference solution. `score-data.js` preserves missing scores as null; unknown trial counts and timings are omitted. Task and suite scores use the existing six-suite aggregation rule. Incomplete models remain unranked, and reference solutions never enter the model standings. Recordings and logs retain their existing sources; this score snapshot does not establish a matching evaluation run.
+The December 23, 2026 evaluation snapshot supplies task scores and outcomes for six models and a separate reference solution. `score-data.js` preserves missing scores as null; unknown trial counts and timings are omitted. Overall weights the six suites equally. Incomplete models remain unranked, and reference solutions never enter model standings. Task demonstrations use available footage from a top-scoring source for that task, preferring reference footage in a tie. The score snapshot does not identify individual recordings.
