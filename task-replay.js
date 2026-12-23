@@ -330,7 +330,7 @@ window.TaskReplay=(()=>{
   draw();syncURL();
  }
  const mount=(element,task,{autoplay=false}={})=>mountView(element,task,null,autoplay);
- const mountRecording=(element,task,context)=>mountView(element,task,context);
+ const mountRecording=(element,task,context)=>mountView(element,task,context,true);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
  window.addEventListener('pagehide',suspend);
  return {mount,mountRecording,suspend,unmount};

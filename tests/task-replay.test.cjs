@@ -124,14 +124,17 @@ test('a fixed-model recording keeps leaderboard URL state and only renders that 
  assert.equal(r.context.location.href,before);
 });
 
-test('switching fixed-model recordings pauses the old player and ignores its delayed rejection',()=>{
+test('fixed-model videos autoplay muted, and switching pauses the old player and ignores its delayed rejection',()=>{
  const r=replay({withVideo:true});
  const report=r.context.Results.demo;
  r.controller.mountRecording(r.host,{id:'T06'},{modelId:'model-a',source:'demo',report});
- r.clickPlay();const pauses=r.video.pauseCount;
+ assert.equal(r.video.muted,true);
+ assert.equal(r.element('[data-replay-action="play"]').attributes['aria-label'],'Pause');
+ const pauses=r.video.pauseCount;
  r.controller.mountRecording(r.host,{id:'T21'},{modelId:'model-b',source:'demo',report});
  assert.equal(r.video.pauseCount,pauses+1);
  assert.match(r.host.innerHTML,/No recordings for this model on this task/);
+ assert.equal(r.playFailures.length,1,'opening a task without video must not start another player');
  assert.doesNotThrow(()=>r.playFailures[0](new Error('Old playback interrupted')));
  r.controller.mount(r.host,{id:'T06'});
  assert.match(r.host.innerHTML,/data-replay-model/,'normal Task view is restored after leaving the fixed-model mode');
