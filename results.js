@@ -131,9 +131,10 @@ window.Results = (() => {
       const trials=rows.every(r=>r.trials!==undefined)?rows.reduce((n,r)=>n+r.trials,0):null,successes=rows.length&&rows.every(r=>r.successes!==undefined)?rows.reduce((n,r)=>n+r.successes,0):null;
       const coverage=scoredRows.length,complete=taskIds.length>0&&coverage===taskIds.length;
       const categoryValues=[...new Set(taskIds.map(id=>TASKS.find(t=>t.id===id).category))].map(id=>mean(scoredRows.filter(r=>TASKS.find(t=>t.id===r.task_id).category===id).map(taskScore)));
-      const score=complete?mean(categoryValues):null;
+      const availableCategoryValues=categoryValues.filter(value=>value!==null);
+      const score=complete?mean(categoryValues):null,availableScore=mean(availableCategoryValues);
       const duration=trials&&rows.every(r=>r.duration_sum_s!==undefined)?rows.reduce((n,r)=>n+r.duration_sum_s,0)/trials:null;
-      return {...model,trials,successes,score,coverage,complete,duration};
+      return {...model,trials,successes,score,availableScore,coverage,complete,duration};
     });
   }
   function csv(rows){return '\uFEFF'+rows.map(row=>row.map(v=>{let value=String(v??'');if(typeof v==='string'&&/^[=+\-@\t\r]/.test(value))value="'"+value;return '"'+value.replaceAll('"','""')+'"';}).join(',')).join('\r\n');}

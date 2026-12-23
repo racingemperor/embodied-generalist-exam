@@ -73,6 +73,16 @@ test('live comparisons show scores and reference values without creating referen
  assert.match(view.html,/Success/);assert.match(view.html,/Failure/);
 });
 
+test('rocket flights use measured partial task means without granting an Overall rank or inventing zero scores',()=>{
+ const rows=Results.summarize(Results.official,TASKS.map(t=>t.id));
+ const view=Leaderboard.render({report:Results.official,rows,tasks:TASKS,source:'official',href:()=>''});
+ const rockets=Leaderboard.sceneStandings(view.rankedModels);
+ assert.equal(rockets.length,6,'only models with measured task scores should have positioned rockets');
+ assert.ok(rockets.every(m=>m.score!=null&&m.rank==null&&m.coverage>0));
+ assert.ok(view.rankedModels.filter(m=>!m.coverage).every(m=>m.score==null));
+ assert.match(Leaderboard.rankings(view.rankedModels,'').toLowerCase(),/scored tasks/);
+});
+
 test('task demonstrations select the highest score across reference and models without substituting lower scores',()=>{
  const best=id=>TaskMedia.bestDemonstration(id);
  assert.equal(best('A02').clips[0].id,'reference/A02/video_head_hd.mp4','a reference clip wins a tie when available');
