@@ -144,7 +144,8 @@ body[data-page] .task-integrated-replay :is(.trace-text-block,.trace-code-block)
  .task-recording-layout :is(.episode-visuals,.episode-replay-side){display:contents}
  .task-recording-layout .episode-visuals>.evidence-panel-heading{grid-area:1/1;margin:0}
  .task-recording-layout .episode-trace>.evidence-panel-heading{grid-area:1/2}
- .task-recording-layout .episode-stage{grid-area:2/1/span 3;align-self:stretch;width:100%;min-height:220px;aspect-ratio:auto}
+ .task-recording-layout :is(.episode-stage,.replay-video-frame){grid-area:2/1/span 3}
+ .task-recording-layout .episode-stage{align-self:stretch;width:100%;min-height:220px;aspect-ratio:auto}
  .task-recording-layout .episode-stage video{width:100%;height:auto;max-height:var(--replay-height)}
  .is-footage .episode-stage video{max-height:min(42svh,380px)}
  .task-recording-layout .episode-replay-side :is(.trace-text-block,.trace-code-block){grid-column:2;contain:size}
@@ -160,6 +161,12 @@ body[data-page] .task-integrated-replay :is(.trace-text-block,.trace-code-block)
 .replay-source-logs li+li{margin-top:6px}
 
 .reference-score{font-size:16px;line-height:1.6;margin:12px 0;color:var(--ink)}
+
+/* Keep playback controls outside the cropped recording. */
+.replay-video-frame{min-width:0}
+.replay-video-controls{display:flex;align-items:center;gap:12px;margin-top:8px}
+.replay-video-controls button svg{width:18px;height:18px}
+.replay-video-controls input{flex:1;min-width:0;min-height:44px;accent-color:var(--accent)}
 
 /* Show the main camera viewport embedded in the B group screen recordings. */
 #task-focus .task-demo-stage.is-scene-crop,:is(#task-replay,#model-focus) .task-recording-layout .episode-stage.is-scene-crop{position:relative;display:block;flex:none;align-self:start;min-height:0;height:auto;aspect-ratio:424/312;overflow:hidden}

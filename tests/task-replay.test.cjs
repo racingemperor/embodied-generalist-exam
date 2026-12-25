@@ -9,7 +9,7 @@ function replay({withVideo=false,withResults=false,withFootage=false,search,even
  const recorded={models:[{id:'model-a',name:'Test model',agent:'Test harness'},{id:'model-b',name:'Zero model',agent:'Test harness'},{id:'model-c',name:'Pending model',agent:'Test harness'}],results:[],episodes:[{id:'recording-1',model_id:'model-a',task_id:'T06',duration_s:4,events,video:{src:'https://example.test/recording.mp4'}}]};
  const video={currentTime:0,playbackRate:1,pauseCount:0,listeners:{},pause(){this.pauseCount++;},addEventListener(name,listener){this.listeners[name]=listener;},play(){return {catch(callback){playFailures.push(callback);}};}};
  function element(selector){
-  if(!elements.has(selector))elements.set(selector,{dataset:{},attributes:{},style:{setProperty(){}},querySelectorAll:()=>[],setAttribute(k,v){this.attributes[k]=v;},focus(){this.focused=true;},scrollIntoView(){}});
+  if(!elements.has(selector))elements.set(selector,{dataset:{},attributes:{},style:{setProperty(){}},querySelectorAll:()=>[],setAttribute(k,v){this.attributes[k]=v;},getAttribute(k){return this.attributes[k];},focus(){this.focused=true;},scrollIntoView(){}});
   return elements.get(selector);
  }
  const context={
@@ -30,7 +30,12 @@ function replay({withVideo=false,withResults=false,withFootage=false,search,even
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../evidence.js'),'utf8'),context);
  context.Evidence=context.window.Evidence;
  vm.runInContext(fs.readFileSync(path.join(__dirname,'../task-replay.js'),'utf8'),context);
- const host={isConnected:true,innerHTML:'',querySelector:s=>s==='video'?(withVideo||withFootage?video:null):element(s),querySelectorAll:s=>s==='[data-replay-model]'?[...host.innerHTML.matchAll(/data-replay-model="([^"]+)"/g)].map(m=>Object.assign(element('model:'+m[1]),{dataset:{replayModel:m[1]}})):[]};
+ const host={isConnected:true,innerHTML:'',querySelector:s=>s==='video'?(withVideo||withFootage?video:null):element(s),querySelectorAll:s=>{
+  if(s==='[data-replay-model]')return [...host.innerHTML.matchAll(/data-replay-model="([^"]+)"/g)].map(m=>Object.assign(element('model:'+m[1]),{dataset:{replayModel:m[1]}}));
+  if(s==='[data-replay-seek]')return [...host.innerHTML.matchAll(/<input id="([^"]+)" data-replay-seek/g)].map(m=>element('#'+m[1]));
+  if(s==='[data-replay-action="play"]')return [...host.innerHTML.matchAll(/<button[^>]+data-replay-action="play"/g)].map((_,i)=>element(i?'#task-video-play':s));
+  return [];
+ }};
  const controller=context.window.TaskReplay;
  controller.mount(host,{id:'T06'});
  const clickAction=action=>host.onclick({target:{closest:s=>s==='button'?{dataset:{replayAction:action}}:null}});
@@ -177,6 +182,7 @@ test('video-only footage has a seekable timeline and empty trace panels, with a 
  assert.match(r.host.innerHTML,/episode-stage is-scene-crop/);
  assert.match(r.host.innerHTML,/src="https:\/\/example.test\/head.mp4"/);
  assert.match(r.host.innerHTML,/id="task-episode-seek"[^>]* disabled/);
+ assert.match(r.host.innerHTML,/<\/video><\/div>\s*<div class="replay-video-controls">.*id="task-video-seek"[^>]* disabled/s);
  assert.match(r.host.innerHTML,/Logs unavailable for this recording/);
  assert.match(r.element('#task-sync-content').innerHTML,/Model input.*Model output/s);
  assert.equal((r.element('#task-sync-content').innerHTML.match(/data-replay-copy[^>]* disabled/g)||[]).length,2);
@@ -185,10 +191,14 @@ test('video-only footage has a seekable timeline and empty trace panels, with a 
  r.video.duration=41.2;r.video.readyState=4;r.video.listeners.loadedmetadata();
  assert.equal(r.element('#task-episode-seek').disabled,false);
  assert.equal(r.element('#task-episode-seek').max,41.2);
- r.host.oninput({target:{id:'task-episode-seek',value:'10'}});
+ assert.equal(r.element('#task-video-seek').disabled,false);
+ assert.equal(r.element('#task-video-seek').max,41.2);
+ r.host.oninput({target:{id:'task-video-seek',value:'10'}});
  assert.equal(r.video.currentTime,10);
+ assert.equal(r.element('#task-episode-seek').value,10);
  r.video.currentTime=12;r.video.listeners.timeupdate();
  assert.equal(r.element('#task-episode-seek').value,12);
+ assert.equal(r.element('#task-video-seek').value,12);
  r.host.onchange({target:{id:'task-footage-select',value:'camera-wrist'}});
  assert.match(r.host.innerHTML,/src="https:\/\/example.test\/wrist.mp4"/);
  assert.match(r.host.innerHTML,/episode-stage is-scene-crop/);
@@ -201,6 +211,7 @@ test('video-only footage has a seekable timeline and empty trace panels, with a 
  assert.equal(r.context.Results.official.results.length,0);
  r.controller.mountRecording(r.host,{id:'T06'},{modelId:'model-a',source:'official',report:r.context.Results.official});
  assert.match(r.host.innerHTML,/task-footage-select/);
+ assert.match(r.host.innerHTML,/id="task-video-seek"/);
  assert.doesNotMatch(r.host.innerHTML,/data-replay-model/);
 });
 
