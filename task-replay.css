@@ -162,5 +162,5 @@ body[data-page] .task-integrated-replay :is(.trace-text-block,.trace-code-block)
 .reference-score{font-size:16px;line-height:1.6;margin:12px 0;color:var(--ink)}
 
 /* Show the main camera viewport embedded in the B group screen recordings. */
-#task-focus .task-demo-stage.is-scene-crop,#task-replay .task-recording-layout .episode-stage.is-scene-crop{position:relative;display:block;flex:none;align-self:start;min-height:0;height:auto;aspect-ratio:654/329;overflow:hidden}
-#task-focus .task-demo-stage.is-scene-crop video,#task-replay .task-recording-layout .episode-stage.is-scene-crop video{position:absolute;max-width:none;max-height:none;width:220.18%;height:389.06%;left:-6.73%;top:-106.99%;object-fit:fill}
+#task-focus .task-demo-stage.is-scene-crop,:is(#task-replay,#model-focus) .task-recording-layout .episode-stage.is-scene-crop{position:relative;display:block;flex:none;align-self:start;min-height:0;height:auto;aspect-ratio:424/312;overflow:hidden}
+#task-focus .task-demo-stage.is-scene-crop video,:is(#task-replay,#model-focus) .task-recording-layout .episode-stage.is-scene-crop video{position:absolute;max-width:none;max-height:none;width:339.623%;height:410.256%;left:-36.792%;top:var(--scene-offset,-114.744%);object-fit:fill}

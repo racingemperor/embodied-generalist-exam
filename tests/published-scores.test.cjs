@@ -12,7 +12,11 @@ test('the supplied task scores retain numeric zero, unknown scores and independe
  assert.equal(Results.official.models.length,8);
  assert.equal(Results.official.results.length,438);
  assert.equal(Results.reference.results.length,73);
- assert.equal(Results.official.generated_at,'2026-12-23T09:57Z');
+ assert.equal(Results.official.generated_at,'2026-12-25');
+ assert.equal(Results.taskScore(result('opus5-5','F01')),.948501);
+ assert.equal(result('opus5-5','F01').success,true);
+ assert.equal(Results.taskScore(result('opus5-5','F03')),.333333);
+ assert.equal(result('opus5-5','F03').success,false);
  assert.equal(Results.taskScore(result('gpt6-astra','A05')),.3123);
  assert.equal(Results.taskScore(result('gpt6-astra','F01')),.975688);
  assert.equal(result('gpt6-astra','F01').success,true);
@@ -22,7 +26,6 @@ test('the supplied task scores retain numeric zero, unknown scores and independe
  assert.equal(Results.taskScore(result('gpt6-astra','B03')),null);
  assert.equal(result('gpt6-astra','B03').success,false);
  assert.equal(Results.taskScore(result('opus5-5','A11')),.2306);
- assert.equal(result('opus5-5','F03').success,undefined);
  assert.ok(Results.official.results.every(r=>r.trials===undefined&&r.duration_sum_s===undefined));
  assert.equal(Results.official.episodes.length,0);
 });
@@ -30,7 +33,7 @@ test('the supplied task scores retain numeric zero, unknown scores and independe
 test('null scores do not complete coverage or create ranks, while complete suites have exact averages',()=>{
  const rows=Results.summarize(Results.official,TASKS.map(t=>t.id));
  assert.deepEqual(Array.from(rows,r=>[r.id,r.coverage]),[
-  ['gpt6-astra',71],['opus5-5',69],['gemini-4',0],['grok-4-7',0],
+  ['gpt6-astra',71],['opus5-5',71],['gemini-4',0],['grok-4-7',0],
   ['deepseek-v4-1-flash',71],['glm-5-3-flash',71],['kimi-k3-1-pro',71],['minimax-m3-1-flash',71]
  ]);
  assert.ok(rows.every(r=>r.score===null&&!r.complete));
@@ -64,7 +67,7 @@ test('live comparisons show scores and reference values without creating referen
  assert.ok(!view.rankedModels.some(m=>m.id==='reference'));
  assert.match(view.html,/reference-results/);
  assert.match(view.html,/Reference solution <small>Not ranked/);
- assert.match(view.html,/Scores updated 2026-12-23/);
+ assert.match(view.html,/Scores updated 2026-12-25/);
  assert.match(view.detailHTML,/data-model-task="A05"[\s\S]*?31\.2/);
  assert.doesNotMatch(view.detailHTML,/undefined|NaN/);
  const unknown=view.detailHTML.match(/data-model-task="B03"[\s\S]*?<\/tr>/)[0];
@@ -91,10 +94,16 @@ test('task demonstrations select the highest score across reference and models w
  assert.equal(best('B05').model.id,'gpt6-astra','exclude the unscored reference despite its footage');
  assert.equal(best('F04').score,0,'a measured zero can be the best score');
  assert.equal(best('F04').clips[0].id,'gpt-6.2-astra/F04/attempt-01-finished.mp4');
- for(const [task,model] of [['B08','reference'],['D10','glm-5-3-flash']]){
-  assert.equal(best(task).model.id,model);
-  assert.equal(best(task).score,1);
-  assert.equal(best(task).clips.length,0);
+ assert.equal(best('B08').clips[0].id,'reference/B08/engineering.mp4');
+ assert.equal(best('D10').clips[0].id,'glm-5.4/D10/replay-0.mp4');
+ assert.equal(best('F03').clips[0].id,'gpt-6.2-astra/F03/attempt-05-finished.mp4');
+ assert.equal(best('F05').clips[0].id,'gpt-6.2-astra/F05/attempt-04-finished.mp4');
+ for(const {id} of TASKS){
+  const scores=[...Results.official.results,...Results.reference.results].filter(row=>row.task_id===id&&row.score!==null);
+  if(!scores.length){assert.equal(best(id),null);continue;}
+  const choice=best(id),highest=Math.max(...scores.map(row=>row.score));
+  assert.ok(scores.some(row=>row.model_id===choice.model.id&&row.score===highest),id);
+  assert.ok(choice.clips.length&&choice.clips.every(clip=>clip.task_id===id&&clip.model_id===choice.model.id),id);
  }
  for(const task of ['B03','B06'])assert.equal(best(task),null);
 });

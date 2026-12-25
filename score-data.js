@@ -1,12 +1,12 @@
-/* Evaluation snapshot: 2026-12-23T09:57Z. Source XLSX SHA-256: c7298e22aab7ab7f10608149fe8889068e98c13bdbe8b1524c735c3be046f7f8.
- * Task scores only. Pass flags come from check marks; missing scores remain null.
+/* Evaluation snapshot: 2026-12-25. Source XLSX SHA-256: b0b7e8e08e20d7cdef479e37599f220b93610c10139d6a0a76bdfc603a5861d0.
+ * Task scores and pass flags come from the evaluation records; missing scores remain null.
  * Reference scores are separate from model standings. */
 window.PUBLISHED_RESULTS = {
   "schema_version": 1,
   "benchmark_version": "ege-2026-12-03",
   "protocol": "ege-2026-12-03 / simulation / main-layouts / equal-category-weight",
   "environment": "simulation",
-  "generated_at": "2026-12-23T09:57Z",
+  "generated_at": "2026-12-25",
   "models": [
     {
       "id": "gpt6-astra",
@@ -200,9 +200,9 @@ window.PUBLISHED_RESULTS = {
     {"model_id": "opus5-5", "task_id": "D10", "score": 0.0, "success": false},
     {"model_id": "opus5-5", "task_id": "E01", "score": 0.226, "success": false},
     {"model_id": "opus5-5", "task_id": "E02", "score": 0.0, "success": false},
-    {"model_id": "opus5-5", "task_id": "F01", "score": null},
+    {"model_id": "opus5-5", "task_id": "F01", "score": 0.948501, "success": true},
     {"model_id": "opus5-5", "task_id": "F02", "score": 0.957709, "success": true},
-    {"model_id": "opus5-5", "task_id": "F03", "score": null},
+    {"model_id": "opus5-5", "task_id": "F03", "score": 0.333333, "success": false},
     {"model_id": "opus5-5", "task_id": "F04", "score": 0.0, "success": false},
     {"model_id": "opus5-5", "task_id": "F05", "score": 0.0, "success": false},
     {"model_id": "deepseek-v4-1-flash", "task_id": "A01", "score": 0.05, "success": false},
@@ -499,12 +499,13 @@ window.PUBLISHED_RESULTS = {
     {"model_id": "minimax-m3-1-flash", "task_id": "F05", "score": 0.0, "success": false}
   ]
 };
+
 window.PUBLISHED_REFERENCE_RESULTS = {
   "schema_version": 1,
   "benchmark_version": "ege-2026-12-03",
   "protocol": "ege-2026-12-03 / simulation / main-layouts / equal-category-weight",
   "environment": "simulation",
-  "generated_at": "2026-12-23T09:57Z",
+  "generated_at": "2026-12-25",
   "models": [
     {
       "id": "reference",

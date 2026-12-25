@@ -1,25 +1,20 @@
 /* Research narrative, catalog and evaluation method. */
 const params=new URLSearchParams(location.search);
 const state={...TaskFilters.normalize({...Object.fromEntries(params),track:'all'}),search:(params.get('q')||'').slice(0,160),selected:TASKS.some(t=>t.id===params.get('task'))?params.get('task'):TASKS[0].id};
-// Home keeps its own preview selection, including tasks without reference footage.
-const HOME_WALL_MEDIA=Object.freeze(Object.fromEntries([
- ...TASKS.flatMap(t=>{const clip=window.TaskMedia?.demonstrations(t.id)[0];return clip?[[t.id,clip]]:[];}),
- ...Results.official.episodes.filter(e=>e.video).map(e=>[e.task_id,e.video])
-]));
 const HOME_WALL_COLUMNS=[
  ['A01','B04','C01','D01'],['A02','B07','C05','E01'],
  ['A03','D03','C11','F02'],['A05','B09','C21','D05'],
  ['A11','F03','C30','E02'],['A12','D04','D08','F05']
 ];
-const HOME_PREVIEW_BASE='https://github.com/racingemperor/embodied-generalist-exam/releases/download/home-previews-v1';
+const HOME_PREVIEW_BASE='https://github.com/racingemperor/embodied-generalist-exam/releases/download/home-previews-20261225';
 function homeWallTile(id,copy) {
- const t=task(id),clip=HOME_WALL_MEDIA[id];
+ const t=task(id);
  return `<a class="wall-tile" data-wall-task="${id}" href="${Site.href('tasks',{task:id})}" aria-label="Open ${id}: ${esc(t.name)}" ${copy?'tabindex="-1" aria-hidden="true"':''} style="--task-color:${group(t.group).color}">
   ${thumbnail(t,`wall-${id}-${copy}`)}
-  <img class="wall-poster" src="assets/home-posters/${id.toLowerCase()}.webp" alt="" width="480" height="310" loading="lazy" decoding="async">
-  ${clip?`<video data-home-video data-src="${HOME_PREVIEW_BASE}/${id.toLowerCase()}.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>`:''}
+  <img class="wall-poster" src="assets/home-posters/${id.toLowerCase()}.webp?v=20261225" alt="" width="480" height="310" loading="lazy" decoding="async">
+  <video data-home-video data-src="${HOME_PREVIEW_BASE}/${id.toLowerCase()}.mp4" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
   <span class="wall-tile-top"><span>${id} / ${esc(t.robot)}</span><span class="wall-tile-arrow" aria-hidden="true">↗</span></span>
-  <span class="wall-tile-caption"><strong>${esc(t.name)}</strong><span data-wall-media-label>${clip?'TASK VIDEO':'TASK'}</span></span>
+  <span class="wall-tile-caption"><strong>${esc(t.name)}</strong><span data-wall-media-label>TASK VIDEO</span></span>
  </a>`;
 }
 function homeHero(){return `<section class="hero hero-cinema" aria-labelledby="hero-title" data-motion="paused">
@@ -29,9 +24,7 @@ function homeHero(){return `<section class="hero hero-cinema" aria-labelledby="h
  </section>`;}
 function home(){return homeHero()+HomeOverview.introduction()+HomeOverview.shell()+HomeOverview.citation();}
 function taskCard(t) {
- const cover=window.TaskMedia.forModel(t.id,'reference').length
-  ?`<img class="task-thumbnail" src="assets/task-posters/${t.id.toLowerCase()}.webp" alt="" loading="lazy" decoding="async" width="480" height="300">`
-  :thumbnail(t);
+ const cover=`<img class="task-thumbnail" src="assets/task-posters/${t.id.toLowerCase()}.webp?v=20261225" alt="" loading="lazy" decoding="async" width="480" height="300">`;
  return `<button class="task-card" data-select="${t.id}" aria-haspopup="dialog" aria-controls="task-focus" aria-label="Open ${t.id}: ${t.name}" style="--task-color:${group(t.group).color}">
   <span class="task-card-image">${cover}<span class="task-card-id">${t.id}</span><span class="task-card-open" aria-hidden="true">↗</span></span>
   <span class="task-card-body"><span class="task-card-category">${t.robot}</span><strong class="task-card-title">${t.name}</strong><span class="task-card-goal">${t.goal}</span>
@@ -68,7 +61,7 @@ function taskDemonstration(t) {
  const caption=`${model.name} · Top task score: ${points} / 100`;
  return `<figure class="task-demo" aria-label="${esc(t.id)} task demonstration">
   <figcaption class="task-demo-heading"><div><strong>Task demonstration</strong><span>${esc(caption)}</span></div>${views.length>1&&views[0]===clip?`<label class="task-footage-picker">View<select id="task-demo-view">${views.map(c=>`<option value="${esc(c.src)}">${esc(c.label)}</option>`).join('')}</select></label>`:''}</figcaption>
-  <div class="task-demo-stage${clip.sceneOnly?' is-scene-crop':''}"><video id="task-demo-video" src="${esc(clip.src)}"${clip.sceneOnly?'':' controls'} muted playsinline preload="metadata" aria-label="${esc(t.name)} demonstration by ${esc(model.name)}"></video></div>
+  <div class="task-demo-stage${clip.sceneOnly?' is-scene-crop':''}"${clip.sceneOnly?` style="--scene-offset:${-clip.sceneOffset}%"`:''}><video id="task-demo-video" src="${esc(clip.src)}"${clip.sceneOnly?'':' controls'} muted playsinline preload="metadata" aria-label="${esc(t.name)} demonstration by ${esc(model.name)}"></video></div>
   ${clip.sceneOnly?`<div class="task-demo-controls"><button type="button" id="task-demo-play" class="lab-button" aria-label="Play">${Evidence.playbackIcon(false)}</button><input id="task-demo-seek" type="range" min="0" max="0" step="0.01" value="0" aria-label="Video time" disabled></div>`:''}
  </figure>`;
 }

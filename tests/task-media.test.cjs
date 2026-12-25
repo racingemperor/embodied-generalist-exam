@@ -4,7 +4,7 @@ const {load}=require('./helpers.cjs');
 
 test('all published footage maps to real task IDs and roster models at a fixed HF revision',()=>{
  const {TaskMedia,Results,TASKS}=load(['task-media','results']);
- assert.equal(TaskMedia.videoCount,1322);assert.equal(TaskMedia.taskIds.length,73);
+ assert.equal(TaskMedia.videoCount,1552);assert.equal(TaskMedia.taskIds.length,73);
  const paths=[],logs=[],timelines=[];
  for(const task of TASKS)for(const model of [...Results.roster,{id:'reference'}]){
   const clips=TaskMedia.forModel(task.id,model.id);
@@ -17,9 +17,10 @@ test('all published footage maps to real task IDs and roster models at a fixed H
    logs.push(log.src);if(log.name==='timeline.jsonl')timelines.push(log.src);
   }
  }
- assert.equal(paths.length,1322);assert.equal(new Set(paths).size,1322);
- assert.equal(logs.length,481);assert.equal(new Set(logs).size,481);
- assert.equal(timelines.length,107);
+ assert.equal(paths.length,1552);assert.equal(new Set(paths).size,1552);
+ assert.ok(paths.every(p=>!p.endsWith('/demonstration.mp4')),'exclude the B-suite human input demonstrations');
+ assert.equal(logs.length,573);assert.equal(new Set(logs).size,573);
+ assert.equal(timelines.length,119);
  assert.equal(Results.official.episodes.length,0);assert.equal(Results.official.results.length,0);
  assert.equal(Results.roster.find(m=>m.id==='gpt6-astra').name,'GPT-6.2-Astra');
  assert.equal(Results.roster.find(m=>m.id==='glm-5-3-flash').name,'GLM-5.4');
@@ -39,6 +40,8 @@ test('demonstrations prioritize reference and after-training replays across all 
  assert.equal(TaskMedia.demonstrations('B07')[0].id,'reference/B07/engineering.mp4');
  assert.equal(TaskMedia.forModel('B02','gpt6-astra')[0].sceneOnly,true);
  assert.equal(TaskMedia.forModel('B02','reference')[0].sceneOnly,false);
+ assert.ok(TaskMedia.forModel('B03','opus5-5')[0].sceneOffset>TaskMedia.forModel('B09','opus5-5')[0].sceneOffset);
+ assert.ok(TaskMedia.forModel('B09','opus5-5')[0].sceneOffset>TaskMedia.forModel('B02','opus5-5')[0].sceneOffset);
  assert.equal(TaskMedia.demonstrations('D01')[0].id,'reference/D01/forward_standard_hd.mp4');
  assert.match(TaskMedia.demonstrations('F01')[0].id,/attempt-01-finished\.mp4$/);
  assert.equal(TaskMedia.forModel('C01','opus5-5')[0].id,'claude-opus-5.5/C01/video.mp4');

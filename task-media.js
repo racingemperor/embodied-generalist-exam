@@ -1,14 +1,33 @@
 /* Published videos and source logs, separate from aggregate scores. */
 window.TaskMedia=(()=>{
  const repository='Embodied-Generalist-Exam/Embodied-Generalist-Exam-Video';
- const revision="c486610c50c48a10ae2adaba5e01de2a4b2fced4";
+ const revision="8a1c2542f1a71e8c235b1bcf8f491a05e3dffe7a";
  const groups=[
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["A01"],"files":["video_head_hd.mp4","video_left_wrist_hd.mp4","video_overview_hd.mp4","video_right_wrist_hd.mp4"],"logs":["agent_trajectory.json.gz","timeline.jsonl","trace.jsonl"]},
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["A02","A03"],"files":["video_head_hd.mp4","video_left_wrist_hd.mp4","video_right_wrist_hd.mp4"],"logs":["agent_trajectory.json.gz","timeline.jsonl","trace.jsonl"]},
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["A04","A06","A12"],"files":["video_head_hd.mp4","video_left_wrist_hd.mp4","video_right_wrist_hd.mp4"],"logs":["agent_trajectory.json","timeline.jsonl","trace.jsonl"]},
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["A05"],"files":["video_head_hd.mp4","video_wrist_hd.mp4"],"logs":["agent_trajectory.json.gz","timeline.jsonl","trace.jsonl"]},
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["A07"],"files":["video_head_hd.mp4","video_right_wrist_hd.mp4","video_third_person_hd.mp4"],"logs":["agent_trajectory.json","timeline.jsonl","trace.jsonl"]},
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["A08"],"files":["video_head_hd.mp4","video_palm_hd.mp4","video_third_person_hd.mp4"],"logs":["agent_trajectory.json","timeline.jsonl","trace.jsonl"]},
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["A09"],"files":["video_front_hd.mp4","video_head_hd.mp4","video_left_wrist_hd.mp4","video_right_wrist_hd.mp4","video_third_person_hd.mp4"],"logs":["agent_trajectory.json","timeline.jsonl","trace.jsonl"]},
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["A10"],"files":["video_front_hd.mp4","video_head_hd.mp4","video_left_wrist_hd.mp4","video_right_wrist_hd.mp4"],"logs":["agent_trajectory.json","timeline.jsonl","trace.jsonl"]},
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["A11"],"files":["video_front_hd.mp4","video_head_hd.mp4"],"logs":["agent_trajectory.json","timeline.jsonl","trace.jsonl"]},
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["B01","B02","B03","B04","B05","B06","B07","B08","B09","B10"],"files":["observations.mp4"],"logs":["computer.jsonl"]},
   {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["C01","C02","C03","C04"],"files":["video.mp4"],"logs":["agent_trajectory.json"]},
   {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["C05","C06","C07","C08","C09"],"files":["detail.mp4","front.mp4","hero.mp4"],"logs":["agent_trajectory.json"]},
   {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["C11","C12","C16","C17","C19","C20"],"files":["scene_hd.mp4"],"logs":["agent_trajectory.json"]},
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["C13","C14","C15","C18"],"files":["scene_hd.mp4"]},
   {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["C21"],"files":["replay_hd.mp4"],"logs":["agent_trajectory.json"]},
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["C22","C23","C24","C25","C26","C27","C28","C29","C30"],"files":["replay_hd.mp4"]},
   {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["D01"],"files":["backward_fast_hd.mp4","backward_push_hd.mp4","backward_slippery_payload_hd.mp4","backward_slow_hd.mp4","backward_standard_hd.mp4","forward_fast_hd.mp4","forward_push_hd.mp4","forward_slippery_payload_hd.mp4","forward_slow_hd.mp4","forward_standard_hd.mp4","strafe_left_fast_hd.mp4","strafe_left_push_hd.mp4","strafe_left_slippery_payload_hd.mp4","strafe_left_slow_hd.mp4","strafe_left_standard_hd.mp4","strafe_right_fast_hd.mp4","strafe_right_push_hd.mp4","strafe_right_slippery_payload_hd.mp4","strafe_right_slow_hd.mp4","strafe_right_standard_hd.mp4","turn_left_fast_hd.mp4","turn_left_push_hd.mp4","turn_left_slippery_payload_hd.mp4","turn_left_slow_hd.mp4","turn_left_standard_hd.mp4","turn_right_fast_hd.mp4","turn_right_push_hd.mp4","turn_right_slippery_payload_hd.mp4","turn_right_slow_hd.mp4","turn_right_standard_hd.mp4"]},
   {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["D03"],"files":["lie_down_push_hd.mp4","lie_down_slippery_payload_hd.mp4","lie_down_standard_hd.mp4"]},
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["D05","D07","D08"],"files":["replay-0.mp4","replay-1.mp4","replay-2.mp4","replay-3.mp4","replay-4.mp4","replay-5.mp4","replay-6.mp4","replay-7.mp4","replay-before-rl-0.mp4","replay-before-rl-1.mp4","replay-before-rl-2.mp4","replay-before-rl-3.mp4","replay-before-rl-4.mp4","replay-before-rl-5.mp4","replay-before-rl-6.mp4","replay-before-rl-7.mp4"]},
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["E01","E02"],"files":["video_head_hd.mp4"]},
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["F01"],"files":["attempt-01-aborted.mp4","attempt-02-finished.mp4","attempt-03-aborted.mp4","attempt-04-aborted.mp4"],"logs":["agent_trajectory.json.gz","video_attempts.json"]},
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["F02"],"files":["attempt-01-aborted.mp4","attempt-02-finished.mp4","attempt-03-aborted.mp4"],"logs":["agent_trajectory.json.gz","video_attempts.json"]},
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["F03"],"files":["attempt-02-aborted.mp4","attempt-03-finished.mp4","attempt-04-finished.mp4","attempt-05-finished.mp4"],"logs":["agent_trajectory.json.gz","video_attempts.json"]},
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["F04"],"files":["attempt-01-finished.mp4","attempt-02-finished.mp4"],"logs":["agent_trajectory.json.gz","video_attempts.json"]},
+  {"folder":"claude-opus-5.5","model":"opus5-5","tasks":["F05"],"files":["attempt-01-finished.mp4","attempt-02-aborted.mp4","attempt-03-aborted.mp4"],"logs":["agent_trajectory.json.gz","video_attempts.json"]},
   {"folder":"deepseek-v4.1-flash-1017","model":"deepseek-v4-1-flash","tasks":["A01"],"files":["video_head_hd.mp4","video_left_wrist_hd.mp4","video_overview_hd.mp4","video_right_wrist_hd.mp4"],"logs":["agent_trajectory.json","timeline.jsonl","trace.jsonl"]},
   {"folder":"deepseek-v4.1-flash-1017","model":"deepseek-v4-1-flash","tasks":["A02","A03","A04","A06","A12","A13","A14","A15","A16"],"files":["video_head_hd.mp4","video_left_wrist_hd.mp4","video_right_wrist_hd.mp4"],"logs":["agent_trajectory.json","timeline.jsonl","trace.jsonl"]},
   {"folder":"deepseek-v4.1-flash-1017","model":"deepseek-v4-1-flash","tasks":["A05"],"files":["video_head_hd.mp4","video_wrist_hd.mp4"],"logs":["agent_trajectory.json","timeline.jsonl","trace.jsonl"]},
@@ -26,11 +45,11 @@ window.TaskMedia=(()=>{
   {"folder":"deepseek-v4.1-flash-1017","model":"deepseek-v4-1-flash","tasks":["D03"],"files":["lie_down_push_hd.mp4","lie_down_slippery_payload_hd.mp4","lie_down_standard_hd.mp4"]},
   {"folder":"deepseek-v4.1-flash-1017","model":"deepseek-v4-1-flash","tasks":["D09"],"files":["replay-0.mp4","replay-1.mp4","replay-2.mp4","replay-3.mp4","replay-4.mp4","replay-5.mp4","replay-6.mp4","replay-7.mp4","replay-before-rl-0.mp4","replay-before-rl-1.mp4","replay-before-rl-2.mp4","replay-before-rl-3.mp4","replay-before-rl-4.mp4","replay-before-rl-5.mp4","replay-before-rl-6.mp4","replay-before-rl-7.mp4"],"logs":["agent_trajectory.json"]},
   {"folder":"deepseek-v4.1-flash-1017","model":"deepseek-v4-1-flash","tasks":["E01","E02"],"files":["video_head_hd.mp4"],"logs":["agent_trajectory.json","timeline.jsonl","trace.jsonl"]},
-  {"folder":"deepseek-v4.1-flash-1017","model":"deepseek-v4-1-flash","tasks":["F01"],"files":["attempt-01-aborted.mp4","attempt-02-aborted.mp4","attempt-05-aborted.mp4","attempt-06-aborted.mp4","attempt-07-aborted.mp4","attempt-08-aborted.mp4"]},
-  {"folder":"deepseek-v4.1-flash-1017","model":"deepseek-v4-1-flash","tasks":["F02"],"files":["attempt-01-aborted.mp4","attempt-02-aborted.mp4","attempt-03-finished.mp4"]},
-  {"folder":"deepseek-v4.1-flash-1017","model":"deepseek-v4-1-flash","tasks":["F03"],"files":["attempt-03-finished.mp4","attempt-04-finished.mp4","attempt-05-finished.mp4","attempt-06-finished.mp4","attempt-07-finished.mp4","attempt-08-finished.mp4","attempt-09-finished.mp4"]},
-  {"folder":"deepseek-v4.1-flash-1017","model":"deepseek-v4-1-flash","tasks":["F04"],"files":["attempt-01-finished.mp4","attempt-02-aborted.mp4","attempt-03-finished.mp4","attempt-04-finished.mp4"]},
-  {"folder":"deepseek-v4.1-flash-1017","model":"deepseek-v4-1-flash","tasks":["F05"],"files":["attempt-01-finished.mp4","attempt-02-aborted.mp4","attempt-03-aborted.mp4"]},
+  {"folder":"deepseek-v4.1-flash-1017","model":"deepseek-v4-1-flash","tasks":["F01"],"files":["attempt-01-aborted.mp4","attempt-02-aborted.mp4","attempt-05-aborted.mp4","attempt-06-aborted.mp4","attempt-07-aborted.mp4","attempt-08-aborted.mp4"],"logs":["agent_trajectory.json.gz","video_attempts.json"]},
+  {"folder":"deepseek-v4.1-flash-1017","model":"deepseek-v4-1-flash","tasks":["F02"],"files":["attempt-01-aborted.mp4","attempt-02-aborted.mp4","attempt-03-finished.mp4"],"logs":["agent_trajectory.json.gz","video_attempts.json"]},
+  {"folder":"deepseek-v4.1-flash-1017","model":"deepseek-v4-1-flash","tasks":["F03"],"files":["attempt-03-finished.mp4","attempt-04-finished.mp4","attempt-05-finished.mp4","attempt-06-finished.mp4","attempt-07-finished.mp4","attempt-08-finished.mp4","attempt-09-finished.mp4"],"logs":["agent_trajectory.json.gz","video_attempts.json"]},
+  {"folder":"deepseek-v4.1-flash-1017","model":"deepseek-v4-1-flash","tasks":["F04"],"files":["attempt-01-finished.mp4","attempt-02-aborted.mp4","attempt-03-finished.mp4","attempt-04-finished.mp4"],"logs":["agent_trajectory.json.gz","video_attempts.json"]},
+  {"folder":"deepseek-v4.1-flash-1017","model":"deepseek-v4-1-flash","tasks":["F05"],"files":["attempt-01-finished.mp4","attempt-02-aborted.mp4","attempt-03-aborted.mp4"],"logs":["agent_trajectory.json.gz","video_attempts.json"]},
   {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["A01"],"files":["video_head_hd.mp4","video_left_wrist_hd.mp4","video_overview_hd.mp4","video_right_wrist_hd.mp4"],"logs":["agent_model_io.jsonl","timeline.jsonl","trace.jsonl"]},
   {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["A02","A03","A04","A06","A12","A13","A14","A16"],"files":["video_head_hd.mp4","video_left_wrist_hd.mp4","video_right_wrist_hd.mp4"],"logs":["agent_model_io.jsonl","timeline.jsonl","trace.jsonl"]},
   {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["A05"],"files":["video_head_hd.mp4","video_wrist_hd.mp4"],"logs":["agent_zcode_stream.jsonl","timeline.jsonl","trace.jsonl"]},
@@ -40,6 +59,7 @@ window.TaskMedia=(()=>{
   {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["A10"],"files":["video_front_hd.mp4","video_head_hd.mp4","video_left_wrist_hd.mp4","video_right_wrist_hd.mp4"],"logs":["agent_model_io.jsonl","timeline.jsonl","trace.jsonl"]},
   {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["A11"],"files":["video_front_hd.mp4","video_head_hd.mp4"],"logs":["agent_model_io.jsonl","timeline.jsonl","trace.jsonl"]},
   {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["A15"],"files":["video_head_hd.mp4","video_left_wrist_hd.mp4","video_right_wrist_hd.mp4"],"logs":["agent_zcode_stream.jsonl","timeline.jsonl","trace.jsonl"]},
+  {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["B01","B02","B03","B04","B05","B06","B07","B08","B09","B10"],"files":["observations.mp4"]},
   {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["C01","C02","C03","C04"],"files":["video.mp4"],"logs":["agent_model_io.jsonl"]},
   {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["C05","C06","C07","C08","C09","C10"],"files":["detail.mp4","front.mp4","hero.mp4"],"logs":["agent_model_io.jsonl"]},
   {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["C11","C12","C13","C14","C15","C16","C17","C18","C19","C20"],"files":["scene_hd.mp4"],"logs":["agent_model_io.jsonl"]},
@@ -48,7 +68,13 @@ window.TaskMedia=(()=>{
   {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["D02"],"files":["sit_push_hd.mp4","sit_slippery_payload_hd.mp4","sit_standard_hd.mp4"]},
   {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["D03"],"files":["lie_down_push_hd.mp4","lie_down_slippery_payload_hd.mp4","lie_down_standard_hd.mp4"]},
   {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["D04"],"files":["backflip_standard_hd.mp4"]},
+  {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["D07","D08","D10"],"files":["replay-0.mp4","replay-1.mp4","replay-2.mp4","replay-3.mp4","replay-4.mp4","replay-5.mp4","replay-6.mp4","replay-7.mp4","replay-before-rl-0.mp4","replay-before-rl-1.mp4","replay-before-rl-2.mp4","replay-before-rl-3.mp4","replay-before-rl-4.mp4","replay-before-rl-5.mp4","replay-before-rl-6.mp4","replay-before-rl-7.mp4"]},
   {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["E01","E02"],"files":["video_head_hd.mp4"],"logs":["agent_model_io.jsonl","timeline.jsonl","trace.jsonl"]},
+  {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["F01"],"files":["attempt-01-aborted.mp4","attempt-02-aborted.mp4","attempt-03-aborted.mp4","attempt-04-aborted.mp4","attempt-05-aborted.mp4","attempt-06-aborted.mp4","attempt-09-aborted.mp4","attempt-10-aborted.mp4","attempt-11-aborted.mp4","attempt-12-aborted.mp4","attempt-13-aborted.mp4","attempt-17-aborted.mp4","attempt-18-aborted.mp4","attempt-19-aborted.mp4","attempt-20-aborted.mp4","attempt-21-aborted.mp4","attempt-22-aborted.mp4","attempt-23-finished.mp4"],"logs":["video_attempts.json"]},
+  {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["F02"],"files":["attempt-01-aborted.mp4","attempt-02-aborted.mp4","attempt-03-finished.mp4","attempt-05-finished.mp4","attempt-07-finished.mp4","attempt-10-finished.mp4"],"logs":["video_attempts.json"]},
+  {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["F03"],"files":["attempt-01-finished.mp4","attempt-02-finished.mp4"],"logs":["video_attempts.json"]},
+  {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["F04"],"files":["attempt-01-aborted.mp4","attempt-02-aborted.mp4","attempt-03-aborted.mp4","attempt-04-finished.mp4","attempt-05-aborted.mp4","attempt-06-aborted.mp4","attempt-07-aborted.mp4","attempt-10-aborted.mp4","attempt-11-aborted.mp4","attempt-12-aborted.mp4","attempt-13-aborted.mp4","attempt-14-finished.mp4"],"logs":["video_attempts.json"]},
+  {"folder":"glm-5.4","model":"glm-5-3-flash","tasks":["F05"],"files":["attempt-01-finished.mp4","attempt-05-finished.mp4","attempt-06-aborted.mp4"],"logs":["video_attempts.json"]},
   {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["A01"],"files":["video_head_hd.mp4","video_left_wrist_hd.mp4","video_overview_hd.mp4","video_right_wrist_hd.mp4"],"logs":["agent_trajectory.json","timeline.jsonl","trace.jsonl"]},
   {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["A02","A03","A04","A06","A12","A13","A14","A15","A16"],"files":["video_head_hd.mp4","video_left_wrist_hd.mp4","video_right_wrist_hd.mp4"],"logs":["agent_trajectory.json","timeline.jsonl","trace.jsonl"]},
   {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["A05"],"files":["video_head_hd.mp4","video_wrist_hd.mp4"],"logs":["agent_trajectory.json","timeline.jsonl","trace.jsonl"]},
@@ -62,17 +88,17 @@ window.TaskMedia=(()=>{
   {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["C05","C06","C07","C08","C09","C10"],"files":["detail.mp4","front.mp4","hero.mp4"],"logs":["agent_trajectory.json"]},
   {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["C11","C12","C13","C14","C15","C16","C17","C18","C19","C20"],"files":["scene_hd.mp4"],"logs":["agent_trajectory.json"]},
   {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["C21","C22","C23","C24","C25","C26","C27","C28","C29","C30"],"files":["replay_hd.mp4"],"logs":["agent_trajectory.json"]},
-  {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["D01"],"files":["backward_fast_hd.mp4","backward_push_hd.mp4","backward_slippery_payload_hd.mp4","backward_slow_hd.mp4","backward_standard_hd.mp4","forward_fast_hd.mp4","forward_push_hd.mp4","forward_slippery_payload_hd.mp4","forward_slow_hd.mp4","forward_standard_hd.mp4","strafe_left_fast_hd.mp4","strafe_left_push_hd.mp4","strafe_left_slippery_payload_hd.mp4","strafe_left_slow_hd.mp4","strafe_left_standard_hd.mp4","strafe_right_fast_hd.mp4","strafe_right_push_hd.mp4","strafe_right_slippery_payload_hd.mp4","strafe_right_slow_hd.mp4","strafe_right_standard_hd.mp4","turn_left_fast_hd.mp4","turn_left_push_hd.mp4","turn_left_slippery_payload_hd.mp4","turn_left_slow_hd.mp4","turn_left_standard_hd.mp4","turn_right_fast_hd.mp4","turn_right_push_hd.mp4","turn_right_slippery_payload_hd.mp4","turn_right_slow_hd.mp4","turn_right_standard_hd.mp4"]},
+  {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["D01"],"files":["backward_fast_hd.mp4","backward_push_hd.mp4","backward_slippery_payload_hd.mp4","backward_slow_hd.mp4","backward_standard_hd.mp4","forward_fast_hd.mp4","forward_push_hd.mp4","forward_slippery_payload_hd.mp4","forward_slow_hd.mp4","forward_standard_hd.mp4","strafe_left_fast_hd.mp4","strafe_left_push_hd.mp4","strafe_left_slippery_payload_hd.mp4","strafe_left_slow_hd.mp4","strafe_left_standard_hd.mp4","strafe_right_fast_hd.mp4","strafe_right_push_hd.mp4","strafe_right_slippery_payload_hd.mp4","strafe_right_slow_hd.mp4","strafe_right_standard_hd.mp4","turn_left_fast_hd.mp4","turn_left_push_hd.mp4","turn_left_slippery_payload_hd.mp4","turn_left_slow_hd.mp4","turn_left_standard_hd.mp4","turn_right_fast_hd.mp4","turn_right_push_hd.mp4","turn_right_slippery_payload_hd.mp4","turn_right_slow_hd.mp4","turn_right_standard_hd.mp4"],"logs":["agent_trajectory.json.gz"]},
   {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["D02"],"files":["sit_push_hd.mp4","sit_slippery_payload_hd.mp4","sit_standard_hd.mp4"]},
   {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["D03"],"files":["lie_down_push_hd.mp4","lie_down_slippery_payload_hd.mp4","lie_down_standard_hd.mp4"]},
   {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["D04"],"files":["backflip_standard_hd.mp4"]},
   {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["D05","D06","D07","D08","D09"],"files":["replay-0.mp4","replay-1.mp4","replay-2.mp4","replay-3.mp4","replay-4.mp4","replay-5.mp4","replay-6.mp4","replay-7.mp4","replay-before-rl-0.mp4","replay-before-rl-1.mp4","replay-before-rl-2.mp4","replay-before-rl-3.mp4","replay-before-rl-4.mp4","replay-before-rl-5.mp4","replay-before-rl-6.mp4","replay-before-rl-7.mp4"],"logs":["agent_trajectory.json"]},
   {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["E01","E02"],"files":["video_head_hd.mp4"],"logs":["agent_trajectory.json","timeline.jsonl","trace.jsonl"]},
-  {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["F01"],"files":["attempt-01-finished.mp4","attempt-02-aborted.mp4"]},
-  {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["F02"],"files":["attempt-01-finished.mp4"]},
-  {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["F03"],"files":["attempt-01-finished.mp4","attempt-02-finished.mp4","attempt-03-finished.mp4","attempt-04-finished.mp4","attempt-05-finished.mp4","attempt-06-finished.mp4","attempt-07-aborted.mp4","attempt-08-aborted.mp4"]},
-  {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["F04"],"files":["attempt-01-finished.mp4","attempt-02-finished.mp4","attempt-03-aborted.mp4","attempt-04-aborted.mp4","attempt-05-aborted.mp4"]},
-  {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["F05"],"files":["attempt-01-finished.mp4","attempt-02-finished.mp4","attempt-03-finished.mp4","attempt-04-finished.mp4","attempt-05-aborted.mp4","attempt-06-aborted.mp4","attempt-07-aborted.mp4"]},
+  {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["F01"],"files":["attempt-01-finished.mp4","attempt-02-aborted.mp4"],"logs":["agent_trajectory.json.gz","video_attempts.json"]},
+  {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["F02"],"files":["attempt-01-finished.mp4"],"logs":["agent_trajectory.json.gz","video_attempts.json"]},
+  {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["F03"],"files":["attempt-01-finished.mp4","attempt-02-finished.mp4","attempt-03-finished.mp4","attempt-04-finished.mp4","attempt-05-finished.mp4","attempt-06-finished.mp4","attempt-07-aborted.mp4","attempt-08-aborted.mp4"],"logs":["agent_trajectory.json.gz","video_attempts.json"]},
+  {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["F04"],"files":["attempt-01-finished.mp4","attempt-02-finished.mp4","attempt-03-aborted.mp4","attempt-04-aborted.mp4","attempt-05-aborted.mp4"],"logs":["agent_trajectory.json.gz","video_attempts.json"]},
+  {"folder":"gpt-6.2-astra","model":"gpt6-astra","tasks":["F05"],"files":["attempt-01-finished.mp4","attempt-02-finished.mp4","attempt-03-finished.mp4","attempt-04-finished.mp4","attempt-05-aborted.mp4","attempt-06-aborted.mp4","attempt-07-aborted.mp4"],"logs":["agent_trajectory.json.gz","video_attempts.json"]},
   {"folder":"kimi-k3.1-pro","model":"kimi-k3-1-pro","tasks":["A01"],"files":["video_head_hd.mp4","video_left_wrist_hd.mp4","video_overview_hd.mp4","video_right_wrist_hd.mp4"],"logs":["agent_wire.jsonl","timeline.jsonl","trace.jsonl"]},
   {"folder":"kimi-k3.1-pro","model":"kimi-k3-1-pro","tasks":["A02","A03","A04","A06","A12","A13","A15","A16"],"files":["video_head_hd.mp4","video_left_wrist_hd.mp4","video_right_wrist_hd.mp4"],"logs":["agent_wire.jsonl","timeline.jsonl","trace.jsonl"]},
   {"folder":"kimi-k3.1-pro","model":"kimi-k3-1-pro","tasks":["A05"],"files":["video_head_hd.mp4","video_wrist_hd.mp4"],"logs":["agent_wire.jsonl","timeline.jsonl","trace.jsonl"]},
@@ -92,11 +118,11 @@ window.TaskMedia=(()=>{
   {"folder":"kimi-k3.1-pro","model":"kimi-k3-1-pro","tasks":["D07","D08"],"files":["replay-0.mp4","replay-1.mp4","replay-2.mp4","replay-3.mp4","replay-4.mp4","replay-5.mp4","replay-6.mp4","replay-7.mp4","replay-before-rl-0.mp4","replay-before-rl-1.mp4","replay-before-rl-2.mp4","replay-before-rl-3.mp4","replay-before-rl-4.mp4","replay-before-rl-5.mp4","replay-before-rl-6.mp4","replay-before-rl-7.mp4"],"logs":["agent_wire.jsonl"]},
   {"folder":"kimi-k3.1-pro","model":"kimi-k3-1-pro","tasks":["D10"],"files":["replay-0.mp4","replay-1.mp4","replay-2.mp4","replay-3.mp4","replay-4.mp4","replay-5.mp4","replay-6.mp4","replay-7.mp4","replay-before-rl-0.mp4","replay-before-rl-1.mp4","replay-before-rl-2.mp4","replay-before-rl-3.mp4","replay-before-rl-4.mp4","replay-before-rl-5.mp4","replay-before-rl-6.mp4","replay-before-rl-7.mp4"],"logs":["agent_wire-agent-0.jsonl","agent_wire.jsonl"]},
   {"folder":"kimi-k3.1-pro","model":"kimi-k3-1-pro","tasks":["E01","E02"],"files":["video_head_hd.mp4"],"logs":["agent_wire.jsonl","timeline.jsonl","trace.jsonl"]},
-  {"folder":"kimi-k3.1-pro","model":"kimi-k3-1-pro","tasks":["F01"],"files":["attempt-01-finished.mp4","attempt-02-aborted.mp4","attempt-03-aborted.mp4","attempt-04-finished.mp4","attempt-05-aborted.mp4","attempt-06-aborted.mp4","attempt-07-aborted.mp4","attempt-08-aborted.mp4","attempt-10-aborted.mp4","attempt-11-finished.mp4","attempt-12-finished.mp4"]},
-  {"folder":"kimi-k3.1-pro","model":"kimi-k3-1-pro","tasks":["F02"],"files":["attempt-01-finished.mp4","attempt-02-aborted.mp4","attempt-03-aborted.mp4","attempt-04-aborted.mp4","attempt-05-aborted.mp4","attempt-06-finished.mp4"]},
-  {"folder":"kimi-k3.1-pro","model":"kimi-k3-1-pro","tasks":["F03"],"files":["attempt-02-finished.mp4","attempt-03-finished.mp4","attempt-04-finished.mp4","attempt-05-finished.mp4","attempt-06-finished.mp4","attempt-08-finished.mp4"]},
-  {"folder":"kimi-k3.1-pro","model":"kimi-k3-1-pro","tasks":["F04"],"files":["attempt-01-finished.mp4","attempt-02-finished.mp4","attempt-03-finished.mp4","attempt-04-finished.mp4","attempt-05-finished.mp4","attempt-06-finished.mp4","attempt-07-finished.mp4","attempt-08-finished.mp4","attempt-09-finished.mp4","attempt-10-finished.mp4","attempt-11-finished.mp4","attempt-12-finished.mp4","attempt-13-finished.mp4","attempt-14-finished.mp4","attempt-15-finished.mp4","attempt-16-finished.mp4","attempt-17-finished.mp4","attempt-18-finished.mp4","attempt-19-finished.mp4","attempt-20-finished.mp4","attempt-21-finished.mp4"]},
-  {"folder":"kimi-k3.1-pro","model":"kimi-k3-1-pro","tasks":["F05"],"files":["attempt-01-finished.mp4","attempt-02-aborted.mp4","attempt-03-finished.mp4"]},
+  {"folder":"kimi-k3.1-pro","model":"kimi-k3-1-pro","tasks":["F01"],"files":["attempt-01-finished.mp4","attempt-02-aborted.mp4","attempt-03-aborted.mp4","attempt-04-finished.mp4","attempt-05-aborted.mp4","attempt-06-aborted.mp4","attempt-07-aborted.mp4","attempt-08-aborted.mp4","attempt-10-aborted.mp4","attempt-11-finished.mp4","attempt-12-finished.mp4"],"logs":["video_attempts.json"]},
+  {"folder":"kimi-k3.1-pro","model":"kimi-k3-1-pro","tasks":["F02"],"files":["attempt-01-finished.mp4","attempt-02-aborted.mp4","attempt-03-aborted.mp4","attempt-04-aborted.mp4","attempt-05-aborted.mp4","attempt-06-finished.mp4"],"logs":["video_attempts.json"]},
+  {"folder":"kimi-k3.1-pro","model":"kimi-k3-1-pro","tasks":["F03"],"files":["attempt-02-finished.mp4","attempt-03-finished.mp4","attempt-04-finished.mp4","attempt-05-finished.mp4","attempt-06-finished.mp4","attempt-08-finished.mp4"],"logs":["video_attempts.json"]},
+  {"folder":"kimi-k3.1-pro","model":"kimi-k3-1-pro","tasks":["F04"],"files":["attempt-01-finished.mp4","attempt-02-finished.mp4","attempt-03-finished.mp4","attempt-04-finished.mp4","attempt-05-finished.mp4","attempt-06-finished.mp4","attempt-07-finished.mp4","attempt-08-finished.mp4","attempt-09-finished.mp4","attempt-10-finished.mp4","attempt-11-finished.mp4","attempt-12-finished.mp4","attempt-13-finished.mp4","attempt-14-finished.mp4","attempt-15-finished.mp4","attempt-16-finished.mp4","attempt-17-finished.mp4","attempt-18-finished.mp4","attempt-19-finished.mp4","attempt-20-finished.mp4","attempt-21-finished.mp4"],"logs":["video_attempts.json"]},
+  {"folder":"kimi-k3.1-pro","model":"kimi-k3-1-pro","tasks":["F05"],"files":["attempt-01-finished.mp4","attempt-02-aborted.mp4","attempt-03-finished.mp4"],"logs":["video_attempts.json"]},
   {"folder":"minimax-m4","model":"minimax-m3-1-flash","tasks":["A01"],"files":["video_head_hd.mp4","video_left_wrist_hd.mp4","video_overview_hd.mp4","video_right_wrist_hd.mp4"],"logs":["agent_mcode.jsonl","timeline.jsonl","trace.jsonl"]},
   {"folder":"minimax-m4","model":"minimax-m3-1-flash","tasks":["A02","A03","A04","A06","A12","A13","A14","A15","A16"],"files":["video_head_hd.mp4","video_left_wrist_hd.mp4","video_right_wrist_hd.mp4"],"logs":["agent_mcode.jsonl","timeline.jsonl","trace.jsonl"]},
   {"folder":"minimax-m4","model":"minimax-m3-1-flash","tasks":["A05"],"files":["video_head_hd.mp4","video_wrist_hd.mp4"],"logs":["agent_mcode.jsonl","timeline.jsonl","trace.jsonl"]},
@@ -116,11 +142,11 @@ window.TaskMedia=(()=>{
   {"folder":"minimax-m4","model":"minimax-m3-1-flash","tasks":["D04"],"files":["backflip_standard_hd.mp4"]},
   {"folder":"minimax-m4","model":"minimax-m3-1-flash","tasks":["D05","D06","D07","D08","D09","D10"],"files":["replay-0.mp4","replay-1.mp4","replay-2.mp4","replay-3.mp4","replay-4.mp4","replay-5.mp4","replay-6.mp4","replay-7.mp4","replay-before-rl-0.mp4","replay-before-rl-1.mp4","replay-before-rl-2.mp4","replay-before-rl-3.mp4","replay-before-rl-4.mp4","replay-before-rl-5.mp4","replay-before-rl-6.mp4","replay-before-rl-7.mp4"],"logs":["agent_mcode.jsonl"]},
   {"folder":"minimax-m4","model":"minimax-m3-1-flash","tasks":["E01","E02"],"files":["video_head_hd.mp4"],"logs":["agent_mcode.jsonl","timeline.jsonl","trace.jsonl"]},
-  {"folder":"minimax-m4","model":"minimax-m3-1-flash","tasks":["F01"],"files":["attempt-01-aborted.mp4","attempt-02-aborted.mp4","attempt-03-finished.mp4"]},
-  {"folder":"minimax-m4","model":"minimax-m3-1-flash","tasks":["F02"],"files":["attempt-01-finished.mp4","attempt-02-aborted.mp4","attempt-03-finished.mp4"]},
-  {"folder":"minimax-m4","model":"minimax-m3-1-flash","tasks":["F03"],"files":["attempt-01-aborted.mp4","attempt-02-finished.mp4","attempt-03-finished.mp4"]},
-  {"folder":"minimax-m4","model":"minimax-m3-1-flash","tasks":["F04"],"files":["attempt-01-aborted.mp4","attempt-02-finished.mp4","attempt-03-finished.mp4","attempt-04-aborted.mp4","attempt-05-finished.mp4","attempt-06-aborted.mp4"]},
-  {"folder":"minimax-m4","model":"minimax-m3-1-flash","tasks":["F05"],"files":["attempt-01-finished.mp4"]},
+  {"folder":"minimax-m4","model":"minimax-m3-1-flash","tasks":["F01"],"files":["attempt-01-aborted.mp4","attempt-02-aborted.mp4","attempt-03-finished.mp4"],"logs":["video_attempts.json"]},
+  {"folder":"minimax-m4","model":"minimax-m3-1-flash","tasks":["F02"],"files":["attempt-01-finished.mp4","attempt-02-aborted.mp4","attempt-03-finished.mp4"],"logs":["video_attempts.json"]},
+  {"folder":"minimax-m4","model":"minimax-m3-1-flash","tasks":["F03"],"files":["attempt-01-aborted.mp4","attempt-02-finished.mp4","attempt-03-finished.mp4"],"logs":["video_attempts.json"]},
+  {"folder":"minimax-m4","model":"minimax-m3-1-flash","tasks":["F04"],"files":["attempt-01-aborted.mp4","attempt-02-finished.mp4","attempt-03-finished.mp4","attempt-04-aborted.mp4","attempt-05-finished.mp4","attempt-06-aborted.mp4"],"logs":["video_attempts.json"]},
+  {"folder":"minimax-m4","model":"minimax-m3-1-flash","tasks":["F05"],"files":["attempt-01-finished.mp4"],"logs":["video_attempts.json"]},
   {"folder":"reference","model":"reference","tasks":["A01"],"files":["video_head_hd.mp4","video_left_wrist_hd.mp4","video_overview_hd.mp4","video_right_wrist_hd.mp4"],"logs":["timeline.jsonl","trace.jsonl"]},
   {"folder":"reference","model":"reference","tasks":["A02","A03","A04","A06","A12","A13","A14","A15","A16"],"files":["video_head_hd.mp4","video_left_wrist_hd.mp4","video_right_wrist_hd.mp4"],"logs":["timeline.jsonl","trace.jsonl"]},
   {"folder":"reference","model":"reference","tasks":["A05"],"files":["video_head_hd.mp4","video_wrist_hd.mp4"],"logs":["timeline.jsonl","trace.jsonl"]},
@@ -129,7 +155,7 @@ window.TaskMedia=(()=>{
   {"folder":"reference","model":"reference","tasks":["A09"],"files":["video_front_hd.mp4","video_head_hd.mp4","video_left_wrist_hd.mp4","video_right_wrist_hd.mp4","video_third_person_hd.mp4"],"logs":["timeline.jsonl","trace.jsonl"]},
   {"folder":"reference","model":"reference","tasks":["A10"],"files":["video_front_hd.mp4","video_head_hd.mp4","video_left_wrist_hd.mp4","video_right_wrist_hd.mp4"],"logs":["timeline.jsonl","trace.jsonl"]},
   {"folder":"reference","model":"reference","tasks":["A11"],"files":["video_front_hd.mp4","video_head_hd.mp4"],"logs":["timeline.jsonl","trace.jsonl"]},
-  {"folder":"reference","model":"reference","tasks":["B01","B02","B03","B04","B05","B06","B07","B09","B10"],"files":["engineering-left_wrist.mp4","engineering-multiview.mp4","engineering-right_wrist.mp4","engineering.mp4"]},
+  {"folder":"reference","model":"reference","tasks":["B01","B02","B03","B04","B05","B06","B07","B08","B09","B10"],"files":["engineering-left_wrist.mp4","engineering-multiview.mp4","engineering-right_wrist.mp4","engineering.mp4"]},
   {"folder":"reference","model":"reference","tasks":["C01","C02","C03","C04"],"files":["video.mp4"]},
   {"folder":"reference","model":"reference","tasks":["C05","C06","C07","C08","C09","C10"],"files":["detail.mp4","front.mp4","hero.mp4"]},
   {"folder":"reference","model":"reference","tasks":["C11","C12","C13","C14","C15","C16","C17","C18","C19","C20"],"files":["scene_hd.mp4"]},
@@ -141,6 +167,10 @@ window.TaskMedia=(()=>{
   {"folder":"reference","model":"reference","tasks":["E01","E02"],"files":["video_head_hd.mp4"],"logs":["timeline.jsonl","trace.jsonl"]}
  ];
  const index=new Map(),logIndex=new Map();
+ // The main camera viewport in the B-suite captures moves down for longer task headers.
+ const sceneCropTop=task=>['B03','B06'].includes(task)?490:Number(task.slice(1))>=7?402:358;
+ // Within the winning model, these attempts have the highest native score in video_attempts.json.
+ const preferredDemonstrations={F03:'gpt-6.2-astra/F03/attempt-05-finished.mp4',F05:'gpt-6.2-astra/F05/attempt-04-finished.mp4'};
  const base=`https://huggingface.co/datasets/${repository}/resolve/${revision}`;
  const logBase=`https://huggingface.co/datasets/${repository}/blob/${revision}`;
  const priority=file=>{
@@ -164,7 +194,8 @@ window.TaskMedia=(()=>{
   const key=`${task}/${group.model}`;
   const clips=[...group.files].sort((a,b)=>priority(a)-priority(b)||a.localeCompare(b)).map(file=>{
    const path=`${folder}/${file}`;
-   return Object.freeze({id:path,task_id:task,model_id:group.model,label:label(file),sceneOnly:file==='observations.mp4',src:`${base}/${path}`});
+   const sceneOnly=file==='observations.mp4';
+   return Object.freeze({id:path,task_id:task,model_id:group.model,label:label(file),sceneOnly,sceneOffset:sceneOnly?sceneCropTop(task)/312*100:null,src:`${base}/${path}`});
   });
   index.set(key,Object.freeze(clips));
   if(group.logs)logIndex.set(key,Object.freeze(group.logs.map(name=>Object.freeze({name,href:`${logBase}/${folder}/${name}`,src:`${base}/${folder}/${name}`}))));
@@ -231,7 +262,8 @@ window.TaskMedia=(()=>{
   const winners=candidates.filter(row=>row.score===score);
   for(const {model} of winners){
    const clips=forModel(task,model.id);
-   if(clips.length)return {model,score,clips};
+   const preferred=clips.find(clip=>clip.id===preferredDemonstrations[task]);
+   if(clips.length)return {model,score,clips:preferred?[preferred,...clips.filter(clip=>clip!==preferred)]:clips};
   }
   return {...winners[0],clips:[]};
  }
