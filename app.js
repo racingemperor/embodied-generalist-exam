@@ -61,28 +61,8 @@ function taskDemonstration(t) {
  const caption=`${model.name} · Top task score: ${points} / 100`;
  return `<figure class="task-demo" aria-label="${esc(t.id)} task demonstration">
   <figcaption class="task-demo-heading"><div><strong>Task demonstration</strong><span>${esc(caption)}</span></div>${views.length>1&&views[0]===clip?`<label class="task-footage-picker">View<select id="task-demo-view">${views.map(c=>`<option value="${esc(c.src)}">${esc(c.label)}</option>`).join('')}</select></label>`:''}</figcaption>
-  <div class="task-demo-stage${clip.sceneOnly?' is-scene-crop':''}"${clip.sceneOnly?` style="--scene-offset:${-clip.sceneOffset}%"`:''}><video id="task-demo-video" src="${esc(clip.src)}"${clip.sceneOnly?'':' controls'} muted playsinline preload="metadata" aria-label="${esc(t.name)} demonstration by ${esc(model.name)}"></video></div>
-  ${clip.sceneOnly?`<div class="task-demo-controls"><button type="button" id="task-demo-play" class="lab-button" aria-label="Play">${Evidence.playbackIcon(false)}</button><input id="task-demo-seek" type="range" min="0" max="0" step="0.01" value="0" aria-label="Video time" disabled></div>`:''}
+  <div class="task-demo-stage"><video id="task-demo-video" src="${esc(clip.src)}" controls muted playsinline preload="metadata" aria-label="${esc(t.name)} demonstration by ${esc(model.name)}"></video></div>
  </figure>`;
-}
-function wireTaskDemonstration(){
- const button=$('#task-demo-play');
- if(!button)return;
- const video=$('#task-demo-video'),seek=$('#task-demo-seek');
- button.onclick=()=>{
-  if(video.paused)video.play().catch(()=>{});
-  else video.pause();
- };
- seek.oninput=()=>{video.currentTime=Number(seek.value);};
- const sync=()=>{
-  if(Number.isFinite(video.duration)&&video.duration>0){seek.max=video.duration;seek.disabled=false;}
-  seek.value=video.currentTime;
-  const playing=!video.paused&&!video.ended;
-  const label=playing?'Pause':'Play';
-  if(button.getAttribute('aria-label')!==label){button.setAttribute('aria-label',label);button.innerHTML=Evidence.playbackIcon(playing);}
- };
- for(const event of ['loadedmetadata','timeupdate','play','pause','ended'])video.addEventListener(event,sync);
- sync();
 }
 function pauseTaskDemonstration(){ $('#task-demo-video')?.pause(); }
 function playTaskDemonstration(){
@@ -102,7 +82,6 @@ function detail() {
  ${t.paperFigure?`<section class="task-evidence-details task-article-section" aria-labelledby="task-evidence-title"><h3 id="task-evidence-title">Task execution sequence</h3><figure class="task-paper-figure"><a href="${esc(t.paperFigure)}" target="_blank" rel="noopener" aria-label="Open ${esc(t.name)} evaluation sequence at full resolution"><img src="${esc(t.paperFigure)}" alt="${esc(t.name)} execution sequence" loading="lazy" width="2808" height="1410"></a></figure></section>`:''}
  ${t.source?`<div class="task-specification-link"><a class="text-link" href="${esc(t.source)}" target="_blank" rel="noopener">Task specification on GitHub ↗</a>${(t.sourceDetails||[]).map(source=>`<a class="text-link" href="${esc(source.url)}" target="_blank" rel="noopener">${esc(source.label)} ↗</a>`).join('')}</div>`:''}
  <nav class="task-pagination" aria-label="Previous and next task"><button data-select="${ts[index-1]?.id||''}" ${index<=0?'disabled':''}><span>Previous task</span><strong>${ts[index-1]?`${ts[index-1].id} · ${ts[index-1].name}`:'Start of selection'}</strong></button><span>${index+1} / ${ts.length}</span><button data-select="${ts[index+1]?.id||''}" ${index===ts.length-1?'disabled':''}><span>Next task</span><strong>${ts[index+1]?`${ts[index+1].id} · ${ts[index+1].name}`:'End of selection'}</strong></button></nav>`;
- wireTaskDemonstration();
  TaskReplay.mount($('#task-replay'),t,{autoplay:true});
 }
 function saveTaskView(){const p=new URLSearchParams(location.search);for(const [key,value]of Object.entries({task:state.taskOpen?state.selected:'',...TaskFilters.normalize(state),q:state.search}))if(value&&value!=='all')p.set(key,value);else p.delete(key);p.delete('page');p.delete('view');p.delete('group');if(!state.taskOpen){p.delete('episode');p.delete('episodeModel');}history.replaceState({},'',location.pathname+(p.size?'?'+p:'')+location.hash);Site.refreshLinks();}

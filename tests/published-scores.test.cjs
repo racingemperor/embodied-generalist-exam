@@ -90,7 +90,7 @@ test('task demonstrations select the highest score across reference and models w
  const best=id=>TaskMedia.bestDemonstration(id);
  assert.equal(best('A02').clips[0].id,'reference/A02/video_head_hd.mp4','a reference clip wins a tie when available');
  assert.equal(best('C03').clips[0].id,'claude-opus-5.5/C03/video.mp4');
- assert.equal(best('B05').clips[0].sceneOnly,true);
+ assert.equal(best('B05').clips[0].id,'gpt-6.2-astra/B05/observations.mp4');
  assert.equal(best('B05').model.id,'gpt6-astra','exclude the unscored reference despite its footage');
  assert.equal(best('F04').score,0,'a measured zero can be the best score');
  assert.equal(best('F04').clips[0].id,'gpt-6.2-astra/F04/attempt-01-finished.mp4');

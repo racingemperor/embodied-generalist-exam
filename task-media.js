@@ -168,7 +168,6 @@ window.TaskMedia=(()=>{
  ];
  const index=new Map(),logIndex=new Map();
  // The main camera viewport in the B-suite captures moves down for longer task headers.
- const sceneCropTop=task=>['B03','B06'].includes(task)?490:Number(task.slice(1))>=7?402:358;
  // Within the winning model, these attempts have the highest native score in video_attempts.json.
  const preferredDemonstrations={F03:'gpt-6.2-astra/F03/attempt-05-finished.mp4',F05:'gpt-6.2-astra/F05/attempt-04-finished.mp4'};
  const base=`https://huggingface.co/datasets/${repository}/resolve/${revision}`;
@@ -194,8 +193,7 @@ window.TaskMedia=(()=>{
   const key=`${task}/${group.model}`;
   const clips=[...group.files].sort((a,b)=>priority(a)-priority(b)||a.localeCompare(b)).map(file=>{
    const path=`${folder}/${file}`;
-   const sceneOnly=file==='observations.mp4';
-   return Object.freeze({id:path,task_id:task,model_id:group.model,label:label(file),sceneOnly,sceneOffset:sceneOnly?sceneCropTop(task)/312*100:null,src:`${base}/${path}`});
+   return Object.freeze({id:path,task_id:task,model_id:group.model,label:label(file),src:`${base}/${path}`});
   });
   index.set(key,Object.freeze(clips));
   if(group.logs)logIndex.set(key,Object.freeze(group.logs.map(name=>Object.freeze({name,href:`${logBase}/${folder}/${name}`,src:`${base}/${folder}/${name}`}))));

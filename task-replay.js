@@ -2,13 +2,6 @@
 window.TaskReplay=(()=>{
  const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const points=v=>v==null?'—':(v*100).toFixed(1);
- const videoTime=seconds=>{
-  const whole=Math.floor(seconds),minutes=Math.floor(whole/60),hours=Math.floor(minutes/60);
-  return `${hours?`${hours}:${String(minutes%60).padStart(2,'0')}`:minutes}:${String(whole%60).padStart(2,'0')}`;
- };
- const playerIcon=paths=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
- const soundIcon=muted=>playerIcon(`<path d="M3 9h4l5-5v16l-5-5H3z"/>${muted?'<path d="m16 9 5 6m0-6-5 6"/>':'<path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>'}`);
- const screenIcon=expanded=>playerIcon(expanded?'<path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>':'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>');
  const positions=new Map(),selections=new Map(),footageSelections=new Map();
  const timelines=new Map();
  const displayedTrace=new WeakMap();
@@ -38,7 +31,7 @@ window.TaskReplay=(()=>{
   if(e&&video?.readyState>=2)time=Math.min(video.currentTime,e.duration_s);
   if(e)positions.set(key(e),time);
   playing=false;cancelAnimationFrame(raf);video?.pause();
-  updatePlayButtons();
+  const button=host.querySelector('[data-replay-action="play"]');if(button){button.innerHTML=Evidence.playbackIcon(false);button.setAttribute('aria-label','Play');}
  }
  function unmount(){suspend();timelineRequest?.abort();mountVersion++;host=null;activeTask=null;activeRecording=null;recordingContext=null;}
  function syncURL(){
@@ -80,7 +73,6 @@ window.TaskReplay=(()=>{
  function viewer(e){
   const {src,poster,label}=e.video||{};
   const reference=e.model_id==='reference';
-  const sceneOnly=!!e.video?.sceneOnly;
   const hasTrace=e.events.length>0||!e.footage;
   channels=Evidence.timeline(e);
   const lane=kind=>{
@@ -97,36 +89,23 @@ window.TaskReplay=(()=>{
   const picker=!e.footage
    ?`<label>Episode<select id="task-episode-select">${episodes().map(r=>`<option value="${h(r.id)}"${r.id===e.id?' selected':''}>${h(r.preview?r.id:`${r.id} · ${r.status}`)}</option>`).join('')}</select></label><p>${e.preview?'':`${h(e.status)} · seed ${e.seed} · layout ${e.layout}`}</p>`
    :`<label>Recording<select id="task-footage-select">${footage().map(clip=>`<option value="${h(clip.id)}"${clip.id===e.id?' selected':''}>${h(clip.label)}</option>`).join('')}</select></label>`;
-  const scrubber=(id,label)=>`<input id="${id}" data-replay-seek type="range" min="0" max="${e.duration_s}" step="0.01" value="${time}" aria-label="${label}"${e.duration_s?'':' disabled'}>`;
-  const playButton=()=>`<button type="button" class="lab-button playback-toggle" data-replay-action="play" aria-label="Play" title="Play">${Evidence.playbackIcon(false)}</button>`;
-  const speedOptions=[0.5,1,2,4].map(v=>`<option value="${v}"${v===speed?' selected':''}>${v}×</option>`).join('');
-  const controls=sceneOnly&&src?`<div class="replay-video-controls" role="group" aria-label="Video controls">
-   <div class="replay-video-toolbar">
-    ${playButton()}<span class="replay-video-clock" id="task-video-clock"></span>
-    <button type="button" data-replay-action="mute" aria-label="Mute" title="Mute">${soundIcon(false)}</button>
-    <button type="button" data-replay-action="fullscreen" aria-label="Full screen" title="Full screen"${document.fullscreenEnabled?'':' hidden'}>${screenIcon(false)}</button>
-    <label class="replay-video-menu" title="Playback speed">${playerIcon('<path d="M12 5h.01m-.01 7h.01m-.01 7h.01" stroke-width="3.5"/>')}<select id="task-video-speed" aria-label="Video playback speed">${speedOptions}</select></label>
-   </div>
-   ${scrubber('task-video-seek','Recording position')}
-  </div>`:'';
-  const stage=`<div class="episode-stage${sceneOnly?' is-scene-crop':''}"${sceneOnly&&Number.isFinite(e.video.sceneOffset)?` style="--scene-offset:${-e.video.sceneOffset}%"`:''}>${src?`<video id="task-episode-video" src="${h(src)}"${poster?` poster="${h(poster)}"`:''}${label?` aria-label="${h(label)}"`:''} preload="metadata" playsinline${sceneOnly?'':' controls'}></video>`:Evidence.slot('VIDEO','Model episode recording','','episode-video-slot')}${controls}</div>`;
   return `<div class="replay-recording-heading">${picker}</div>
    <div class="episode-timeline replay-timeline">
     <div class="replay-toolbar">
-     ${playButton()}
+     <button type="button" class="lab-button playback-toggle" data-replay-action="play" aria-label="Play" title="Play">${Evidence.playbackIcon(false)}</button>
      <output id="task-episode-clock"></output>
      <div class="replay-timeline-legend"><span class="replay-input"><i aria-hidden="true"></i>${reference?'Run input':'Model input'}</span><span class="replay-output"><i aria-hidden="true"></i>${reference?'Run output':'Model output'}</span></div>
-     <label>Speed<select id="task-episode-speed">${speedOptions}</select></label>
+     <label>Speed<select id="task-episode-speed">${[0.5,1,2,4].map(v=>`<option value="${v}"${v===speed?' selected':''}>${v}×</option>`).join('')}</select></label>
     </div>
     <div class="replay-event-lanes">${lane('input')}${lane('output')}
-     <div class="replay-scrubber">${scrubber('task-episode-seek',hasTrace?'Episode time':'Video time')}</div>
+     <div class="replay-scrubber"><input id="task-episode-seek" type="range" min="0" max="${e.duration_s}" step="0.01" value="${time}" aria-label="${hasTrace?'Episode time':'Video time'}"${e.duration_s?'':' disabled'}></div>
      <div class="replay-ruler" aria-hidden="true">${[0,.25,.5,.75,1].map(f=>`<span style="left:${f*100}%"></span>`).join('')}</div>
     </div>
    </div>
    <div class="episode-synchronized task-recording-layout${e.footage?' is-footage':''}">
     <section class="episode-visuals${e.events.some(ev=>ev.images?.length)?' has-observations':''}">
      <div class="evidence-panel-heading"><h4>${hasTrace?'Episode video':'Recording video'}</h4></div>
-     ${controls?`<div class="replay-video-frame">${stage}</div>`:stage}
+     <div class="episode-stage">${src?`<video id="task-episode-video" src="${h(src)}"${poster?` poster="${h(poster)}"`:''}${label?` aria-label="${h(label)}"`:''} preload="metadata" playsinline controls></video>`:Evidence.slot('VIDEO','Model episode recording','','episode-video-slot')}</div>
      <p id="task-video-status" role="status"></p><div id="task-observations" class="task-replay-observations"></div>
     </section>
     <div class="episode-replay-side">
@@ -154,30 +133,17 @@ window.TaskReplay=(()=>{
    if(autoplay&&video&&!document.hidden){video.muted=true;play(true);}
   }
  }
- function updatePlayButtons(){
-  const label=playing?'Pause':'Play';
-  for(const button of host.querySelectorAll('[data-replay-action="play"]')){
-   if(button.getAttribute('aria-label')===label)continue;
-   button.innerHTML=Evidence.playbackIcon(playing);button.setAttribute('aria-label',label);button.title=label;
-  }
- }
  function updateClock(e){
+  const seek=host.querySelector('#task-episode-seek');
+  if(!seek)return;
   const duration=e.duration_s;
   const elapsed=duration?time:0;
-  const progress=`${duration?elapsed/duration*100:0}%`;
-  for(const seek of host.querySelectorAll('[data-replay-seek]')){
-   seek.max=duration;seek.disabled=!duration;seek.value=elapsed;
-   seek.setAttribute('aria-valuetext',duration?`${elapsed.toFixed(1)} of ${duration.toFixed(1)} seconds`:'Video duration unavailable');
-  }
+  seek.value=elapsed;
+  seek.setAttribute('aria-valuetext',duration?`${elapsed.toFixed(1)} of ${duration.toFixed(1)} seconds`:'Video duration unavailable');
   host.querySelector('#task-episode-clock').textContent=`${elapsed.toFixed(2)} / ${duration?duration.toFixed(2)+'s':'—'}`;
-  host.querySelector('.replay-timeline').style.setProperty('--timeline-progress',progress);
-  const clock=host.querySelector('#task-video-clock');
-  if(clock){
-   const value=`${videoTime(elapsed)} / ${videoTime(duration)}`;
-   if(clock.textContent!==value)clock.textContent=value;
-   host.querySelector('#task-video-seek').style.setProperty('--video-played',progress);
-  }
-  updatePlayButtons();
+  host.querySelector('.replay-timeline').style.setProperty('--timeline-progress',`${duration?elapsed/duration*100:0}%`);
+  const b=host.querySelector('[data-replay-action="play"]');
+  b.innerHTML=Evidence.playbackIcon(playing);b.setAttribute('aria-label',playing?'Pause':'Play');b.title=playing?'Pause':'Play';
  }
  function setRuler(duration){
   host.querySelectorAll('.replay-ruler span').forEach((mark,index)=>{mark.textContent=duration?`${(duration*index/4).toFixed(1)}s`:'';});
@@ -286,48 +252,16 @@ window.TaskReplay=(()=>{
    if(!controller.signal.aborted&&activeRecording===e)status.textContent='Could not load the video timeline';
   }
  }
- function updateVideoButton(button,label,icon){
-  if(!button||button.getAttribute('aria-label')===label)return;
-  button.setAttribute('aria-label',label);button.title=label;button.innerHTML=icon;
- }
- function syncFullscreen(){
-  const frame=host?.querySelector('.replay-video-frame');
-  if(!frame)return;
-  const expanded=document.fullscreenElement===frame;
-  updateVideoButton(frame.querySelector('[data-replay-action="fullscreen"]'),expanded?'Exit full screen':'Full screen',screenIcon(expanded));
- }
- async function toggleFullscreen(button){
-  try{
-   const frame=button.closest('.replay-video-frame');
-   if(document.fullscreenElement===frame)await document.exitFullscreen();
-   else await frame.requestFullscreen();
-  }catch{
-   if(button.isConnected)host.querySelector('#task-video-status').textContent='Full screen is unavailable for this video.';
-  }
- }
  function wireVideo(){
   const video=host.querySelector('video'),e=activeRecording;
   setRuler(e.duration_s);
   if(!video)return;
   let restoring=true;const active=()=>host?.querySelector('video')===video;
-  if(e.video?.sceneOnly){
-   const mute=host.querySelector('[data-replay-action="mute"]'),slider=host.querySelector('#task-video-seek');
-   video.addEventListener('volumechange',()=>{if(active())updateVideoButton(mute,video.muted?'Unmute':'Mute',soundIcon(video.muted));});
-   const updateBuffer=()=>{
-    if(!active())return;
-    const ranges=video.buffered;
-    let end=0;
-    for(let i=0;i<ranges.length;i++){
-     if(ranges.start(i)<=video.currentTime&&ranges.end(i)>=video.currentTime){end=ranges.end(i);break;}
-    }
-    slider.style.setProperty('--video-buffered',`${e.duration_s?Math.min(1,end/e.duration_s)*100:0}%`);
-   };
-   for(const name of ['progress','loadedmetadata','seeked','playing'])video.addEventListener(name,updateBuffer);
-  }
   function loadMetadata(){
    if(!active())return;
    if(e.footage&&Number.isFinite(video.duration)&&video.duration>0){
     e.duration_s=video.duration;
+    const seek=host.querySelector('#task-episode-seek');seek.max=e.duration_s;seek.disabled=false;
     setRuler(e.duration_s);
     attachTimeline(e,video);
    }
@@ -373,8 +307,6 @@ window.TaskReplay=(()=>{
    if(b.dataset.replayEvent!==undefined){selectStep(Number(b.dataset.replayEvent));return;}
    const action=b.dataset.replayAction;
    if(action==='play')play();
-   if(action==='mute'){const video=host.querySelector('video');video.muted=!video.muted;}
-   if(action==='fullscreen')toggleFullscreen(b);
    if(action==='previous'||action==='next')selectStep(Evidence.atTime(activeRecording,time,selectedEvent).index+(action==='next'?1:-1));
   };
   host.onkeydown=event=>{
@@ -386,22 +318,18 @@ window.TaskReplay=(()=>{
    const target=event.key==='Home'?0:event.key==='End'?rows.length-1:Math.max(0,Math.min(rows.length-1,position+(['ArrowRight','ArrowUp'].includes(event.key)?1:-1)));
    selectStep(rows[target].index);
   };
-  host.oninput=event=>{if(event.target.id==='task-episode-seek'||event.target.id==='task-video-seek')seek(event.target.value);};
+  host.oninput=event=>{if(event.target.id==='task-episode-seek')seek(event.target.value);};
   host.onchange=event=>{
    const el=event.target;
    if(el.id==='task-footage-select'){suspend();footageSelections.set(modelKey(),el.value);draw();host.querySelector('#task-footage-select')?.focus({preventScroll:true});}
    if(el.id==='task-episode-select')chooseEpisode(el.value);
-   if(el.id==='task-episode-speed'||el.id==='task-video-speed'){
-    speed=Number(el.value);const video=host.querySelector('video');if(video)video.playbackRate=speed;
-    const other=host.querySelector(el.id==='task-episode-speed'?'#task-video-speed':'#task-episode-speed');if(other)other.value=el.value;
-   }
+   if(el.id==='task-episode-speed'){speed=Number(el.value);const v=host.querySelector('video');if(v)v.playbackRate=speed;}
    if(el.id==='task-episode-select')host.querySelector('#'+el.id)?.focus({preventScroll:true});
   };
   draw();syncURL();
  }
  const mount=(element,task,{autoplay=false}={})=>mountView(element,task,null,autoplay);
  const mountRecording=(element,task,context)=>mountView(element,task,context,true);
- document.addEventListener('fullscreenchange',syncFullscreen);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
  window.addEventListener('pagehide',suspend);
  return {mount,mountRecording,suspend,unmount};

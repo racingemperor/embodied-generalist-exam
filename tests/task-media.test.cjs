@@ -38,10 +38,7 @@ test('demonstrations prioritize reference and after-training replays across all 
  assert.equal(TaskMedia.demonstrations('B01')[0].id,'reference/B01/engineering.mp4');
  assert.equal(TaskMedia.demonstrations('B02')[0].id,'reference/B02/engineering.mp4');
  assert.equal(TaskMedia.demonstrations('B07')[0].id,'reference/B07/engineering.mp4');
- assert.equal(TaskMedia.forModel('B02','gpt6-astra')[0].sceneOnly,true);
- assert.equal(TaskMedia.forModel('B02','reference')[0].sceneOnly,false);
- assert.ok(TaskMedia.forModel('B03','opus5-5')[0].sceneOffset>TaskMedia.forModel('B09','opus5-5')[0].sceneOffset);
- assert.ok(TaskMedia.forModel('B09','opus5-5')[0].sceneOffset>TaskMedia.forModel('B02','opus5-5')[0].sceneOffset);
+ assert.equal(TaskMedia.forModel('B02','gpt6-astra')[0].id,'gpt-6.2-astra/B02/observations.mp4');
  assert.equal(TaskMedia.demonstrations('D01')[0].id,'reference/D01/forward_standard_hd.mp4');
  assert.match(TaskMedia.demonstrations('F01')[0].id,/attempt-01-finished\.mp4$/);
  assert.equal(TaskMedia.forModel('C01','opus5-5')[0].id,'claude-opus-5.5/C01/video.mp4');
