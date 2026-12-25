@@ -182,7 +182,7 @@ test('video-only footage has a seekable timeline and empty trace panels, with a 
  assert.match(r.host.innerHTML,/episode-stage is-scene-crop/);
  assert.match(r.host.innerHTML,/src="https:\/\/example.test\/head.mp4"/);
  assert.match(r.host.innerHTML,/id="task-episode-seek"[^>]* disabled/);
- assert.match(r.host.innerHTML,/<\/video><\/div>\s*<div class="replay-video-controls">.*id="task-video-seek"[^>]* disabled/s);
+ assert.match(r.host.innerHTML,/<\/video><div class="replay-video-controls"[^>]*>.*id="task-video-seek"[^>]* disabled/s);
  assert.match(r.host.innerHTML,/Logs unavailable for this recording/);
  assert.match(r.element('#task-sync-content').innerHTML,/Model input.*Model output/s);
  assert.equal((r.element('#task-sync-content').innerHTML.match(/data-replay-copy[^>]* disabled/g)||[]).length,2);
